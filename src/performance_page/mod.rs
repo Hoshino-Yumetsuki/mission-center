@@ -42,7 +42,7 @@ use crate::i18n::*;
 use crate::magpie_client::DiskKind;
 use crate::performance_page::widgets::{
     AnimationFrame, DatasetGroup, FillingSettings, GraphWidget, GraphWidgetSettingsExt,
-    RoundingSettings, ScalingSettings, SidebarDropHint,
+    MemoryBreakdown, RoundingSettings, ScalingSettings, SidebarDropHint,
 };
 use crate::widgets::Placeholder;
 use crate::{settings, DataType};
@@ -1890,19 +1890,12 @@ mod imp {
                         let total =
                             crate::to_human_readable_nice(total_raw as _, &DataType::MemoryBytes);
 
-                        // https://gitlab.com/procps-ng/procps/-/blob/master/library/meminfo.c?ref_type=heads#L736
-                        let mem_avail = if mem_info.mem_available > mem_info.mem_total {
-                            mem_info.mem_free
-                        } else {
-                            mem_info.mem_available
-                        };
-
-                        let used_raw = total_raw.saturating_sub(mem_avail);
+                        let breakdown = MemoryBreakdown::new(mem_info);
+                        let used_raw = breakdown.used;
+                        let standby_top = used_raw + breakdown.modified + breakdown.standby;
                         let graph_widget = summary.graph_widget();
-                        graph_widget.add_data_point(vec![
-                            vec![readings.mem_info.committed as _],
-                            vec![used_raw as _],
-                        ]);
+                        graph_widget
+                            .add_data_point(vec![vec![standby_top as _], vec![used_raw as _]]);
                         let used =
                             crate::to_human_readable_nice(used_raw as _, &DataType::MemoryBytes);
 

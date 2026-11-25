@@ -1,6 +1,6 @@
 /* performance_page/widgets/mem_composition_widget.rs
  *
- * Copyright 2025 Mission Center Developers
+ * Copyright 2026 Mission Center Developers
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -38,6 +38,38 @@ use crate::i18n::i18n_f;
 
 const GRAPH_RADIUS: f32 = 7.;
 const FILL_ALPHA: f32 = 50. / 255.;
+
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct MemoryBreakdown {
+    pub used: u64,
+    pub modified: u64,
+    pub standby: u64,
+}
+
+impl MemoryBreakdown {
+    pub fn new(mem_info: &Memory) -> Self {
+        let total = mem_info.mem_total;
+
+        // https://gitlab.com/procps-ng/procps/-/blob/master/library/meminfo.c?ref_type=heads#L736
+        let mem_avail = if mem_info.mem_available > total {
+            mem_info.mem_free
+        } else {
+            mem_info.mem_available
+        };
+
+        let used = total.saturating_sub(mem_avail);
+        let modified = mem_info.dirty.min(total - used);
+        let standby = total
+            .saturating_sub(mem_info.mem_free)
+            .saturating_sub(used + modified);
+
+        Self {
+            used,
+            modified,
+            standby,
+        }
+    }
+}
 
 mod imp {
     use super::*;
@@ -227,14 +259,10 @@ mod imp {
             let mut tooltip_texts = self.tooltip_texts.take();
             tooltip_texts.clear();
 
+            let breakdown = MemoryBreakdown::new(&mem_info);
+
             // Used memory
-            // https://gitlab.com/procps-ng/procps/-/blob/master/library/meminfo.c?ref_type=heads#L736
-            let mem_avail = if mem_info.mem_available > mem_info.mem_total {
-                mem_info.mem_free
-            } else {
-                mem_info.mem_available
-            };
-            let used = total.saturating_sub(mem_avail);
+            let used = breakdown.used;
             let x = self.render_bar(
                 snapshot,
                 0.,
@@ -255,7 +283,7 @@ mod imp {
             ));
 
             // Dirty memory
-            let modified = mem_info.dirty as f32;
+            let modified = breakdown.modified as f32;
             let bar_width = (width * (modified / total as f32)).trunc();
             let new_x = self.render_bar(
                 snapshot,
@@ -285,7 +313,7 @@ mod imp {
             ));
 
             // Stand-by memory
-            let standby = total.saturating_sub(used + mem_info.mem_free);
+            let standby = breakdown.standby;
             let bar_width = (width * (standby as f32 / total as f32)).trunc();
 
             let new_x =
@@ -412,5 +440,69 @@ impl MemoryCompositionWidget {
     pub fn update_memory_information(&self, mem_info: &Memory) {
         self.imp().mem_info.set(mem_info.clone());
         self.queue_draw();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const MIB: u64 = 1024 * 1024;
+    const GIB: u64 = 1024 * MIB;
+
+    fn memory(total: u64, free: u64, available: u64, dirty: u64) -> Memory {
+        Memory {
+            mem_total: total,
+            mem_free: free,
+            mem_available: available,
+            dirty,
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn splits_typical_usage() {
+        let breakdown = MemoryBreakdown::new(&memory(16 * GIB, GIB, 9 * GIB, 200 * MIB));
+        let expected = MemoryBreakdown {
+            used: 7 * GIB,
+            modified: 200 * MIB,
+            standby: 8 * GIB - 200 * MIB,
+        };
+        assert_eq!(breakdown, expected);
+    }
+
+    #[test]
+    fn standby_is_empty_when_available_is_below_free() {
+        let breakdown = MemoryBreakdown::new(&memory(64 * GIB, 60 * GIB, 59 * GIB, 0));
+        let expected = MemoryBreakdown {
+            used: 5 * GIB,
+            modified: 0,
+            standby: 0,
+        };
+        assert_eq!(breakdown, expected);
+    }
+
+    #[test]
+    fn modified_is_limited_to_available() {
+        let breakdown = MemoryBreakdown::new(&memory(8 * GIB, 50 * MIB, 100 * MIB, GIB));
+        let expected = MemoryBreakdown {
+            used: 8 * GIB - 100 * MIB,
+            modified: 100 * MIB,
+            standby: 0,
+        };
+        assert_eq!(breakdown, expected);
+    }
+
+    #[test]
+    fn out_of_range_values_stay_within_total() {
+        for mem_info in [
+            memory(8 * GIB, u64::MAX, u64::MAX, u64::MAX),
+            memory(8 * GIB, 0, 0, u64::MAX),
+            memory(0, GIB, GIB, GIB),
+        ] {
+            let breakdown = MemoryBreakdown::new(&mem_info);
+            let sum = breakdown.used + breakdown.modified + breakdown.standby;
+            assert!(sum <= mem_info.mem_total, "{breakdown:?}");
+        }
     }
 }

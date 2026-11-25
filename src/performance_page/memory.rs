@@ -26,7 +26,7 @@ use gtk::{gio, glib, prelude::*};
 
 use crate::performance_page::widgets::{
     AnimationFrame, DatasetGroup, FillingSettings, GraphWidget, GraphWidgetSettingsExt,
-    MemoryCompositionWidget,
+    MemoryBreakdown, MemoryCompositionWidget,
 };
 use crate::DataType;
 use crate::{application::INTERVAL_STEP, i18n::*, settings, to_short_human_readable_time};
@@ -88,7 +88,9 @@ mod imp {
 
         pub in_use: OnceCell<gtk::Label>,
         pub available: OnceCell<gtk::Label>,
+        pub standby: OnceCell<gtk::Label>,
         pub committed: OnceCell<gtk::Label>,
+        pub modified: OnceCell<gtk::Label>,
         pub cached: OnceCell<gtk::Label>,
         pub swap_available: OnceCell<gtk::Label>,
         pub swap_used: OnceCell<gtk::Label>,
@@ -100,7 +102,7 @@ mod imp {
         pub ram_type: OnceCell<gtk::Label>,
 
         pub legend_used: OnceCell<gtk::Picture>,
-        pub legend_commited: OnceCell<gtk::Picture>,
+        pub legend_standby: OnceCell<gtk::Picture>,
     }
 
     impl Default for PerformancePageMemory {
@@ -140,7 +142,9 @@ mod imp {
 
                 in_use: Default::default(),
                 available: Default::default(),
+                standby: Default::default(),
                 committed: Default::default(),
+                modified: Default::default(),
                 cached: Default::default(),
                 swap_available: Default::default(),
                 swap_used: Default::default(),
@@ -152,7 +156,7 @@ mod imp {
                 ram_type: Default::default(),
 
                 legend_used: Default::default(),
-                legend_commited: Default::default(),
+                legend_standby: Default::default(),
             }
         }
     }
@@ -319,8 +323,8 @@ mod imp {
                 this.box_mem_composition.set_visible(false);
             }
 
-            if let Some(legend_commited) = this.legend_commited.get() {
-                legend_commited
+            if let Some(legend_standby) = this.legend_standby.get() {
+                legend_standby
                     .set_resource(Some("/io/missioncenter/MissionCenter/line-dashed-mem.svg"));
             }
             if let Some(legend_used) = this.legend_used.get() {
@@ -392,18 +396,13 @@ mod imp {
             let this = this.imp();
             let mem_info = &readings.mem_info;
 
-            // https://gitlab.com/procps-ng/procps/-/blob/master/library/meminfo.c?ref_type=heads#L736
-            let mem_avail = if mem_info.mem_available > mem_info.mem_total {
-                mem_info.mem_free
-            } else {
-                mem_info.mem_available
-            };
-            let used = mem_info.mem_total.saturating_sub(mem_avail);
-            let standby = mem_info.mem_total.saturating_sub(used + mem_info.mem_free);
+            let breakdown = MemoryBreakdown::new(mem_info);
+            let modified_top = breakdown.used + breakdown.modified;
+            let standby_top = modified_top + breakdown.standby;
             this.usage_graph.add_data_point(vec![
-                vec![mem_info.committed as _],
-                vec![mem_info.dirty as _],
-                vec![used as _],
+                vec![standby_top as _],
+                vec![modified_top as _],
+                vec![breakdown.used as _],
             ]);
 
             let total_mem = crate::to_human_readable_nice(
@@ -424,7 +423,7 @@ mod imp {
 
             this.mem_composition.update_memory_information(mem_info);
 
-            let used = crate::to_human_readable_nice(used as _, &DataType::MemoryBytes);
+            let used = crate::to_human_readable_nice(breakdown.used as _, &DataType::MemoryBytes);
             if let Some(iu) = this.in_use.get() {
                 iu.set_text(&used);
             }
@@ -433,6 +432,12 @@ mod imp {
                 crate::to_human_readable_nice(mem_info.mem_available as _, &DataType::MemoryBytes);
             if let Some(av) = this.available.get() {
                 av.set_text(&available);
+            }
+
+            let standby =
+                crate::to_human_readable_nice(breakdown.standby as _, &DataType::MemoryBytes);
+            if let Some(sb) = this.standby.get() {
+                sb.set_text(&standby);
             }
 
             let committed =
@@ -445,6 +450,12 @@ mod imp {
                 crate::to_human_readable_nice(mem_info.cached as _, &DataType::MemoryBytes);
             if let Some(ch) = this.cached.get() {
                 ch.set_text(&cached);
+            }
+
+            let modified =
+                crate::to_human_readable_nice(breakdown.modified as _, &DataType::MemoryBytes);
+            if let Some(md) = this.modified.get() {
+                md.set_text(&modified);
             }
 
             if mem_info.swap_total == 0 {
@@ -514,15 +525,13 @@ mod imp {
 
             let free =
                 crate::to_human_readable_nice(mem_info.mem_free as _, &DataType::MemoryBytes);
-            let dirty = crate::to_human_readable_nice(mem_info.dirty as _, &DataType::MemoryBytes);
-            let standby = crate::to_human_readable_nice(standby as _, &DataType::MemoryBytes);
 
             if let Some(l) = this.tt_label_in_use.get() {
                 l.set_text(&used)
             }
 
             if let Some(l) = this.tt_label_modified.get() {
-                l.set_text(&dirty)
+                l.set_text(&modified)
             }
 
             if let Some(l) = this.tt_label_standby.get() {
@@ -567,8 +576,10 @@ mod imp {
 
     In use:         {}
     Available:      {}
-    Committed:      {}
+    Standby:        {}
+    Modified:       {}
     Cached:         {}
+    Committed:      {}
     Swap available: {}
     Swap used:      {}
     Compressed:     {}
@@ -587,11 +598,19 @@ mod imp {
                     .get()
                     .map(|l| l.label())
                     .unwrap_or(unknown.into()),
-                self.committed
+                self.standby
+                    .get()
+                    .map(|l| l.label())
+                    .unwrap_or(unknown.into()),
+                self.modified
                     .get()
                     .map(|l| l.label())
                     .unwrap_or(unknown.into()),
                 self.cached
+                    .get()
+                    .map(|l| l.label())
+                    .unwrap_or(unknown.into()),
+                self.committed
                     .get()
                     .map(|l| l.label())
                     .unwrap_or(unknown.into()),
@@ -787,10 +806,20 @@ mod imp {
                     .object::<gtk::Label>("available")
                     .expect("Could not find `available` object in details pane"),
             );
+            let _ = self.standby.set(
+                sidebar_content_builder
+                    .object::<gtk::Label>("standby")
+                    .expect("Could not find `standby` object in details pane"),
+            );
             let _ = self.committed.set(
                 sidebar_content_builder
                     .object::<gtk::Label>("committed")
                     .expect("Could not find `committed` object in details pane"),
+            );
+            let _ = self.modified.set(
+                sidebar_content_builder
+                    .object::<gtk::Label>("modified")
+                    .expect("Could not find `modified` object in details pane"),
             );
             let _ = self.cached.set(
                 sidebar_content_builder
@@ -822,10 +851,10 @@ mod imp {
                     .object::<gtk::Picture>("legend_used")
                     .expect("Could not find `legend_used` object in details pane"),
             );
-            let _ = self.legend_commited.set(
+            let _ = self.legend_standby.set(
                 sidebar_content_builder
-                    .object::<gtk::Picture>("legend_commited")
-                    .expect("Could not find `legend_commited` object in details pane"),
+                    .object::<gtk::Picture>("legend_standby")
+                    .expect("Could not find `legend_standby` object in details pane"),
             );
 
             let default_label = format!("{}", i18n("Unknown"));
