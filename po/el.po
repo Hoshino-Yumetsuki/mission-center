@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: missioncenter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-06-25 09:06+0300\n"
+"POT-Creation-Date: 2026-11-25 11:51+0200\n"
 "PO-Revision-Date: 2023-10-08 17:01+0000\n"
 "Last-Translator: yiannis ioannides <sub@wai.ai>\n"
 "Language-Team: Greek <https://hosted.weblate.org/projects/mission-center/"
@@ -73,7 +73,8 @@ msgid "Monitor RAM and Swap usage"
 msgstr "Επίβλεψη χρήσης μνήμης και swap"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:25
-msgid "See a breakdown how the memory is being used by the system"
+#, fuzzy
+msgid "See a breakdown of how the memory is being used by the system"
 msgstr "Δείτε αναλυτικά το τρόπο χρήσης της μνήμης από το σύστημα"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:26
@@ -109,14 +110,22 @@ msgid "Monitor system fans"
 msgstr "Επίβλεψη χρήσης πόρων συστήματος"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:35
+msgid "Monitor battery charge and see detailed battery information"
+msgstr ""
+
+#: data/io.missioncenter.MissionCenter.metainfo.xml.in:36
 msgid "See a breakdown of resource usage by app and process"
 msgstr "Δείτε αναλυτικά τη χρήση πόρων ανά εφαρμογή ή διεργασιών"
 
-#: data/io.missioncenter.MissionCenter.metainfo.xml.in:36
+#: data/io.missioncenter.MissionCenter.metainfo.xml.in:37
+msgid "View and control system services using systemd or OpenRC"
+msgstr ""
+
+#: data/io.missioncenter.MissionCenter.metainfo.xml.in:38
 msgid "Supports a minified summary view for simple monitoring"
 msgstr "Υποστήριξη συνοπτικής εικόνας για απλή επίβλεψη"
 
-#: data/io.missioncenter.MissionCenter.metainfo.xml.in:37
+#: data/io.missioncenter.MissionCenter.metainfo.xml.in:39
 #, fuzzy
 msgid ""
 "Use hardware accelerated rendering for all the graphs in an effort to reduce "
@@ -125,34 +134,71 @@ msgstr ""
 "Χρήση OpenGL rendering για όλα τα γραφήματα με σκοπό την λιγότερη κατανάλωση "
 "πόρων του επεξεργαστή"
 
-#: data/io.missioncenter.MissionCenter.metainfo.xml.in:40
-msgid "Uses GTK4 and Libadwaita"
-msgstr "Χρησιμοποιεί GTK4 και Libadwaita"
-
-#: data/io.missioncenter.MissionCenter.metainfo.xml.in:41
-msgid "Written in Rust"
-msgstr "Γραμμένο σε Rust"
-
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:43
 msgid "Limitations (there is ongoing work to overcome all of these):"
 msgstr "Περιορισμοί (προς επίλυση):"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:45
 msgid ""
-"Intel GPU monitoring is only supported for Broadwell and later GPUs; and "
-"does not support VRAM, power, or temperature monitoring"
+"Per-process network monitoring requires manual setup, see the project wiki "
+"for more information"
+msgstr ""
+
+#: data/io.missioncenter.MissionCenter.metainfo.xml.in:46
+msgid "Intel GPU monitoring is only supported for Broadwell and later GPUs"
 msgstr ""
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:48
-msgid ""
-"When using Linux Mint/Cinnamon, launched applications may not show up in the "
-"\"Applications\" section (Upstream issue: https://github.com/linuxmint/"
-"cinnamon/issues/12015)"
-msgstr ""
-
-#: data/io.missioncenter.MissionCenter.metainfo.xml.in:52
 msgid "Comments, suggestions, bug reports and contributions welcome"
 msgstr "Σχόλια, προτάσεις, αναφορά σφαλμάτων και συνεισφορές είναι ευπρόσδεκτα"
+
+#: data/io.missioncenter.MissionCenter.metainfo.xml.in:69
+msgid "Per-thread CPU utilization and detailed processor information"
+msgstr ""
+
+#: data/io.missioncenter.MissionCenter.metainfo.xml.in:73
+msgid "RAM and swap usage, memory composition and memory module details"
+msgstr ""
+
+#: data/io.missioncenter.MissionCenter.metainfo.xml.in:77
+msgid "Activity, transfer rates and capacity for each storage device"
+msgstr ""
+
+#: data/io.missioncenter.MissionCenter.metainfo.xml.in:82
+msgid "Ethernet throughput, with adapter, hardware address and IP details"
+msgstr ""
+
+#: data/io.missioncenter.MissionCenter.metainfo.xml.in:86
+msgid "Wi-Fi throughput, with signal strength, frequency and IP details"
+msgstr ""
+
+#: data/io.missioncenter.MissionCenter.metainfo.xml.in:90
+msgid ""
+"GPU utilization, video encoding and decoding, memory usage and power draw"
+msgstr ""
+
+#: data/io.missioncenter.MissionCenter.metainfo.xml.in:94
+msgid "Fan speed and temperature history for every fan in the system"
+msgstr ""
+
+#: data/io.missioncenter.MissionCenter.metainfo.xml.in:98
+#, fuzzy
+msgid "Resource usage broken down by running apps and processes"
+msgstr "Δείτε αναλυτικά τη χρήση πόρων ανά εφαρμογή ή διεργασιών"
+
+#: data/io.missioncenter.MissionCenter.metainfo.xml.in:103
+msgid ""
+"System services tab, showing the list of running services and associated "
+"actions"
+msgstr ""
+
+#: data/io.missioncenter.MissionCenter.metainfo.xml.in:108
+msgid "The CPU page using the dark color scheme"
+msgstr ""
+
+#: data/io.missioncenter.MissionCenter.metainfo.xml.in:113
+msgid "The disk page using the dark color scheme"
+msgstr ""
 
 #: data/io.missioncenter.MissionCenter.gschema.xml:46
 msgid "Which page is shown on application startup"
@@ -213,7 +259,7 @@ msgid ""
 msgstr ""
 
 #: data/io.missioncenter.MissionCenter.gschema.xml:110
-#: resources/ui/preferences/apps_services_page.blp:31
+#: resources/ui/preferences/apps_services_page.blp:36
 msgid "Parent and child process stats are shown individually or merged upwards"
 msgstr ""
 "Τα στατιστικά στοιχεία των κυρίων διεργασιών και υποδιεργασιών εμφανίζονται "
@@ -244,141 +290,147 @@ msgid "Gray out values that equal zero in the Apps view"
 msgstr ""
 
 #: data/io.missioncenter.MissionCenter.gschema.xml:140
+msgid ""
+"Show apps, processes and services as a tree, nesting child processes under "
+"their parents"
+msgstr ""
+
+#: data/io.missioncenter.MissionCenter.gschema.xml:145
 #, fuzzy
 msgid "The column name by which the Apps page view is sorted"
 msgstr "Η ταυτότητα στήλης με την οποία ρυθμίζεται η προβολή σελίδας Εφαρμογές"
 
-#: data/io.missioncenter.MissionCenter.gschema.xml:145
-msgid "The sorting direction of the Apps page view"
-msgstr "Η φορά ταξινόμησης προβολής της σελίδας Εφαρμογές"
-
 #: data/io.missioncenter.MissionCenter.gschema.xml:150
-#, fuzzy
-msgid "The order of columns in the Apps page view"
+msgid "The sorting direction of the Apps page view"
 msgstr "Η φορά ταξινόμησης προβολής της σελίδας Εφαρμογές"
 
 #: data/io.missioncenter.MissionCenter.gschema.xml:155
 #, fuzzy
+msgid "The order of columns in the Apps page view"
+msgstr "Η φορά ταξινόμησης προβολής της σελίδας Εφαρμογές"
+
+#: data/io.missioncenter.MissionCenter.gschema.xml:160
+#, fuzzy
 msgid "The column name by which the Services page view is sorted"
 msgstr "Η ταυτότητα στήλης με την οποία ρυθμίζεται η προβολή σελίδας Εφαρμογές"
 
-#: data/io.missioncenter.MissionCenter.gschema.xml:160
+#: data/io.missioncenter.MissionCenter.gschema.xml:165
 #, fuzzy
 msgid "The sorting direction of the Services page view"
 msgstr "Η φορά ταξινόμησης προβολής της σελίδας Εφαρμογές"
 
-#: data/io.missioncenter.MissionCenter.gschema.xml:165
+#: data/io.missioncenter.MissionCenter.gschema.xml:170
 #, fuzzy
 msgid "The order of columns in the Services page view"
 msgstr "Η φορά ταξινόμησης προβολής της σελίδας Εφαρμογές"
 
-#: data/io.missioncenter.MissionCenter.gschema.xml:171
+#: data/io.missioncenter.MissionCenter.gschema.xml:176
 msgid "Which graph is shown on the CPU performance page"
 msgstr "Ποιό γράφημα θα φαίνεται στη σελίδα επίδοσης του επεξεργαστή"
 
-#: data/io.missioncenter.MissionCenter.gschema.xml:177
+#: data/io.missioncenter.MissionCenter.gschema.xml:182
 #, fuzzy
 msgid "Which graph is shown on the bottom graph of the CPU performance page"
 msgstr "Ποιό γράφημα θα φαίνεται στη σελίδα επίδοσης του επεξεργαστή"
 
-#: data/io.missioncenter.MissionCenter.gschema.xml:182
+#: data/io.missioncenter.MissionCenter.gschema.xml:187
 msgid "Show kernel times in the CPU graphs"
 msgstr "Εμφάνιση χρόνων πυρήνα στο γράφημα επεξεργαστή"
 
-#: data/io.missioncenter.MissionCenter.gschema.xml:187
+#: data/io.missioncenter.MissionCenter.gschema.xml:192
 msgid "Which page is shown on application startup, in the performance tab"
 msgstr ""
 "Ποιά σελίδα θα φαίνεται κατά την εκκίνηση της εφαρμογής, στη καρτέλα επίδοσης"
 
-#: data/io.missioncenter.MissionCenter.gschema.xml:193
+#: data/io.missioncenter.MissionCenter.gschema.xml:198
 msgid "Should performance graphs be smooth or jagged"
 msgstr ""
 
-#: data/io.missioncenter.MissionCenter.gschema.xml:198
+#: data/io.missioncenter.MissionCenter.gschema.xml:203
 msgid "Should graphs be animated"
 msgstr ""
 
-#: data/io.missioncenter.MissionCenter.gschema.xml:203
+#: data/io.missioncenter.MissionCenter.gschema.xml:208
 msgid "Show CPU information by default"
 msgstr ""
 
-#: data/io.missioncenter.MissionCenter.gschema.xml:208
+#: data/io.missioncenter.MissionCenter.gschema.xml:213
 msgid "Show memory information by default"
 msgstr ""
 
-#: data/io.missioncenter.MissionCenter.gschema.xml:213
+#: data/io.missioncenter.MissionCenter.gschema.xml:218
 #: resources/ui/preferences/performance_page.blp:70
 msgid "Show disk information by default"
 msgstr ""
 
-#: data/io.missioncenter.MissionCenter.gschema.xml:218
+#: data/io.missioncenter.MissionCenter.gschema.xml:223
 #: resources/ui/preferences/performance_page.blp:75
 msgid "Show network information by default"
 msgstr ""
 
-#: data/io.missioncenter.MissionCenter.gschema.xml:223
+#: data/io.missioncenter.MissionCenter.gschema.xml:228
 msgid "Show wired network devices by default"
 msgstr ""
 
-#: data/io.missioncenter.MissionCenter.gschema.xml:228
+#: data/io.missioncenter.MissionCenter.gschema.xml:233
 msgid "Show wireless network devices by default"
 msgstr ""
 
-#: data/io.missioncenter.MissionCenter.gschema.xml:233
+#: data/io.missioncenter.MissionCenter.gschema.xml:238
 msgid "Show VPN network devices by default"
 msgstr ""
 
-#: data/io.missioncenter.MissionCenter.gschema.xml:238
+#: data/io.missioncenter.MissionCenter.gschema.xml:243
 msgid "Show virtual network devices (Docker, Multipass, Bridge) by default"
 msgstr ""
 
-#: data/io.missioncenter.MissionCenter.gschema.xml:243
+#: data/io.missioncenter.MissionCenter.gschema.xml:248
 msgid "Show other network devices (Bluetooth, InfiniBand, WWAN) by default"
 msgstr ""
 
-#: data/io.missioncenter.MissionCenter.gschema.xml:248
+#: data/io.missioncenter.MissionCenter.gschema.xml:253
 #: resources/ui/preferences/performance_page.blp:103
 msgid "Show GPU information by default"
 msgstr ""
 
-#: data/io.missioncenter.MissionCenter.gschema.xml:253
 #: data/io.missioncenter.MissionCenter.gschema.xml:258
+#: data/io.missioncenter.MissionCenter.gschema.xml:263
 #: resources/ui/preferences/performance_page.blp:108
 msgid "Show fan information by default"
 msgstr ""
 
-#: data/io.missioncenter.MissionCenter.gschema.xml:263
+#: data/io.missioncenter.MissionCenter.gschema.xml:268
 #, fuzzy
 msgid "Show the mem composition widget"
 msgstr "Σύνθεση μνήμης"
 
-#: data/io.missioncenter.MissionCenter.gschema.xml:268
+#: data/io.missioncenter.MissionCenter.gschema.xml:273
 msgid "Show the swap graph"
 msgstr ""
 
-#: data/io.missioncenter.MissionCenter.gschema.xml:274
+#: data/io.missioncenter.MissionCenter.gschema.xml:279
 msgid "Middle Graph's Content and visibility"
 msgstr ""
 
-#: data/io.missioncenter.MissionCenter.gschema.xml:280
+#: data/io.missioncenter.MissionCenter.gschema.xml:285
 msgid "Bottom Graph's Content and visibility"
 msgstr ""
 
-#: data/io.missioncenter.MissionCenter.gschema.xml:286
+#: data/io.missioncenter.MissionCenter.gschema.xml:291
 msgid "The ordering of entries in the application sidebar"
 msgstr ""
 
-#: data/io.missioncenter.MissionCenter.gschema.xml:292
+#: data/io.missioncenter.MissionCenter.gschema.xml:297
 msgid "Graphs that should be hidden in the application sidebar"
 msgstr ""
 
-#: data/io.missioncenter.MissionCenter.gschema.xml:297
+#: data/io.missioncenter.MissionCenter.gschema.xml:302
 msgid ""
 "Per-device visibility overrides (semicolon-separated name:show or name:hide "
 "entries)"
 msgstr ""
 
-#: data/io.missioncenter.MissionCenter.gschema.xml:302
+#: data/io.missioncenter.MissionCenter.gschema.xml:307
 msgid "If it's your first time running Mission Center"
 msgstr ""
 
@@ -387,8 +439,8 @@ msgid "Collapse all apps and processes"
 msgstr ""
 
 #: resources/ui/apps_page/page.blp:99 resources/ui/services_page/page.blp:106
-#: resources/ui/keyboard_shortcuts.blp:84
-#: resources/ui/keyboard_shortcuts.blp:113
+#: resources/ui/keyboard_shortcuts.blp:109
+#: resources/ui/keyboard_shortcuts.blp:138
 msgid "Collapse All"
 msgstr ""
 
@@ -419,7 +471,7 @@ msgstr ""
 #: resources/ui/performance_page/cpu.blp:56
 #: resources/ui/table_view/table_view.blp:53
 #: resources/ui/table_view/process_details_dialog.blp:177
-#: src/performance_page/mod.rs:1123 src/table_view/mod.rs:860
+#: src/performance_page/mod.rs:1052 src/table_view/mod.rs:857
 msgid "CPU"
 msgstr "Επεξεργαστής"
 
@@ -431,7 +483,9 @@ msgstr "Χρήση σε διάστημα {} δευτερολέπτων"
 
 #: resources/ui/performance_page/cpu.blp:90
 #: resources/ui/performance_page/gpu.blp:87
-#: resources/ui/performance_page/gpu.blp:135 src/performance_page/gpu.rs:1112
+#: resources/ui/performance_page/gpu.blp:135
+#: resources/ui/performance_page/battery.blp:136
+#: src/performance_page/battery.rs:378 src/performance_page/gpu.rs:1113
 msgid "100%"
 msgstr "100%"
 
@@ -497,6 +551,7 @@ msgstr "Εμφάνιση χρόνων πυρήνα"
 #: resources/ui/performance_page/gpu.blp:276
 #: resources/ui/performance_page/memory.blp:206
 #: resources/ui/performance_page/network.blp:104
+#: resources/ui/performance_page/battery.blp:162
 msgid "Graph _Summary View"
 msgstr "Γράφημα _σύνοψης"
 
@@ -506,6 +561,7 @@ msgstr "Γράφημα _σύνοψης"
 #: resources/ui/performance_page/gpu.blp:282
 #: resources/ui/performance_page/memory.blp:211
 #: resources/ui/performance_page/network.blp:109
+#: resources/ui/performance_page/battery.blp:167
 msgid "_View"
 msgstr "_Προβολή"
 
@@ -515,6 +571,7 @@ msgstr "_Προβολή"
 #: resources/ui/performance_page/gpu.blp:285
 #: resources/ui/performance_page/memory.blp:214
 #: resources/ui/performance_page/network.blp:112
+#: resources/ui/performance_page/battery.blp:170
 msgid "CP_U"
 msgstr "_Επεξεργαστής"
 
@@ -524,6 +581,7 @@ msgstr "_Επεξεργαστής"
 #: resources/ui/performance_page/gpu.blp:290
 #: resources/ui/performance_page/memory.blp:219
 #: resources/ui/performance_page/network.blp:117
+#: resources/ui/performance_page/battery.blp:175
 msgid "_Memory"
 msgstr "_Μνήμη"
 
@@ -533,6 +591,7 @@ msgstr "_Μνήμη"
 #: resources/ui/performance_page/gpu.blp:295
 #: resources/ui/performance_page/memory.blp:224
 #: resources/ui/performance_page/network.blp:122
+#: resources/ui/performance_page/battery.blp:180
 msgid "_Drive"
 msgstr ""
 
@@ -542,6 +601,7 @@ msgstr ""
 #: resources/ui/performance_page/gpu.blp:300
 #: resources/ui/performance_page/memory.blp:229
 #: resources/ui/performance_page/network.blp:127
+#: resources/ui/performance_page/battery.blp:185
 msgid "_Network"
 msgstr "_Δίκτυο"
 
@@ -551,6 +611,7 @@ msgstr "_Δίκτυο"
 #: resources/ui/performance_page/gpu.blp:305
 #: resources/ui/performance_page/memory.blp:234
 #: resources/ui/performance_page/network.blp:132
+#: resources/ui/performance_page/battery.blp:190
 msgid "_GPU"
 msgstr "_Κάρτα γραφικών"
 
@@ -560,6 +621,7 @@ msgstr "_Κάρτα γραφικών"
 #: resources/ui/performance_page/gpu.blp:310
 #: resources/ui/performance_page/memory.blp:239
 #: resources/ui/performance_page/network.blp:137
+#: resources/ui/performance_page/battery.blp:195
 msgid "_Fan"
 msgstr ""
 
@@ -569,6 +631,7 @@ msgstr ""
 #: resources/ui/performance_page/gpu.blp:315
 #: resources/ui/performance_page/memory.blp:244
 #: resources/ui/performance_page/network.blp:142
+#: resources/ui/performance_page/battery.blp:200
 msgid "_Battery"
 msgstr ""
 
@@ -578,6 +641,7 @@ msgstr ""
 #: resources/ui/performance_page/gpu.blp:323
 #: resources/ui/performance_page/memory.blp:252
 #: resources/ui/performance_page/network.blp:155
+#: resources/ui/performance_page/battery.blp:208
 msgid "_Copy"
 msgstr "_Αντιγραφή"
 
@@ -605,8 +669,8 @@ msgstr "Ταχύτητα εισερχόμενων δεδομένων"
 msgid "Fan speed over "
 msgstr "Χρήση μνήμης"
 
-#: resources/ui/performance_page/fan.blp:109 src/performance_page/cpu.rs:1040
-#: src/performance_page/gpu.rs:1128
+#: resources/ui/performance_page/fan.blp:109 src/performance_page/cpu.rs:1052
+#: src/performance_page/gpu.rs:1129
 #, fuzzy
 msgid "Temperature over "
 msgstr "Θερμοκρασία"
@@ -625,13 +689,13 @@ msgstr ""
 msgid "Current Temperature"
 msgstr "Θερμοκρασία"
 
-#: resources/ui/performance_page/gpu.blp:119 src/performance_page/gpu.rs:1111
+#: resources/ui/performance_page/gpu.blp:119 src/performance_page/gpu.rs:1112
 #, fuzzy
 msgid "Video encode/decode utilization over "
 msgstr "Κωδικοποίηση βίντεο"
 
 #: resources/ui/performance_page/gpu.blp:161
-#: resources/ui/performance_page/memory.blp:77 src/performance_page/gpu.rs:1118
+#: resources/ui/performance_page/memory.blp:77 src/performance_page/gpu.rs:1119
 #, fuzzy
 msgid "Memory usage over "
 msgstr "Χρήση μνήμης"
@@ -667,7 +731,7 @@ msgstr "Αλλαγή γ_ραφήματος σε"
 #: resources/ui/performance_page/memory.blp:41
 #: resources/ui/table_view/table_view.blp:59
 #: resources/ui/table_view/process_details_dialog.blp:202
-#: src/performance_page/mod.rs:1193 src/table_view/mod.rs:881
+#: src/performance_page/mod.rs:1122 src/table_view/mod.rs:878
 msgid "Memory"
 msgstr "Μνήμη"
 
@@ -693,48 +757,57 @@ msgstr ""
 msgid "In use"
 msgstr "Σε χρήση"
 
-#: resources/ui/performance_page/memory_details.blp:88
+#: resources/ui/performance_page/memory_details.blp:91
 msgid "Available"
 msgstr "Διαθέσιμο"
 
-#: resources/ui/performance_page/memory_details.blp:131
-msgid "Committed"
-msgstr "Μη διαθέσιμο"
+#: resources/ui/performance_page/memory_details.blp:136
+msgid "Standby"
+msgstr ""
 
-#: resources/ui/performance_page/memory_details.blp:162
+#: resources/ui/performance_page/memory_details.blp:170
+msgid "Modified"
+msgstr ""
+
+#: resources/ui/performance_page/memory_details.blp:204
 msgid "Cached"
 msgstr "Σε cache"
 
-#: resources/ui/performance_page/memory_details.blp:194
+#: resources/ui/performance_page/memory_details.blp:238
+msgid "Committed"
+msgstr "Μη διαθέσιμο"
+
+#: resources/ui/performance_page/memory_details.blp:273
 msgid "Swap used"
 msgstr "Swap σε χρήση"
 
-#: resources/ui/performance_page/memory_details.blp:226
+#: resources/ui/performance_page/memory_details.blp:308
 msgid "Swap available"
 msgstr "Διαθέσιμη swap"
 
-#: resources/ui/performance_page/memory_details.blp:258
+#: resources/ui/performance_page/memory_details.blp:343
 msgid "Compressed"
 msgstr ""
 
-#: resources/ui/performance_page/memory_details.blp:290
+#: resources/ui/performance_page/memory_details.blp:375
 msgid "Savings"
 msgstr ""
 
-#: resources/ui/performance_page/memory_details.blp:317
+#: resources/ui/performance_page/memory_details.blp:402
 msgid "Speed:"
 msgstr "Ταχύτητα:"
 
-#: resources/ui/performance_page/memory_details.blp:334
+#: resources/ui/performance_page/memory_details.blp:419
 msgid "Slots used:"
 msgstr "Slots σε χρήση:"
 
-#: resources/ui/performance_page/memory_details.blp:351
+#: resources/ui/performance_page/memory_details.blp:436
 msgid "Form factor:"
 msgstr "Form factor:"
 
-#: resources/ui/performance_page/memory_details.blp:368
-#: resources/ui/performance_page/disk_details.blp:300
+#: resources/ui/performance_page/memory_details.blp:453
+#: resources/ui/performance_page/disk_details.blp:318
+#: resources/ui/performance_page/battery_details.blp:280
 msgid "Type:"
 msgstr "Τύπος:"
 
@@ -746,56 +819,61 @@ msgstr "Ρ_υθμίσεις Δικτύου"
 msgid "Receive"
 msgstr "Λήψη"
 
-#: resources/ui/performance_page/network_details.blp:102
+#: resources/ui/performance_page/network_details.blp:105
 msgid "Send"
 msgstr "Αποστολή"
 
-#: resources/ui/performance_page/network_details.blp:132
+#: resources/ui/performance_page/network_details.blp:138
 msgid "Total Received"
 msgstr ""
 
-#: resources/ui/performance_page/network_details.blp:162
+#: resources/ui/performance_page/network_details.blp:171
 msgid "Total Sent"
 msgstr ""
 
-#: resources/ui/performance_page/network_details.blp:190
+#: resources/ui/performance_page/network_details.blp:202
 msgid "Interface name:"
 msgstr "Όνομα συσκευής:"
 
-#: resources/ui/performance_page/network_details.blp:207
+#: resources/ui/performance_page/network_details.blp:219
 msgid "Connection type:"
 msgstr "Τύπος σύνδεσης:"
 
-#: resources/ui/performance_page/network_details.blp:222
+#: resources/ui/performance_page/network_details.blp:234
 #, fuzzy
 msgid "Connection status:"
 msgstr "Τύπος σύνδεσης:"
 
-#: resources/ui/performance_page/network_details.blp:240
+#: resources/ui/performance_page/network_details.blp:252
 msgid "SSID:"
 msgstr "SSID:"
 
-#: resources/ui/performance_page/network_details.blp:259
+#: resources/ui/performance_page/network_details.blp:271
 msgid "Signal strength:"
 msgstr "Δύναμη σήματος:"
 
-#: resources/ui/performance_page/network_details.blp:278
+#: resources/ui/performance_page/network_details.blp:290
 msgid "Maximum Bitrate:"
 msgstr "Μέγιστο bitrate:"
 
-#: resources/ui/performance_page/network_details.blp:297
+#: resources/ui/performance_page/network_details.blp:309
 msgid "Frequency:"
 msgstr "Συχνότητα:"
 
-#: resources/ui/performance_page/network_details.blp:314
+#: resources/ui/performance_page/network_details.blp:328
+#, fuzzy
+msgid "Temperature:"
+msgstr "Θερμοκρασία"
+
+#: resources/ui/performance_page/network_details.blp:345
 msgid "Hardware address:"
 msgstr "Διεύθυνση hardware:"
 
-#: resources/ui/performance_page/network_details.blp:458
+#: resources/ui/performance_page/network_details.blp:505
 msgid "IPv4 address:"
 msgstr "Διεύθυνση IPv4:"
 
-#: resources/ui/performance_page/network_details.blp:487
+#: resources/ui/performance_page/network_details.blp:534
 msgid "IPv6 address:"
 msgstr "Διεύθυνση IPv6:"
 
@@ -881,13 +959,13 @@ msgid "Power Draw"
 msgstr "Κατανάλωση ενέργειας"
 
 #: resources/ui/performance_page/gpu_details.blp:211
-#: src/performance_page/gpu.rs:806
+#: src/performance_page/gpu.rs:807
 #, fuzzy
 msgid "Memory Usage"
 msgstr "Χρήση μνήμης"
 
 #: resources/ui/performance_page/gpu_details.blp:282
-#: src/performance_page/gpu.rs:860
+#: src/performance_page/gpu.rs:861
 #, fuzzy
 msgid "Shared Memory Usage"
 msgstr "Χρήση μνήμης"
@@ -928,8 +1006,9 @@ msgid "Max PCI Express speed:"
 msgstr "Ταχύτητα PCI Express:"
 
 #: resources/ui/performance_page/gpu_details.blp:614
-msgid "PCI bus address:"
-msgstr "Διεύθυνση PCI bus:"
+#, fuzzy
+msgid "Device address:"
+msgstr "Διεύθυνση IPv4:"
 
 #: resources/ui/performance_page/disk_smart_failure_dialog.blp:25
 msgid "Failed To Get SMART Data"
@@ -945,52 +1024,54 @@ msgstr ""
 msgid "Read speed"
 msgstr "Ταχύτητα read"
 
-#: resources/ui/performance_page/disk_details.blp:101
+#: resources/ui/performance_page/disk_details.blp:104
 msgid "Write speed"
 msgstr "Ταχύτητα write"
 
-#: resources/ui/performance_page/disk_details.blp:131
+#: resources/ui/performance_page/disk_details.blp:137
 msgid "Total Read"
 msgstr ""
 
-#: resources/ui/performance_page/disk_details.blp:161
+#: resources/ui/performance_page/disk_details.blp:170
 msgid "Total Written"
 msgstr ""
 
-#: resources/ui/performance_page/disk_details.blp:191
+#: resources/ui/performance_page/disk_details.blp:203
 msgid "Active time"
 msgstr "Ενεργός χρόνος"
 
-#: resources/ui/performance_page/disk_details.blp:221
+#: resources/ui/performance_page/disk_details.blp:236
 #, fuzzy
 msgid "Avg. response time"
 msgstr "Μέσος χρόνος απάντησης"
 
-#: resources/ui/performance_page/disk_details.blp:249
+#: resources/ui/performance_page/disk_details.blp:267
+#: resources/ui/performance_page/battery_details.blp:336
 msgid "Capacity:"
 msgstr "Χωρητικότητα:"
 
-#: resources/ui/performance_page/disk_details.blp:266
+#: resources/ui/performance_page/disk_details.blp:284
 msgid "Formatted:"
 msgstr "Διαμορφώθηκε:"
 
-#: resources/ui/performance_page/disk_details.blp:283
+#: resources/ui/performance_page/disk_details.blp:301
 msgid "System disk:"
 msgstr "Δίσκος συστήματος:"
 
-#: resources/ui/performance_page/disk_details.blp:319
+#: resources/ui/performance_page/disk_details.blp:337
 msgid "WWN:"
 msgstr ""
 
-#: resources/ui/performance_page/disk_details.blp:338
+#: resources/ui/performance_page/disk_details.blp:356
+#: resources/ui/performance_page/battery_details.blp:261
 msgid "Serial:"
 msgstr ""
 
-#: resources/ui/performance_page/disk_details.blp:357
+#: resources/ui/performance_page/disk_details.blp:375
 msgid "Rotation Rate"
 msgstr ""
 
-#: resources/ui/performance_page/disk_details.blp:478
+#: resources/ui/performance_page/disk_details.blp:496
 msgid "Partitions"
 msgstr ""
 
@@ -998,7 +1079,7 @@ msgstr ""
 msgid "Speed"
 msgstr "Ταχύτητα"
 
-#: resources/ui/performance_page/cpu_details.blp:133 src/apps_page/mod.rs:91
+#: resources/ui/performance_page/cpu_details.blp:133 src/apps_page/mod.rs:92
 msgid "Processes"
 msgstr "Διεργασίες"
 
@@ -1059,58 +1140,154 @@ msgstr ""
 msgid "Power preference:"
 msgstr "_Προτιμήσεις"
 
+#: resources/ui/performance_page/battery.blp:43
+#: src/performance_page/battery.rs:421 src/performance_page/battery.rs:1064
+#: src/performance_page/mod.rs:1579 src/performance_page/mod.rs:2147
+msgid "Battery"
+msgstr ""
+
+#: resources/ui/performance_page/battery.blp:62
+#, fuzzy
+msgid "Power input over "
+msgstr "Κατανάλωση ενέργειας"
+
+#: resources/ui/performance_page/battery.blp:106
+#, fuzzy
+msgid "Power Output"
+msgstr "Κατανάλωση ενέργειας"
+
+#: resources/ui/performance_page/battery.blp:125
+msgid "Battery Charge over past week"
+msgstr ""
+
+#: resources/ui/performance_page/battery_details.blp:54
+msgid "Percentage"
+msgstr ""
+
+#: resources/ui/performance_page/battery_details.blp:78
+msgid "Energy"
+msgstr ""
+
+#: resources/ui/performance_page/battery_details.blp:112
+msgid "Voltage"
+msgstr ""
+
+#: resources/ui/performance_page/battery_details.blp:136
+#, fuzzy
+msgid "Power"
+msgstr "Κατανάλωση ενέργειας"
+
+#: resources/ui/performance_page/battery_details.blp:166
+#: resources/ui/table_view/service_details_dialog.blp:59
+msgid "State"
+msgstr ""
+
+#: resources/ui/performance_page/battery_details.blp:222
+msgid "Charge Cycles"
+msgstr ""
+
+#: resources/ui/performance_page/battery_details.blp:299
+msgid "Powering System:"
+msgstr ""
+
+#: resources/ui/performance_page/battery_details.blp:317
+msgid "Technology:"
+msgstr ""
+
+#: resources/ui/performance_page/battery_details.blp:354
+msgid "Energy Empty:"
+msgstr ""
+
+#: resources/ui/performance_page/battery_details.blp:372
+msgid "Energy Full:"
+msgstr ""
+
+#: resources/ui/performance_page/battery_details.blp:390
+msgid "Energy Full (design):"
+msgstr ""
+
+#: resources/ui/performance_page/battery_details.blp:408
+msgid "Voltage min (design):"
+msgstr ""
+
+#: resources/ui/performance_page/battery_details.blp:426
+msgid "Voltage max (design):"
+msgstr ""
+
+#: resources/ui/performance_page/battery_details.blp:444
+#, fuzzy
+msgid "Charge Threshold:"
+msgstr "Threads"
+
+#: resources/ui/performance_page/battery_details.blp:462
+msgid "Charge Start Threshold:"
+msgstr ""
+
+#: resources/ui/performance_page/battery_details.blp:480
+#, fuzzy
+msgid "Charge End Threshold:"
+msgstr "Threads"
+
 #: resources/ui/preferences/apps_services_page.blp:25
 #, fuzzy
 msgid "Apps & Services"
 msgstr "Επίδοση"
 
 #: resources/ui/preferences/apps_services_page.blp:30
+msgid "Tree View"
+msgstr ""
+
+#: resources/ui/preferences/apps_services_page.blp:31
+msgid "Nest child processes under their parent app, process or service"
+msgstr ""
+
+#: resources/ui/preferences/apps_services_page.blp:35
 msgid "Merge Process Stats"
 msgstr "Συγχώνευση στοιχείων των διεργασιών"
 
-#: resources/ui/preferences/apps_services_page.blp:35
+#: resources/ui/preferences/apps_services_page.blp:40
 msgid "Remember Sorting"
 msgstr "Αποθήκευση ταξινόμησης"
 
-#: resources/ui/preferences/apps_services_page.blp:36
+#: resources/ui/preferences/apps_services_page.blp:41
 #, fuzzy
 msgid "Persist sorting by column across app restarts"
 msgstr ""
 "Αποθήκευση ταξινόμησης των λιστών Εφαρμογές και Διεργασίες και κατόπιν "
 "επανεκκίνησης"
 
-#: resources/ui/preferences/apps_services_page.blp:40
+#: resources/ui/preferences/apps_services_page.blp:45
 msgid "Remember Column Order"
 msgstr ""
 
-#: resources/ui/preferences/apps_services_page.blp:41
+#: resources/ui/preferences/apps_services_page.blp:46
 #, fuzzy
 msgid "Persist the order of the columns, across app restarts"
 msgstr ""
 "Αποθήκευση ταξινόμησης των λιστών Εφαρμογές και Διεργασίες και κατόπιν "
 "επανεκκίνησης"
 
-#: resources/ui/preferences/apps_services_page.blp:45
+#: resources/ui/preferences/apps_services_page.blp:50
 msgid "Scale CPU Usage to Core Count"
 msgstr ""
 
-#: resources/ui/preferences/apps_services_page.blp:46
+#: resources/ui/preferences/apps_services_page.blp:51
 msgid "Show CPU usage scaled to the number of available cores"
 msgstr ""
 
-#: resources/ui/preferences/apps_services_page.blp:50
+#: resources/ui/preferences/apps_services_page.blp:55
 msgid "Show Column Separators"
 msgstr ""
 
-#: resources/ui/preferences/apps_services_page.blp:51
+#: resources/ui/preferences/apps_services_page.blp:56
 msgid "Show a separator between each column"
 msgstr ""
 
-#: resources/ui/preferences/apps_services_page.blp:55
+#: resources/ui/preferences/apps_services_page.blp:60
 msgid "Grey Out Zeroes"
 msgstr ""
 
-#: resources/ui/preferences/apps_services_page.blp:56
+#: resources/ui/preferences/apps_services_page.blp:61
 msgid "Gray out values that equal zero"
 msgstr ""
 
@@ -1129,7 +1306,7 @@ msgid "In seconds"
 msgstr "{} δευτερόλεπτα"
 
 #: resources/ui/preferences/performance_page.blp:25
-#: resources/ui/keyboard_shortcuts.blp:57
+#: resources/ui/keyboard_shortcuts.blp:82
 #, fuzzy
 msgid "Performance Page"
 msgstr "Επίδοση"
@@ -1169,7 +1346,7 @@ msgid ""
 "speed"
 msgstr ""
 
-#: resources/ui/preferences/performance_page.blp:66 resources/ui/window.blp:64
+#: resources/ui/preferences/performance_page.blp:66 resources/ui/window.blp:61
 msgid "Devices"
 msgstr ""
 
@@ -1338,17 +1515,39 @@ msgstr ""
 msgid "Filter running processes"
 msgstr ""
 
+#: resources/ui/services_page/page.blp:147 src/services_page/mod.rs:111
+#: src/table_view/service_details_dialog.rs:255
+#: src/table_view/service_details_dialog.rs:329
+msgid "Running"
+msgstr ""
+
 #: resources/ui/services_page/page.blp:155
 #, fuzzy
 msgid "Filter failed processes"
 msgstr "Εικονικές διεργασίες:"
 
+#: resources/ui/services_page/page.blp:167 src/performance_page/network.rs:54
+#: src/services_page/mod.rs:120 src/table_view/service_details_dialog.rs:257
+#: src/table_view/service_details_dialog.rs:331
+msgid "Failed"
+msgstr ""
+
 #: resources/ui/services_page/page.blp:175
 msgid "Filter stopped processes"
 msgstr ""
 
+#: resources/ui/services_page/page.blp:187 src/services_page/mod.rs:129
+#: src/table_view/service_details_dialog.rs:259
+#: src/table_view/service_details_dialog.rs:333
+msgid "Stopped"
+msgstr ""
+
 #: resources/ui/services_page/page.blp:195
 msgid "Filter disabled processes"
+msgstr ""
+
+#: resources/ui/services_page/page.blp:207 src/services_page/mod.rs:138
+msgid "Disabled"
 msgstr ""
 
 #: resources/ui/services_page/page.blp:216
@@ -1374,103 +1573,116 @@ msgstr ""
 msgid "Dark style"
 msgstr ""
 
-#: resources/ui/keyboard_shortcuts.blp:5
+#: resources/ui/keyboard_shortcuts.blp:24
 msgid "Keyboard Shortcuts"
 msgstr ""
 
-#: resources/ui/keyboard_shortcuts.blp:8
+#: resources/ui/keyboard_shortcuts.blp:27
 msgid "Global"
 msgstr ""
 
-#: resources/ui/keyboard_shortcuts.blp:11
+#: resources/ui/keyboard_shortcuts.blp:30
 msgid "Open Menu"
 msgstr ""
 
-#: resources/ui/keyboard_shortcuts.blp:16
-#: resources/ui/keyboard_shortcuts.blp:21
+#: resources/ui/keyboard_shortcuts.blp:35
 msgid "Close Window"
 msgstr ""
 
-#: resources/ui/keyboard_shortcuts.blp:26
+#: resources/ui/keyboard_shortcuts.blp:40
 #, fuzzy
 msgid "Open Preferences"
 msgstr "_Προτιμήσεις"
 
-#: resources/ui/keyboard_shortcuts.blp:31
+#: resources/ui/keyboard_shortcuts.blp:45
 msgid "Show Keyboard Shortcuts"
 msgstr ""
 
-#: resources/ui/keyboard_shortcuts.blp:36
+#: resources/ui/keyboard_shortcuts.blp:50
 #, fuzzy
 msgid "Show Performance Page"
 msgstr "Επίδοση"
 
-#: resources/ui/keyboard_shortcuts.blp:41
+#: resources/ui/keyboard_shortcuts.blp:55
 #, fuzzy
 msgid "Show Apps Page"
 msgstr "Ρυθμίσεις σελίδας Εφαρμογές"
 
-#: resources/ui/keyboard_shortcuts.blp:46
+#: resources/ui/keyboard_shortcuts.blp:60
 msgid "Show Services Page"
 msgstr ""
 
-#: resources/ui/keyboard_shortcuts.blp:51 resources/ui/window.blp:111
+#: resources/ui/keyboard_shortcuts.blp:65
+#, fuzzy
+msgid "Show System Information"
+msgstr "Σύνθεση μνήμης"
+
+#: resources/ui/keyboard_shortcuts.blp:70 resources/ui/window.blp:110
 msgid "Toggle Sidebar"
 msgstr ""
 
-#: resources/ui/keyboard_shortcuts.blp:60
+#: resources/ui/keyboard_shortcuts.blp:75
+#, fuzzy
+msgid "Pause Updates"
+msgstr "Ταχύτητα ανανέωσης"
+
+#: resources/ui/keyboard_shortcuts.blp:76
+msgid "Hold to pause"
+msgstr ""
+
+#: resources/ui/keyboard_shortcuts.blp:85
 #, fuzzy
 msgid "Copy Device Information"
 msgstr "Σύνθεση μνήμης"
 
-#: resources/ui/keyboard_shortcuts.blp:65
+#: resources/ui/keyboard_shortcuts.blp:90
 msgid "Toggle Summary Mode"
 msgstr ""
 
-#: resources/ui/keyboard_shortcuts.blp:70
+#: resources/ui/keyboard_shortcuts.blp:95
 msgid "Select a Device"
 msgstr ""
 
-#: resources/ui/keyboard_shortcuts.blp:76
+#: resources/ui/keyboard_shortcuts.blp:101
 #, fuzzy
 msgid "Apps Page"
 msgstr "Ρυθμίσεις σελίδας Εφαρμογές"
 
-#: resources/ui/keyboard_shortcuts.blp:79
-#: resources/ui/keyboard_shortcuts.blp:108 resources/ui/window.blp:159
+#: resources/ui/keyboard_shortcuts.blp:104
+#: resources/ui/keyboard_shortcuts.blp:133 resources/ui/window.blp:164
 msgid "Search"
 msgstr ""
 
-#: resources/ui/keyboard_shortcuts.blp:89
+#: resources/ui/keyboard_shortcuts.blp:114
 #, fuzzy
 msgid "Stop App or Process"
 msgstr "Διακοπή διεργασίας"
 
-#: resources/ui/keyboard_shortcuts.blp:94
+#: resources/ui/keyboard_shortcuts.blp:119
 #, fuzzy
 msgid "Force Stop App or Process"
 msgstr "Εξαναγκαστική διακοπή διεργασίας"
 
-#: resources/ui/keyboard_shortcuts.blp:99
-#: resources/ui/keyboard_shortcuts.blp:133
+#: resources/ui/keyboard_shortcuts.blp:124
+#: resources/ui/keyboard_shortcuts.blp:158
 msgid "Show Details Dialog"
 msgstr ""
 
-#: resources/ui/keyboard_shortcuts.blp:105
+#: resources/ui/keyboard_shortcuts.blp:130
 #, fuzzy
 msgid "Services Page"
 msgstr "Επίδοση"
 
-#: resources/ui/keyboard_shortcuts.blp:118
+#: resources/ui/keyboard_shortcuts.blp:143
 msgid "Start Service"
 msgstr ""
 
-#: resources/ui/keyboard_shortcuts.blp:123
+#: resources/ui/keyboard_shortcuts.blp:148
 #, fuzzy
 msgid "Stop Service"
 msgstr "Διακοπή διεργασίας"
 
-#: resources/ui/keyboard_shortcuts.blp:128
+#: resources/ui/keyboard_shortcuts.blp:153
 msgid "Restart Service"
 msgstr ""
 
@@ -1478,8 +1690,8 @@ msgstr ""
 #. The column that contains the context menu button should be default aligned
 #: resources/ui/table_view/table_view.blp:40
 #: resources/ui/table_view/service_details_dialog.blp:136
-#: resources/ui/about_system_dialog.blp:80
-#: resources/ui/about_system_dialog.blp:260 src/table_view/columns/mod.rs:211
+#: resources/ui/about_system_dialog.blp:83
+#: resources/ui/about_system_dialog.blp:273 src/table_view/columns/mod.rs:211
 msgid "Name"
 msgstr "Όνομα"
 
@@ -1490,35 +1702,36 @@ msgstr "PID"
 
 #: resources/ui/table_view/table_view.blp:65
 #: resources/ui/table_view/process_details_dialog.blp:227
-#: src/table_view/mod.rs:903 src/table_view/mod.rs:908
+#: src/table_view/mod.rs:897 src/table_view/mod.rs:902
 #, fuzzy
 msgid "Swap"
 msgstr "Swap σε χρήση"
 
-#: resources/ui/table_view/table_view.blp:71 src/performance_page/mod.rs:1264
-#: src/table_view/mod.rs:886 src/table_view/mod.rs:894
+#: resources/ui/table_view/table_view.blp:71 src/performance_page/mod.rs:1190
+#: src/table_view/mod.rs:889
 msgid "Drive"
 msgstr ""
 
 #: resources/ui/table_view/table_view.blp:77
 #: resources/ui/table_view/process_details_dialog.blp:277
-#: src/table_view/mod.rs:914 src/table_view/mod.rs:923
+#: src/performance_page/battery.rs:1078 src/table_view/mod.rs:908
+#: src/table_view/mod.rs:917
 #, fuzzy
 msgid "Network"
 msgstr "_Δίκτυο"
 
 #: resources/ui/table_view/table_view.blp:83
 #: resources/ui/table_view/process_details_dialog.blp:302
-#: src/performance_page/gpu.rs:632 src/performance_page/mod.rs:1518
-#: src/performance_page/mod.rs:2467 src/table_view/mod.rs:929
-#: src/table_view/mod.rs:946
+#: src/performance_page/gpu.rs:633 src/performance_page/mod.rs:1410
+#: src/performance_page/mod.rs:2042 src/table_view/mod.rs:923
+#: src/table_view/mod.rs:940
 #, fuzzy
 msgid "GPU"
 msgstr "_Κάρτα γραφικών"
 
 #: resources/ui/table_view/table_view.blp:89
 #: resources/ui/table_view/process_details_dialog.blp:327
-#: src/table_view/mod.rs:933 src/table_view/mod.rs:952
+#: src/table_view/mod.rs:927 src/table_view/mod.rs:946
 #, fuzzy
 msgid "GPU Memory"
 msgstr "Κάρτα γραφικών {}"
@@ -1586,6 +1799,7 @@ msgstr ""
 
 #: resources/ui/table_view/table_view.blp:193
 #: resources/ui/table_view/service_action_bar.blp:91
+#: src/first_run_dialog.rs:336
 msgid "Restart"
 msgstr ""
 
@@ -1626,10 +1840,10 @@ msgstr ""
 #: src/performance_page/widgets/smart_data_dialog.rs:309
 #: src/performance_page/widgets/smart_data_dialog.rs:317
 #: src/performance_page/widgets/smart_sata_dialog_row.rs:102
-#: src/performance_page/cpu.rs:583 src/performance_page/cpu.rs:592
-#: src/performance_page/cpu.rs:601 src/performance_page/cpu.rs:610
-#: src/performance_page/memory.rs:559 src/performance_page/network.rs:439
-#: src/performance_page/network.rs:447
+#: src/performance_page/cpu.rs:580 src/performance_page/cpu.rs:589
+#: src/performance_page/cpu.rs:598 src/performance_page/cpu.rs:607
+#: src/performance_page/memory.rs:569 src/performance_page/network.rs:477
+#: src/performance_page/network.rs:485
 #: src/table_view/service_details_dialog.rs:270
 #: src/table_view/service_details_dialog.rs:278
 #: src/table_view/service_details_dialog.rs:286
@@ -1670,10 +1884,6 @@ msgstr ""
 msgid "Service Details"
 msgstr ""
 
-#: resources/ui/table_view/service_details_dialog.blp:59
-msgid "State"
-msgstr ""
-
 #: resources/ui/table_view/service_details_dialog.blp:60
 msgid "The current state of the service"
 msgstr ""
@@ -1704,7 +1914,7 @@ msgid "Enabled"
 msgstr ""
 
 #: resources/ui/table_view/service_details_dialog.blp:222
-#: src/table_view/row_model.rs:282
+#: src/table_view/row_model.rs:287
 #, fuzzy
 msgid "Process"
 msgstr "Διεργασίες"
@@ -1734,141 +1944,209 @@ msgstr ""
 msgid "Logs"
 msgstr ""
 
-#: resources/ui/about_system_dialog.blp:36
+#: resources/ui/about_system_dialog.blp:33 resources/ui/window.blp:169
 #, fuzzy
-msgid "System Info"
-msgstr "Δίσκος συστήματος:"
+msgid "System Information"
+msgstr "Σύνθεση μνήμης"
 
-#: resources/ui/about_system_dialog.blp:65
+#: resources/ui/about_system_dialog.blp:40
+#, fuzzy
+msgid "Copy All"
+msgstr "_Αντιγραφή"
+
+#: resources/ui/about_system_dialog.blp:67
 #, fuzzy
 msgid "Operating System Information"
 msgstr "Σύνθεση μνήμης"
 
-#: resources/ui/about_system_dialog.blp:108
-#: resources/ui/about_system_dialog.blp:226
-#: resources/ui/about_system_dialog.blp:288
+#: resources/ui/about_system_dialog.blp:72
+#: resources/ui/about_system_dialog.blp:102
+#: resources/ui/about_system_dialog.blp:132
+#: resources/ui/about_system_dialog.blp:162
+#: resources/ui/about_system_dialog.blp:197
+#: resources/ui/about_system_dialog.blp:227
+#: resources/ui/about_system_dialog.blp:262
+#: resources/ui/about_system_dialog.blp:292
+#: resources/ui/about_system_dialog.blp:322
+#: resources/ui/about_system_dialog.blp:352
+msgid "copy"
+msgstr ""
+
+#: resources/ui/about_system_dialog.blp:113
+#: resources/ui/about_system_dialog.blp:238
+#: resources/ui/about_system_dialog.blp:303
 #, fuzzy
 msgid "Version"
 msgstr "Έκδοση Vulkan:"
 
-#: resources/ui/about_system_dialog.blp:136
+#: resources/ui/about_system_dialog.blp:143
 msgid "Package Manager"
 msgstr ""
 
-#: resources/ui/about_system_dialog.blp:164
+#: resources/ui/about_system_dialog.blp:173
 msgid "Package Manager Version"
 msgstr ""
 
-#: resources/ui/about_system_dialog.blp:183
+#: resources/ui/about_system_dialog.blp:192
 #, fuzzy
 msgid "Kernel Information"
 msgstr "Σύνθεση μνήμης"
 
-#: resources/ui/about_system_dialog.blp:198
+#: resources/ui/about_system_dialog.blp:208
 msgid "Kernel Release"
 msgstr ""
 
-#: resources/ui/about_system_dialog.blp:245
+#: resources/ui/about_system_dialog.blp:257
 #, fuzzy
 msgid "Desktop Environment Information"
 msgstr "Σύνθεση μνήμης"
 
-#: resources/ui/about_system_dialog.blp:316
+#: resources/ui/about_system_dialog.blp:333
 msgid "Windowing System"
 msgstr ""
 
-#: resources/ui/about_system_dialog.blp:344
+#: resources/ui/about_system_dialog.blp:363
 #, fuzzy
 msgid "Virtual Terminal"
 msgstr "Εικονικός υπολογιστής:"
 
-#: resources/ui/window.blp:49
+#: resources/ui/first_run_dialog.blp:43
+msgid "Enabling Additional Values"
+msgstr ""
+
+#: resources/ui/first_run_dialog.blp:51
+msgid ""
+"CPU power draw, per-process network usage and fans may require additional "
+"setup"
+msgstr ""
+
+#: resources/ui/first_run_dialog.blp:61
+msgid ""
+"The setup makes the CPU energy counters readable by all users, which "
+"programs can abuse as a side channel to infer sensitive data (CVE-2020-8695 "
+"and CVE-2020-12912)."
+msgstr ""
+
+#: resources/ui/first_run_dialog.blp:86
+msgid "Open Wiki"
+msgstr ""
+
+#: resources/ui/first_run_dialog.blp:115
+msgid "Run Additional Setup"
+msgstr ""
+
+#: resources/ui/first_run_dialog.blp:128
+msgid "Running the additional setup"
+msgstr ""
+
+#: resources/ui/first_run_dialog.blp:134
+#: src/performance_page/widgets/eject_failure_dialog.rs:157
+#: src/performance_page/widgets/smart_failure_dialog.rs:67
+#: src/first_run_dialog.rs:298 src/first_run_dialog.rs:317
+#: src/first_run_dialog.rs:336 src/first_run_dialog.rs:357
+msgid "Close"
+msgstr ""
+
+#: resources/ui/first_run_dialog.blp:143
+msgid "Revert Additional Setup"
+msgstr ""
+
+#: resources/ui/first_run_dialog.blp:144
+msgid "View Script"
+msgstr ""
+
+#: resources/ui/first_run_dialog.blp:148
+#, fuzzy
+msgid "Copy Script Location"
+msgstr "Σύνθεση μνήμης"
+
+#: resources/ui/first_run_dialog.blp:149
+msgid "Copy Command"
+msgstr ""
+
+#: resources/ui/first_run_dialog.blp:150
+#, fuzzy
+msgid "Copy Revert Command"
+msgstr "Σύνθεση μνήμης"
+
+#: resources/ui/window.blp:46
 msgid "Enable All"
 msgstr ""
 
-#: resources/ui/window.blp:54
+#: resources/ui/window.blp:51
 msgid "Disable All"
 msgstr ""
 
-#: resources/ui/window.blp:59
+#: resources/ui/window.blp:56
 msgid "Reset to Default"
 msgstr ""
 
-#: resources/ui/window.blp:70
+#: resources/ui/window.blp:67
 msgid "Edit Sidebar"
 msgstr ""
 
-#: resources/ui/window.blp:134
+#: resources/ui/window.blp:136
 msgid "Type a name or PID to search"
 msgstr "Αναζήτηση μέσω ονόματος ή PID"
 
-#: resources/ui/window.blp:149
+#: resources/ui/window.blp:153
 #, fuzzy
 msgid "Toggle Device Information"
 msgstr "Σύνθεση μνήμης"
 
-#: resources/ui/window.blp:164
+#: resources/ui/window.blp:175
 msgid "Main Menu"
 msgstr ""
 
-#: resources/ui/window.blp:181
+#: resources/ui/window.blp:192
 msgid "Performance"
 msgstr "Επίδοση"
 
-#: resources/ui/window.blp:193 src/apps_page/mod.rs:86
+#: resources/ui/window.blp:205 src/apps_page/mod.rs:87
 msgid "Apps"
 msgstr "Εφαρμογές"
 
-#: resources/ui/window.blp:201
+#: resources/ui/window.blp:213
 msgid "Services"
 msgstr ""
 
-#: resources/ui/window.blp:225
+#: resources/ui/window.blp:237
 msgid "_Preferences"
 msgstr "_Προτιμήσεις"
 
-#: resources/ui/window.blp:230
+#: resources/ui/window.blp:242
 msgid "_Keyboard Shortcuts"
 msgstr ""
 
-#: resources/ui/window.blp:237
-#, fuzzy
-msgid "_System Information"
-msgstr "Σύνθεση μνήμης"
-
-#: resources/ui/window.blp:244
+#: resources/ui/window.blp:249
 msgid "Open _Wiki"
 msgstr ""
 
-#: resources/ui/window.blp:250
+#: resources/ui/window.blp:255
 msgid "Show _First Run Dialog"
 msgstr ""
 
-#: resources/ui/window.blp:257
+#: resources/ui/window.blp:262
 #, fuzzy
 msgid "_About Mission Center"
 msgstr "_Σχετικά με το Κέντρο Ελέγχου"
 
-#: src/apps_page/mod.rs:303
+#: src/apps_page/mod.rs:294
 #, rust-format
 msgid "{} Running App"
 msgid_plural "{} Running Apps"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/apps_page/mod.rs:313
+#: src/apps_page/mod.rs:304
 #, rust-format
 msgid "{} Running Process"
 msgid_plural "{} Running Processes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/performance_page/widgets/eject_failure_dialog.rs:157
-#: src/performance_page/widgets/smart_failure_dialog.rs:67
-msgid "Close"
-msgstr ""
-
 #: src/performance_page/widgets/eject_failure_dialog.rs:158
+#: src/first_run_dialog.rs:357
 msgid "Retry"
 msgstr ""
 
@@ -1882,16 +2160,18 @@ msgid "{} ago"
 msgstr ""
 
 #: src/performance_page/widgets/smart_data_dialog.rs:98
-#: src/performance_page/cpu.rs:495 src/performance_page/cpu.rs:524
-#: src/performance_page/cpu.rs:568 src/performance_page/cpu.rs:576
-#: src/performance_page/disk.rs:189 src/performance_page/disk.rs:207
-#: src/performance_page/disk.rs:234 src/performance_page/disk.rs:357
-#: src/performance_page/gpu.rs:555 src/performance_page/gpu.rs:577
-#: src/performance_page/memory.rs:557 src/performance_page/memory.rs:830
-#: src/performance_page/mod.rs:1513 src/performance_page/mod.rs:1523
-#: src/performance_page/network.rs:270 src/performance_page/network.rs:347
-#: src/performance_page/network.rs:375 src/performance_page/network.rs:456
-#: src/performance_page/network.rs:486 src/performance_page/network.rs:522
+#: src/performance_page/widgets/partition_usage_item.rs:168
+#: src/performance_page/battery.rs:241 src/performance_page/battery.rs:483
+#: src/performance_page/cpu.rs:496 src/performance_page/cpu.rs:525
+#: src/performance_page/cpu.rs:565 src/performance_page/cpu.rs:573
+#: src/performance_page/disk.rs:190 src/performance_page/disk.rs:208
+#: src/performance_page/disk.rs:235 src/performance_page/disk.rs:358
+#: src/performance_page/gpu.rs:556 src/performance_page/gpu.rs:578
+#: src/performance_page/memory.rs:567 src/performance_page/memory.rs:860
+#: src/performance_page/mod.rs:1405 src/performance_page/mod.rs:1415
+#: src/performance_page/network.rs:53 src/performance_page/network.rs:299
+#: src/performance_page/network.rs:373 src/performance_page/network.rs:401
+#: src/performance_page/network.rs:513 src/performance_page/network.rs:549
 #: src/table_view/service_details_dialog.rs:294
 msgid "Unknown"
 msgstr "Άγνωστο"
@@ -1966,7 +2246,7 @@ msgstr "Θερμοκρασία"
 #: src/performance_page/widgets/smart_data_dialog.rs:266
 #: src/performance_page/widgets/smart_data_dialog.rs:274
 #: src/performance_page/widgets/smart_sata_dialog_row.rs:106
-#: src/performance_page/fan.rs:264
+#: src/performance_page/fan.rs:265
 #, rust-format
 msgid "{} °C"
 msgstr ""
@@ -1996,7 +2276,7 @@ msgstr ""
 msgid "Power Cycles"
 msgstr ""
 
-#: src/performance_page/widgets/mem_composition_widget.rs:251
+#: src/performance_page/widgets/mem_composition_widget.rs:280
 #, fuzzy, rust-format
 msgid ""
 "In use ({})\n"
@@ -2007,7 +2287,7 @@ msgstr ""
 "\n"
 "Μνήμη που χρησιμοποιείται από το τρέχον λογισμικό και εφαρμογές"
 
-#: src/performance_page/widgets/mem_composition_widget.rs:281
+#: src/performance_page/widgets/mem_composition_widget.rs:310
 #, fuzzy, rust-format
 msgid ""
 "Modified ({})\n"
@@ -2020,7 +2300,7 @@ msgstr ""
 "Μνήμη που πρέπει να γραφτεί στο δίσκο προτού επαναχρησιμοποιηθεί από άλλη "
 "διεργασία"
 
-#: src/performance_page/widgets/mem_composition_widget.rs:305
+#: src/performance_page/widgets/mem_composition_widget.rs:334
 #, fuzzy, rust-format
 msgid ""
 "Standby ({})\n"
@@ -2031,7 +2311,7 @@ msgstr ""
 "\n"
 "Μνήμη που περιέχει ανενεργά δεδομένα cache"
 
-#: src/performance_page/widgets/mem_composition_widget.rs:318
+#: src/performance_page/widgets/mem_composition_widget.rs:347
 #, fuzzy, rust-format
 msgid ""
 "Free ({})\n"
@@ -2044,213 +2324,400 @@ msgstr ""
 "Μνήμη που είναι ανενεργή και αμέσως διαθέσιμη όταν το λογισμικό, drivers και "
 "εφαρμογές την χρειαστούν"
 
+#: src/performance_page/widgets/partition_usage_item.rs:133
+msgid "Additional mount point:"
+msgid_plural "Additional mount points:"
+msgstr[0] ""
+msgstr[1] ""
+
 #: src/performance_page/widgets/smart_sata_dialog_row.rs:104
 #, fuzzy, rust-format
 msgid "{} sectors"
 msgstr "{} δευτερόλεπτα"
 
-#: src/performance_page/cpu.rs:532
+#: src/performance_page/battery.rs:256 src/performance_page/battery.rs:503
+#: src/performance_page/battery.rs:506 src/performance_page/cpu.rs:560
+#: src/performance_page/disk.rs:212
+msgid "Yes"
+msgstr "Ναι"
+
+#: src/performance_page/battery.rs:258 src/performance_page/cpu.rs:562
+#: src/performance_page/disk.rs:214
+msgid "No"
+msgstr "Όχι"
+
+#: src/performance_page/battery.rs:275 src/performance_page/battery.rs:427
+#: src/performance_page/battery.rs:513 src/performance_page/battery.rs:526
+#: src/performance_page/fan.rs:254
+#, rust-format
+msgid "{}%"
+msgstr ""
+
+#: src/performance_page/battery.rs:377
+#, fuzzy
+msgid "Percentage over "
+msgstr "Χρήση μνήμης"
+
+#: src/performance_page/battery.rs:419 src/performance_page/mod.rs:1577
+#: src/performance_page/mod.rs:2145
+#, rust-format
+msgid "Battery {}"
+msgstr ""
+
+#: src/performance_page/battery.rs:467 src/performance_page/battery.rs:677
+msgid "Time to Full"
+msgstr ""
+
+#: src/performance_page/battery.rs:471
+msgid "Time to Empty"
+msgstr ""
+
+#. 2nd bit is firmware controlled
+#: src/performance_page/battery.rs:501
+msgid "Firmware"
+msgstr ""
+
+#: src/performance_page/battery.rs:582 src/performance_page/cpu.rs:553
+#: src/performance_page/fan.rs:298 src/performance_page/gpu.rs:593
+msgid "Unsupported"
+msgstr "Δεν υποστηρίζεται"
+
+#: src/performance_page/battery.rs:1049
+msgid "Charging"
+msgstr ""
+
+#: src/performance_page/battery.rs:1050
+msgid "Discharging"
+msgstr ""
+
+#: src/performance_page/battery.rs:1051
+msgid "Empty"
+msgstr ""
+
+#: src/performance_page/battery.rs:1052
+msgid "Full"
+msgstr ""
+
+#: src/performance_page/battery.rs:1063
+msgid "LinePower"
+msgstr ""
+
+#: src/performance_page/battery.rs:1065
+msgid "UPS"
+msgstr ""
+
+#: src/performance_page/battery.rs:1066
+msgid "Monitor"
+msgstr ""
+
+#: src/performance_page/battery.rs:1067
+msgid "Mouse"
+msgstr ""
+
+#: src/performance_page/battery.rs:1068
+msgid "Keyboard"
+msgstr ""
+
+#: src/performance_page/battery.rs:1069
+#, fuzzy
+msgid "PDA"
+msgstr "PID"
+
+#: src/performance_page/battery.rs:1070
+msgid "Phone"
+msgstr ""
+
+#: src/performance_page/battery.rs:1071
+msgid "Media player"
+msgstr ""
+
+#: src/performance_page/battery.rs:1072
+msgid "Tablet"
+msgstr ""
+
+#: src/performance_page/battery.rs:1073
+msgid "Computer"
+msgstr ""
+
+#: src/performance_page/battery.rs:1074
+msgid "Gaming Input"
+msgstr ""
+
+#: src/performance_page/battery.rs:1075
+msgid "Pen"
+msgstr ""
+
+#: src/performance_page/battery.rs:1076
+msgid "Touchpad"
+msgstr ""
+
+#: src/performance_page/battery.rs:1077
+msgid "Modem"
+msgstr ""
+
+#: src/performance_page/battery.rs:1079
+msgid "Headset"
+msgstr ""
+
+#: src/performance_page/battery.rs:1080
+msgid "Speakers"
+msgstr ""
+
+#: src/performance_page/battery.rs:1081
+msgid "Headphones"
+msgstr ""
+
+#: src/performance_page/battery.rs:1082
+msgid "Video"
+msgstr ""
+
+#: src/performance_page/battery.rs:1083
+#, fuzzy
+msgid "Other Audio"
+msgstr "Άλλο"
+
+#: src/performance_page/battery.rs:1084
+msgid "Remote Control"
+msgstr ""
+
+#: src/performance_page/battery.rs:1085
+msgid "Printer"
+msgstr ""
+
+#: src/performance_page/battery.rs:1086
+msgid "Scanner"
+msgstr ""
+
+#: src/performance_page/battery.rs:1087
+msgid "Camera"
+msgstr ""
+
+#: src/performance_page/battery.rs:1088
+msgid "Wearable"
+msgstr ""
+
+#: src/performance_page/battery.rs:1089
+msgid "Toy"
+msgstr ""
+
+#: src/performance_page/battery.rs:1090
+msgid "Generic bluetooth"
+msgstr ""
+
+#: src/performance_page/battery.rs:1097
+msgid "Lithium Ion"
+msgstr ""
+
+#: src/performance_page/battery.rs:1098
+msgid "Lithium Polymer"
+msgstr ""
+
+#: src/performance_page/battery.rs:1099
+msgid "Lithium Iron Phosphate"
+msgstr ""
+
+#: src/performance_page/battery.rs:1100
+msgid "Lead Acid"
+msgstr ""
+
+#: src/performance_page/battery.rs:1101
+msgid "Nickel Cadmium"
+msgstr ""
+
+#: src/performance_page/battery.rs:1102
+msgid "Nickel Metal Hydride"
+msgstr ""
+
+#: src/performance_page/cpu.rs:533
 msgid ""
 "Real CPU frequency data is unavailable (common in VMs, containers, or cloud "
 "instances). Displaying BogoMIPS value as a fallback. BogoMIPS is a delay "
 "loop calibration metric, not a true frequency measurement."
 msgstr ""
 
-#: src/performance_page/cpu.rs:556 src/performance_page/fan.rs:297
-#: src/performance_page/gpu.rs:592
-msgid "Unsupported"
-msgstr "Δεν υποστηρίζεται"
-
-#: src/performance_page/cpu.rs:563 src/performance_page/disk.rs:211
-msgid "Yes"
-msgstr "Ναι"
-
-#: src/performance_page/cpu.rs:565 src/performance_page/disk.rs:213
-msgid "No"
-msgstr "Όχι"
-
-#: src/performance_page/cpu.rs:1034 src/performance_page/gpu.rs:1122
+#: src/performance_page/cpu.rs:1046 src/performance_page/gpu.rs:1123
 #, fuzzy
 msgid "Power draw over "
 msgstr "Κατανάλωση ενέργειας"
 
-#: src/performance_page/cpu.rs:1037 src/performance_page/gpu.rs:1125
+#: src/performance_page/cpu.rs:1049 src/performance_page/gpu.rs:1126
 #, fuzzy
 msgid "Clock speed over "
 msgstr "Χρήση μνήμης"
 
-#: src/performance_page/disk.rs:179
+#: src/performance_page/disk.rs:180
 #, rust-format
 msgid "Disk {} ({})"
 msgstr "Δίσκος {} ({})"
 
-#: src/performance_page/disk.rs:183 src/performance_page/disk.rs:340
+#: src/performance_page/disk.rs:184 src/performance_page/disk.rs:341
 #, fuzzy, rust-format
 msgid "Drive ({})"
 msgstr "Δίσκος {} ({})"
 
-#: src/performance_page/disk.rs:222 src/performance_page/mod.rs:1255
+#: src/performance_page/disk.rs:223 src/performance_page/mod.rs:1181
 msgid "HDD"
 msgstr "HDD"
 
-#: src/performance_page/disk.rs:223 src/performance_page/mod.rs:1256
+#: src/performance_page/disk.rs:224 src/performance_page/mod.rs:1182
 msgid "SSD"
 msgstr "SSD"
 
-#: src/performance_page/disk.rs:224 src/performance_page/mod.rs:1257
+#: src/performance_page/disk.rs:225 src/performance_page/mod.rs:1183
 msgid "NVMe"
 msgstr "NVMe"
 
-#: src/performance_page/disk.rs:225 src/performance_page/mod.rs:1258
+#: src/performance_page/disk.rs:226 src/performance_page/mod.rs:1184
 msgid "eMMC"
 msgstr "eMMC"
 
-#: src/performance_page/disk.rs:226 src/performance_page/mod.rs:1259
+#: src/performance_page/disk.rs:227 src/performance_page/mod.rs:1185
 #, fuzzy
 msgid "SD"
 msgstr "SSD"
 
-#: src/performance_page/disk.rs:227 src/performance_page/mod.rs:1260
+#: src/performance_page/disk.rs:228 src/performance_page/mod.rs:1186
 msgid "iSCSI"
 msgstr "iSCSI"
 
-#: src/performance_page/disk.rs:228 src/performance_page/mod.rs:1261
+#: src/performance_page/disk.rs:229 src/performance_page/mod.rs:1187
 msgid "Optical"
 msgstr ""
 
-#: src/performance_page/disk.rs:229 src/performance_page/mod.rs:1262
+#: src/performance_page/disk.rs:230 src/performance_page/mod.rs:1188
 msgid "Floppy"
 msgstr ""
 
-#: src/performance_page/disk.rs:230 src/performance_page/mod.rs:1263
+#: src/performance_page/disk.rs:231 src/performance_page/mod.rs:1189
 msgid "Thumb Drive"
 msgstr ""
 
-#: src/performance_page/disk.rs:336
+#: src/performance_page/disk.rs:337
 #, fuzzy, rust-format
 msgid "Drive {} ({})"
 msgstr "Δίσκος {} ({})"
 
-#: src/performance_page/disk.rs:367 src/performance_page/fan.rs:248
-#: src/performance_page/fan.rs:279
+#: src/performance_page/disk.rs:368 src/performance_page/fan.rs:249
+#: src/performance_page/fan.rs:280
 #, rust-format
 msgid "{} RPM"
 msgstr ""
 
-#: src/performance_page/fan.rs:242 src/performance_page/mod.rs:1626
-#: src/performance_page/mod.rs:2540
+#: src/performance_page/fan.rs:243 src/performance_page/mod.rs:1502
+#: src/performance_page/mod.rs:2087
 #, rust-format
 msgid "Fan {}"
 msgstr ""
 
-#: src/performance_page/fan.rs:244 src/performance_page/mod.rs:1628
-#: src/performance_page/mod.rs:2542
+#: src/performance_page/fan.rs:245 src/performance_page/mod.rs:1504
+#: src/performance_page/mod.rs:2089
 msgid "Fan"
 msgstr ""
 
-#: src/performance_page/fan.rs:253
-#, rust-format
-msgid "{}%"
-msgstr ""
-
-#: src/performance_page/gpu.rs:562
+#: src/performance_page/gpu.rs:563
 #, fuzzy
 msgid "Video encode/decode"
 msgstr "Κωδικοποίηση βίντεο"
 
-#: src/performance_page/gpu.rs:630 src/performance_page/mod.rs:1516
-#: src/performance_page/mod.rs:2465
+#: src/performance_page/gpu.rs:631 src/performance_page/mod.rs:1408
+#: src/performance_page/mod.rs:2040
 #, rust-format
 msgid "GPU {}"
 msgstr "Κάρτα γραφικών {}"
 
-#: src/performance_page/gpu.rs:826
+#: src/performance_page/gpu.rs:827
 #, fuzzy
 msgid "Total Memory"
 msgstr "Μνήμη"
 
-#: src/performance_page/gpu.rs:876
+#: src/performance_page/gpu.rs:877
 msgid "Total Shared Memory"
 msgstr ""
 
-#: src/performance_page/gpu.rs:1116
+#: src/performance_page/gpu.rs:1117
 msgid "Dedicated and shared memory usage over "
 msgstr ""
 
-#: src/performance_page/memory.rs:358
+#: src/performance_page/memory.rs:363
 #, rust-format
 msgid "{} of {}"
 msgstr ""
 
-#: src/performance_page/memory.rs:380
+#: src/performance_page/memory.rs:385
 msgid "Getting additional memory information failed"
 msgstr ""
 
-#: src/performance_page/mod.rs:1269
+#: src/performance_page/mod.rs:1195
 #, fuzzy, rust-format
 msgid "{} {} ({})"
 msgstr "{} {}{}B/s"
 
-#: src/performance_page/mod.rs:1724 src/performance_page/mod.rs:2626
-#, rust-format
-msgid "Battery {}"
-msgstr ""
-
-#: src/performance_page/mod.rs:1726 src/performance_page/mod.rs:2628
-msgid "Battery"
-msgstr ""
-
-#: src/performance_page/mod.rs:2391
-#, rust-format
-msgid "{}"
-msgstr ""
-
-#: src/performance_page/mod.rs:2408 src/performance_page/mod.rs:2409
+#: src/performance_page/mod.rs:2004 src/performance_page/mod.rs:2005
 #, fuzzy, rust-format
 msgid "{}: {}"
 msgstr "{}: {} {}bps"
 
-#: src/performance_page/network.rs:457 src/services_page/mod.rs:120
-#: src/table_view/service_details_dialog.rs:257
-#: src/table_view/service_details_dialog.rs:331
-msgid "Failed"
+#: src/performance_page/network.rs:42
+msgctxt "network connection kind"
+msgid "Wired"
 msgstr ""
 
-#: src/performance_page/network.rs:458
+#: src/performance_page/network.rs:43
+msgctxt "network connection kind"
+msgid "Wireless"
+msgstr ""
+
+#: src/performance_page/network.rs:44
+#, fuzzy
+msgctxt "network connection kind"
+msgid "Virtual"
+msgstr "Εικονικοποίηση:"
+
+#: src/performance_page/network.rs:45
+#, fuzzy
+msgctxt "network connection kind"
+msgid "Other"
+msgstr "Άλλο"
+
+#: src/performance_page/network.rs:55
 msgid "Disconnected"
 msgstr ""
 
-#: src/performance_page/network.rs:459
+#: src/performance_page/network.rs:56
 msgid "Disconnecting"
 msgstr ""
 
-#: src/performance_page/network.rs:460
+#: src/performance_page/network.rs:57
 #, fuzzy
 msgid "Connected"
 msgstr "Τύπος σύνδεσης:"
 
-#: src/performance_page/network.rs:461
+#: src/performance_page/network.rs:58
 #, fuzzy
 msgid "Connecting"
 msgstr "Τύπος σύνδεσης:"
 
-#: src/performance_page/network.rs:462
+#: src/performance_page/network.rs:59
 msgid "Configuring"
 msgstr ""
 
-#: src/performance_page/network.rs:463
+#: src/performance_page/network.rs:60
 msgid "Waiting for auth"
 msgstr ""
 
-#: src/performance_page/network.rs:464
+#: src/performance_page/network.rs:61
 #, fuzzy
 msgid "Unavailable"
 msgstr "Διαθέσιμο"
 
-#: src/performance_page/network.rs:465
+#: src/performance_page/network.rs:62
 #, fuzzy
 msgid "Loading"
 msgstr "Φόρτωση..."
+
+#: src/preferences/apps_services_page.rs:87
+msgid "Only available in Tree View"
+msgstr ""
 
 #: src/services_page/mod.rs:99
 #, fuzzy, rust-format
@@ -2258,20 +2725,6 @@ msgid "{} Total Service"
 msgid_plural "{} Total Services"
 msgstr[0] "Διακοπή διεργασίας"
 msgstr[1] "Διακοπή διεργασίας"
-
-#: src/services_page/mod.rs:111 src/table_view/service_details_dialog.rs:255
-#: src/table_view/service_details_dialog.rs:329
-msgid "Running"
-msgstr ""
-
-#: src/services_page/mod.rs:129 src/table_view/service_details_dialog.rs:259
-#: src/table_view/service_details_dialog.rs:333
-msgid "Stopped"
-msgstr ""
-
-#: src/services_page/mod.rs:138
-msgid "Disabled"
-msgstr ""
 
 #: src/services_page/mod.rs:144
 msgid "No services match the current filters"
@@ -2298,16 +2751,16 @@ msgstr "Διακοπή διεργασίας"
 msgid "System Services"
 msgstr "Διακοπή διεργασίας"
 
-#: src/table_view/row_model.rs:279
+#: src/table_view/row_model.rs:284
 msgid "Section Header"
 msgstr ""
 
-#: src/table_view/row_model.rs:280
+#: src/table_view/row_model.rs:285
 #, fuzzy
 msgid "Service"
 msgstr "Διακοπή διεργασίας"
 
-#: src/table_view/row_model.rs:281
+#: src/table_view/row_model.rs:286
 #, fuzzy
 msgid "App"
 msgstr "Εφαρμογές"
@@ -2316,69 +2769,138 @@ msgstr "Εφαρμογές"
 msgid "Copy logs to clipboard"
 msgstr ""
 
-#: src/application.rs:521
+#: src/first_run_dialog.rs:139
+msgid ""
+"Mission Center is installed as a Snap package, which runs in a sandbox that "
+"can't change system settings. Per-process network usage is unavailable in "
+"the Snap package. The wiki describes how to enable CPU power draw and fan "
+"readings on the host."
+msgstr ""
+
+#: src/first_run_dialog.rs:157
+#, rust-format
+msgid "The additional setup is unavailable: {}"
+msgstr ""
+
+#: src/first_run_dialog.rs:295
+msgid "Failed to Open Script"
+msgstr ""
+
+#: src/first_run_dialog.rs:298
+#, fuzzy
+msgid "Copy File Location"
+msgstr "Σύνθεση μνήμης"
+
+#: src/first_run_dialog.rs:313
+msgid "Additional Setup Reverted"
+msgstr ""
+
+#: src/first_run_dialog.rs:315
+msgid ""
+"Restart your computer at your earliest convenience to fully revert the "
+"changes."
+msgstr ""
+
+#: src/first_run_dialog.rs:323
+msgid "Restart Mission Center to apply changes?"
+msgstr ""
+
+#: src/first_run_dialog.rs:325
+msgid "Success!"
+msgstr ""
+
+#: src/first_run_dialog.rs:327
+msgid "Setup Finished With Warnings"
+msgstr ""
+
+#: src/first_run_dialog.rs:348
+msgid "Revert Setup Script Failed"
+msgstr ""
+
+#: src/first_run_dialog.rs:350
+msgid "Setup Script Failed"
+msgstr ""
+
+#: src/first_run_dialog.rs:357
+msgid "Copy Output"
+msgstr ""
+
+#: src/application.rs:618
 msgid "translator-credits"
 msgstr "Yiannis Ioannides"
 
-#: src/main.rs:106
+#: src/main.rs:111
 #, rust-format
 msgid "{} year"
 msgid_plural "{} years"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/main.rs:110
+#: src/main.rs:115
 #, rust-format
 msgid "{} month"
 msgid_plural "{} months"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/main.rs:114
+#: src/main.rs:119
 #, rust-format
 msgid "{} day"
 msgid_plural "{} days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/main.rs:118
+#: src/main.rs:123
 #, rust-format
 msgid "{} hour"
 msgid_plural "{} hours"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/main.rs:122 src/main.rs:207
+#: src/main.rs:127 src/main.rs:212
 #, rust-format
 msgid "{} minute"
 msgid_plural "{} minutes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/main.rs:126 src/main.rs:205
+#: src/main.rs:131 src/main.rs:210
 #, fuzzy, rust-format
 msgid "{} second"
 msgid_plural "{} seconds"
 msgstr[0] "{} δευτερόλεπτα"
 msgstr[1] "{} δευτερόλεπτα"
 
-#: src/main.rs:163
+#: src/main.rs:168
 #, fuzzy, rust-format
 msgid "{}, {} and {}"
 msgstr "{}: {} {}bps"
 
-#: src/main.rs:166 src/main.rs:174 src/main.rs:181 src/main.rs:188
+#: src/main.rs:171 src/main.rs:179 src/main.rs:186 src/main.rs:193
 #, rust-format
 msgid "{} and {}"
 msgstr ""
 
-#: src/main.rs:197
+#: src/main.rs:202
 msgid "Less than a minute"
 msgstr ""
 
-#: src/main.rs:451
+#: src/main.rs:456
 msgid "_Quit"
 msgstr "_Κλείσιμο"
+
+#~ msgid "Uses GTK4 and Libadwaita"
+#~ msgstr "Χρησιμοποιεί GTK4 και Libadwaita"
+
+#~ msgid "Written in Rust"
+#~ msgstr "Γραμμένο σε Rust"
+
+#~ msgid "PCI bus address:"
+#~ msgstr "Διεύθυνση PCI bus:"
+
+#, fuzzy
+#~ msgid "System Info"
+#~ msgstr "Δίσκος συστήματος:"
 
 #, fuzzy
 #~ msgid "Show the gpu encode-decode graph"

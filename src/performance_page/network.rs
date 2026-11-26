@@ -37,6 +37,32 @@ use crate::{settings, DataType};
 
 use super::{PageExt, MK_TO_0_C};
 
+pub fn connection_kind_name(kind: ConnectionKind) -> String {
+    match kind {
+        ConnectionKind::Wired => pi18n("network connection kind", "Wired"),
+        ConnectionKind::Wireless => pi18n("network connection kind", "Wireless"),
+        ConnectionKind::Virtual => pi18n("network connection kind", "Virtual"),
+        ConnectionKind::Other => pi18n("network connection kind", "Other"),
+        _ => kind.as_str_name().to_owned(),
+    }
+}
+
+pub fn connection_state_name(state: ConnectionState) -> String {
+    // translators: see NMDeviceState https://www.networkmanager.dev/docs/api/latest/nm-dbus-types.html#NMDeviceState
+    match state {
+        ConnectionState::Unknown => i18n("Unknown"),
+        ConnectionState::Failed => i18n("Failed"),
+        ConnectionState::Disconnected => i18n("Disconnected"),
+        ConnectionState::Disconnecting => i18n("Disconnecting"),
+        ConnectionState::Connected => i18n("Connected"),
+        ConnectionState::Connecting => i18n("Connecting"),
+        ConnectionState::ConfiguringIp => i18n("Configuring"),
+        ConnectionState::NeedsAuth => i18n("Waiting for auth"),
+        ConnectionState::Unavailable => i18n("Unavailable"),
+        ConnectionState::Loading => i18n("Loading"),
+    }
+}
+
 mod imp {
     use super::*;
 
@@ -277,22 +303,19 @@ mod imp {
                 interface_name_label.set_text(&interface_name);
             }
 
-            let conn_type = match connection_type {
-                ConnectionKind::Wireless => {
-                    if let Some(ssid) = this.ssid.get() {
-                        ssid.set_visible(true);
-                    }
-                    if let Some(signal_strength) = this.signal_strength.get() {
-                        signal_strength.set_visible(true);
-                    }
-                    if let Some(frequency) = this.frequency.get() {
-                        frequency.set_visible(true);
-                    }
-
-                    connection_type.as_str_name()
+            if connection_type == ConnectionKind::Wireless {
+                if let Some(ssid) = this.ssid.get() {
+                    ssid.set_visible(true);
                 }
-                _ => connection_type.as_str_name(),
-            };
+                if let Some(signal_strength) = this.signal_strength.get() {
+                    signal_strength.set_visible(true);
+                }
+                if let Some(frequency) = this.frequency.get() {
+                    frequency.set_visible(true);
+                }
+            }
+
+            let conn_type = connection_kind_name(connection_type);
 
             if let Some(max_bitrate) = this.max_bitrate.get() {
                 if connection_type == ConnectionKind::Wireless
@@ -303,9 +326,9 @@ mod imp {
             }
 
             if let Some(connection_type_label) = this.connection_type_label.get() {
-                connection_type_label.set_text(conn_type);
+                connection_type_label.set_text(&conn_type);
             }
-            this.title_connection_type.set_text(conn_type);
+            this.title_connection_type.set_text(&conn_type);
 
             if let Some(legend_send) = this.legend_send.get() {
                 legend_send
@@ -465,20 +488,9 @@ mod imp {
             }
 
             if let Some(connection_status_label) = this.connection_status_label.get() {
-                // translators: see NMDeviceState https://www.networkmanager.dev/docs/api/latest/nm-dbus-types.html#NMDeviceState
-                let conn_status =
-                    match ConnectionState::try_from(connection.state).unwrap_or_default() {
-                        ConnectionState::Unknown => i18n("Unknown"),
-                        ConnectionState::Failed => i18n("Failed"),
-                        ConnectionState::Disconnected => i18n("Disconnected"),
-                        ConnectionState::Disconnecting => i18n("Disconnecting"),
-                        ConnectionState::Connected => i18n("Connected"),
-                        ConnectionState::Connecting => i18n("Connecting"),
-                        ConnectionState::ConfiguringIp => i18n("Configuring"),
-                        ConnectionState::NeedsAuth => i18n("Waiting for auth"),
-                        ConnectionState::Unavailable => i18n("Unavailable"),
-                        ConnectionState::Loading => i18n("Loading"),
-                    };
+                let conn_status = connection_state_name(
+                    ConnectionState::try_from(connection.state).unwrap_or_default(),
+                );
 
                 connection_status_label.set_text(&conn_status);
             }

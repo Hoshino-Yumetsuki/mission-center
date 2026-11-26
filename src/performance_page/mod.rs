@@ -1297,7 +1297,7 @@ mod imp {
 
             let conn_kind: ConnectionKind =
                 ConnectionKind::try_from(connection.kind).expect("Invalid connection type");
-            let conn_type = conn_kind.as_str_name();
+            let conn_type = network::connection_kind_name(conn_kind);
 
             let settings = settings!();
 
@@ -1980,9 +1980,8 @@ mod imp {
                                     .map(|v| ((v as i32 + MK_TO_0_C) as f64 / 1000.).round());
 
                                 if network_connection.state() != ConnectionState::Connected {
-                                    summary.set_info1(i18n_f(
-                                        "{}",
-                                        &[network_connection.state().as_str_name()],
+                                    summary.set_info1(network::connection_state_name(
+                                        network_connection.state(),
                                     ));
                                     if let Some(v) = temperature {
                                         summary.set_info2(format!("{v} °C"));
