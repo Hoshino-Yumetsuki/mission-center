@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: missioncenter\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-25 11:51+0200\n"
-"PO-Revision-Date: 2026-11-27 22:47+0000\n"
+"PO-Revision-Date: 2026-11-27 23:02+0000\n"
 "Last-Translator: Andrii Butsvin <andreysey@users.noreply.hosted.weblate.org>"
 "\n"
 "Language-Team: Ukrainian <https://hosted.weblate.org/projects/mission-center/"
@@ -2521,7 +2521,7 @@ msgstr "Дисковод"
 
 #: src/performance_page/disk.rs:231 src/performance_page/mod.rs:1189
 msgid "Thumb Drive"
-msgstr "USB-накопичувач"
+msgstr "Флеш-накопичувач"
 
 #: src/performance_page/disk.rs:337
 #, rust-format
