@@ -8,17 +8,18 @@ msgstr ""
 "Project-Id-Version: missioncenter\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-25 11:51+0200\n"
-"PO-Revision-Date: 2026-07-12 16:44+0000\n"
-"Last-Translator: Aindriú Mac Giolla Eoin <aindriu80@gmail.com>\n"
+"PO-Revision-Date: 2026-11-27 22:47+0000\n"
+"Last-Translator: Aindriú Mac Giolla Eoin "
+"<aindriu80@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Irish <https://hosted.weblate.org/projects/mission-center/"
 "mission-center/ga/>\n"
 "Language: ga\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=5; plural=n==1 ? 0 : n==2 ? 1 : (n>2 && n<7) ? 2 :"
-"(n>6 && n<11) ? 3 : 4;\n"
-"X-Generator: Weblate 2026.7.1.dev0\n"
+"Plural-Forms: nplurals=5; plural=n==1 ? 0 : n==2 ? 1 : (n>2 && n<7) ? 2 :(n>"
+"6 && n<11) ? 3 : 4;\n"
+"X-Generator: Weblate 2026.12.dev0\n"
 
 #: data/io.missioncenter.MissionCenter.desktop.in:2
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:4
@@ -73,9 +74,8 @@ msgid "Monitor RAM and Swap usage"
 msgstr "Monatóireacht a dhéanamh ar úsáid RAM agus Babhtáil"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:25
-#, fuzzy
 msgid "See a breakdown of how the memory is being used by the system"
-msgstr "Féach miondealú conas a úsáideann an córas an chuimhne"
+msgstr "Féach miondealú ar an gcaoi a bhfuil an chuimhne á húsáid ag an gcóras"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:26
 msgid "Monitor Disk utilization and transfer rates"
@@ -111,6 +111,8 @@ msgstr "lucht leanúna an chórais monatóireachta"
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:35
 msgid "Monitor battery charge and see detailed battery information"
 msgstr ""
+"Monatóireacht a dhéanamh ar mhuirear na ceallraí agus féachaint ar fhaisnéis "
+"mhionsonraithe faoi na ceallraí"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:36
 msgid "See a breakdown of resource usage by app and process"
@@ -119,6 +121,8 @@ msgstr "Féach miondealú ar úsáid acmhainní de réir aip agus próisis"
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:37
 msgid "View and control system services using systemd or OpenRC"
 msgstr ""
+"Féach ar sheirbhísí córais agus rialaigh iad ag baint úsáide as systemd nó "
+"OpenRC"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:38
 msgid "Supports a minified summary view for simple monitoring"
@@ -141,14 +145,14 @@ msgid ""
 "Per-process network monitoring requires manual setup, see the project wiki "
 "for more information"
 msgstr ""
+"Teastaíonn socrú láimhe chun monatóireacht a dhéanamh ar an líonra ar "
+"leibhéal an phróisis; féach vicí an tionscadail chun tuilleadh eolais a fháil"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:46
-#, fuzzy
 msgid "Intel GPU monitoring is only supported for Broadwell and later GPUs"
 msgstr ""
-"Ní thacaítear le monatóireacht Intel GPU ach le haghaidh GPUanna Broadwell "
-"agus níos déanaí; agus ní thacaíonn sé le monatóireacht VRAM, cumhacht nó "
-"teochta"
+"Ní thacaítear le monatóireacht ar GPUanna Intel ach amháin i gcás GPUanna "
+"Broadwell agus cinn níos déanaí"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:48
 msgid "Comments, suggestions, bug reports and contributions welcome"
@@ -158,50 +162,59 @@ msgstr ""
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:69
 msgid "Per-thread CPU utilization and detailed processor information"
 msgstr ""
+"Úsáid LAP in aghaidh an tsnáithe agus faisnéis mhionsonraithe faoin "
+"bpróiseálaí"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:73
 msgid "RAM and swap usage, memory composition and memory module details"
 msgstr ""
+"Úsáid RAM agus cuimhne mhalartaithe, comhdhéanamh na cuimhne, agus sonraí "
+"faoi mhodúil chuimhne"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:77
 msgid "Activity, transfer rates and capacity for each storage device"
-msgstr ""
+msgstr "Gníomhaíocht, rátaí aistrithe agus acmhainn do gach gléas stórála"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:82
 msgid "Ethernet throughput, with adapter, hardware address and IP details"
-msgstr ""
+msgstr "Tréchur Ethernet, le hoiriúnóir, seoladh crua-earraí agus sonraí IP"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:86
 msgid "Wi-Fi throughput, with signal strength, frequency and IP details"
-msgstr ""
+msgstr "Tréchur Wi-Fi, mar aon le neart comhartha, minicíocht agus sonraí IP"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:90
 msgid ""
 "GPU utilization, video encoding and decoding, memory usage and power draw"
 msgstr ""
+"Úsáid an GPU, ionchódú agus díchódú físe, úsáid cuimhne agus tomhaltas "
+"cumhachta"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:94
 msgid "Fan speed and temperature history for every fan in the system"
 msgstr ""
+"Stair luas an lucht leanúna agus an teochta do gach lucht leanúna sa chóras"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:98
-#, fuzzy
 msgid "Resource usage broken down by running apps and processes"
-msgstr "Féach miondealú ar úsáid acmhainní de réir aip agus próisis"
+msgstr ""
+"Úsáid acmhainní miondealaithe de réir aipeanna agus próiseas atá ag rith"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:103
 msgid ""
 "System services tab, showing the list of running services and associated "
 "actions"
 msgstr ""
+"Cluaisín seirbhísí córais, a thaispeánann liosta de na seirbhísí atá ag rith "
+"agus na gníomhartha a bhaineann leo"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:108
 msgid "The CPU page using the dark color scheme"
-msgstr ""
+msgstr "An leathanach LAP ag úsáid an scéim dathanna dorcha"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:113
 msgid "The disk page using the dark color scheme"
-msgstr ""
+msgstr "An leathanach diosca ag úsáid an scéim dathanna dorcha"
 
 #: data/io.missioncenter.MissionCenter.gschema.xml:46
 msgid "Which page is shown on application startup"
@@ -304,6 +317,8 @@ msgid ""
 "Show apps, processes and services as a tree, nesting child processes under "
 "their parents"
 msgstr ""
+"Taispeáin aipeanna, próisis agus seirbhísí i bhfoirm crainn, agus próisis "
+"fho-ordaithe á gcur faoina bpróisis thuismitheora"
 
 #: data/io.missioncenter.MissionCenter.gschema.xml:145
 msgid "The column name by which the Apps page view is sorted"
@@ -751,14 +766,12 @@ msgid "Available"
 msgstr "Ar fáil"
 
 #: resources/ui/performance_page/memory_details.blp:136
-#, fuzzy
 msgid "Standby"
-msgstr "Fuireachas:"
+msgstr "Ar fuireachas"
 
 #: resources/ui/performance_page/memory_details.blp:170
-#, fuzzy
 msgid "Modified"
-msgstr "Athraithe:"
+msgstr "Athraithe"
 
 #: resources/ui/performance_page/memory_details.blp:204
 msgid "Cached"
@@ -851,9 +864,8 @@ msgid "Frequency:"
 msgstr "Minicíocht:"
 
 #: resources/ui/performance_page/network_details.blp:328
-#, fuzzy
 msgid "Temperature:"
-msgstr "Teocht"
+msgstr "Teocht:"
 
 #: resources/ui/performance_page/network_details.blp:345
 msgid "Hardware address:"
@@ -984,9 +996,8 @@ msgid "Max PCI Express speed:"
 msgstr "Uasluas PCI Express:"
 
 #: resources/ui/performance_page/gpu_details.blp:614
-#, fuzzy
 msgid "Device address:"
-msgstr "IPv4 Seoladh:"
+msgstr "Seoladh an ghléis:"
 
 #: resources/ui/performance_page/disk_smart_failure_dialog.blp:25
 msgid "Failed To Get SMART Data"
@@ -1125,36 +1136,32 @@ msgid "Battery"
 msgstr "Ceallraí"
 
 #: resources/ui/performance_page/battery.blp:62
-#, fuzzy
 msgid "Power input over "
-msgstr "Tarraingt cumhachta thar "
+msgstr "Ionchur cumhachta críochnaithe "
 
 #: resources/ui/performance_page/battery.blp:106
-#, fuzzy
 msgid "Power Output"
-msgstr "Cumhachtaithe Ar:"
+msgstr "Aschur Cumhachta"
 
 #: resources/ui/performance_page/battery.blp:125
 msgid "Battery Charge over past week"
-msgstr ""
+msgstr "Muirear ceallraí le seachtain anuas"
 
 #: resources/ui/performance_page/battery_details.blp:54
-#, fuzzy
 msgid "Percentage"
-msgstr "Céatadán PWM"
+msgstr "Céatadán"
 
 #: resources/ui/performance_page/battery_details.blp:78
 msgid "Energy"
-msgstr ""
+msgstr "Fuinneamh"
 
 #: resources/ui/performance_page/battery_details.blp:112
 msgid "Voltage"
-msgstr ""
+msgstr "Voltas"
 
 #: resources/ui/performance_page/battery_details.blp:136
-#, fuzzy
 msgid "Power"
-msgstr "Tarraingt Cumhachta"
+msgstr "Cumhacht"
 
 #: resources/ui/performance_page/battery_details.blp:166
 #: resources/ui/table_view/service_details_dialog.blp:59
@@ -1162,53 +1169,48 @@ msgid "State"
 msgstr "Stát"
 
 #: resources/ui/performance_page/battery_details.blp:222
-#, fuzzy
 msgid "Charge Cycles"
-msgstr "Timthriallta Cumhachta"
+msgstr "Timthriallta Muirir"
 
 #: resources/ui/performance_page/battery_details.blp:299
-#, fuzzy
 msgid "Powering System:"
-msgstr "Córas Fuinneoige"
+msgstr "Córas Cumhachtaithe:"
 
 #: resources/ui/performance_page/battery_details.blp:317
 msgid "Technology:"
-msgstr ""
+msgstr "Teicneolaíocht:"
 
 #: resources/ui/performance_page/battery_details.blp:354
 msgid "Energy Empty:"
-msgstr ""
+msgstr "Fuinneamh Ídithe:"
 
 #: resources/ui/performance_page/battery_details.blp:372
 msgid "Energy Full:"
-msgstr ""
+msgstr "Fuinneamh Lán:"
 
 #: resources/ui/performance_page/battery_details.blp:390
 msgid "Energy Full (design):"
-msgstr ""
+msgstr "Fuinneamh Lán (dearadh):"
 
 #: resources/ui/performance_page/battery_details.blp:408
 msgid "Voltage min (design):"
-msgstr ""
+msgstr "Voltas íosta (dearadh):"
 
 #: resources/ui/performance_page/battery_details.blp:426
 msgid "Voltage max (design):"
-msgstr ""
+msgstr "Voltas uasta (dearadh):"
 
 #: resources/ui/performance_page/battery_details.blp:444
-#, fuzzy
 msgid "Charge Threshold:"
-msgstr "Tairseach breise"
+msgstr "Tairseach Muirir:"
 
 #: resources/ui/performance_page/battery_details.blp:462
-#, fuzzy
 msgid "Charge Start Threshold:"
-msgstr "Tairseach breise"
+msgstr "Tairseach Tosaithe Muirir:"
 
 #: resources/ui/performance_page/battery_details.blp:480
-#, fuzzy
 msgid "Charge End Threshold:"
-msgstr "Tairseach breise"
+msgstr "Tairseach Deiridh an Mhuirearaithe:"
 
 #: resources/ui/preferences/apps_services_page.blp:25
 msgid "Apps & Services"
@@ -1216,11 +1218,13 @@ msgstr "Aipeanna & Seirbhísí"
 
 #: resources/ui/preferences/apps_services_page.blp:30
 msgid "Tree View"
-msgstr ""
+msgstr "Amharc Crann"
 
 #: resources/ui/preferences/apps_services_page.blp:31
 msgid "Nest child processes under their parent app, process or service"
 msgstr ""
+"Neadaigh próisis pháiste faoina bhfeidhmchlár, próiseas nó seirbhís "
+"thuismitheora"
 
 #: resources/ui/preferences/apps_services_page.blp:35
 msgid "Merge Process Stats"
@@ -1578,22 +1582,20 @@ msgid "Show Services Page"
 msgstr "Taispeáin Leathanach na Seirbhísí"
 
 #: resources/ui/keyboard_shortcuts.blp:65
-#, fuzzy
 msgid "Show System Information"
-msgstr "_Faisnéis an Chórais"
+msgstr "Taispeáin Faisnéis an Chórais"
 
 #: resources/ui/keyboard_shortcuts.blp:70 resources/ui/window.blp:110
 msgid "Toggle Sidebar"
 msgstr "Barra Taobh a Athraigh"
 
 #: resources/ui/keyboard_shortcuts.blp:75
-#, fuzzy
 msgid "Pause Updates"
-msgstr "Nuashonruithe"
+msgstr "Cuir Nuashonruithe ar Sos"
 
 #: resources/ui/keyboard_shortcuts.blp:76
 msgid "Hold to pause"
-msgstr ""
+msgstr "Coinnigh síos chun sos a chur"
 
 #: resources/ui/keyboard_shortcuts.blp:85
 msgid "Copy Device Information"
@@ -1894,14 +1896,12 @@ msgid "Logs"
 msgstr "Logaí"
 
 #: resources/ui/about_system_dialog.blp:33 resources/ui/window.blp:169
-#, fuzzy
 msgid "System Information"
-msgstr "_Faisnéis an Chórais"
+msgstr "Eolas faoin gCóras"
 
 #: resources/ui/about_system_dialog.blp:40
-#, fuzzy
 msgid "Copy All"
-msgstr "Cill Gach"
+msgstr "Cóipeáil Gach Rud"
 
 #: resources/ui/about_system_dialog.blp:67
 msgid "Operating System Information"
@@ -1918,7 +1918,7 @@ msgstr "Faisnéis faoin gCóras Oibriúcháin"
 #: resources/ui/about_system_dialog.blp:322
 #: resources/ui/about_system_dialog.blp:352
 msgid "copy"
-msgstr ""
+msgstr "cóip"
 
 #: resources/ui/about_system_dialog.blp:113
 #: resources/ui/about_system_dialog.blp:238
@@ -1956,13 +1956,15 @@ msgstr "Teirminéal Fíorúil"
 
 #: resources/ui/first_run_dialog.blp:43
 msgid "Enabling Additional Values"
-msgstr ""
+msgstr "Luachanna Breise a Chumasú"
 
 #: resources/ui/first_run_dialog.blp:51
 msgid ""
 "CPU power draw, per-process network usage and fans may require additional "
 "setup"
 msgstr ""
+"D’fhéadfadh go mbeadh gá le socrú breise i gcás tomhaltas cumhachta an LAP, "
+"úsáid líonra in aghaidh an phróisis, agus luchtleantóirí"
 
 #: resources/ui/first_run_dialog.blp:61
 msgid ""
@@ -1970,19 +1972,21 @@ msgid ""
 "programs can abuse as a side channel to infer sensitive data (CVE-2020-8695 "
 "and CVE-2020-12912)."
 msgstr ""
+"Déanann an socrú seo áiritheoirí fuinnimh an LAP inléite ag gach úsáideoir; "
+"is féidir le cláir leas a bhaint as seo mar chainéal taobh chun sonraí "
+"íogaire a dhíorthú (CVE-2020-8695 agus CVE-2020-12912)."
 
 #: resources/ui/first_run_dialog.blp:86
-#, fuzzy
 msgid "Open Wiki"
-msgstr "Oscail _Vicí"
+msgstr "Vicí Oscailte"
 
 #: resources/ui/first_run_dialog.blp:115
 msgid "Run Additional Setup"
-msgstr ""
+msgstr "Rith Socrú Breise"
 
 #: resources/ui/first_run_dialog.blp:128
 msgid "Running the additional setup"
-msgstr ""
+msgstr "An socrú breise á rith"
 
 #: resources/ui/first_run_dialog.blp:134
 #: src/performance_page/widgets/eject_failure_dialog.rs:157
@@ -1994,25 +1998,23 @@ msgstr "Dún"
 
 #: resources/ui/first_run_dialog.blp:143
 msgid "Revert Additional Setup"
-msgstr ""
+msgstr "Cealaigh Cumraíocht Bhreise"
 
 #: resources/ui/first_run_dialog.blp:144
 msgid "View Script"
-msgstr ""
+msgstr "Féach ar an Script"
 
 #: resources/ui/first_run_dialog.blp:148
-#, fuzzy
 msgid "Copy Script Location"
-msgstr "Suíomh Comhaid"
+msgstr "Cóipeáil Suíomh an Script"
 
 #: resources/ui/first_run_dialog.blp:149
 msgid "Copy Command"
-msgstr ""
+msgstr "Ordú Cóipeála"
 
 #: resources/ui/first_run_dialog.blp:150
-#, fuzzy
 msgid "Copy Revert Command"
-msgstr "Cóipeáil Faisnéis Gléas"
+msgstr "Ordú Cóipeála agus Fill ar ais"
 
 #: resources/ui/window.blp:46
 msgid "Enable All"
@@ -2275,11 +2277,11 @@ msgstr ""
 #: src/performance_page/widgets/partition_usage_item.rs:133
 msgid "Additional mount point:"
 msgid_plural "Additional mount points:"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
+msgstr[0] "Pointe gléasta breise:"
+msgstr[1] "Pointí gléasta breise:"
+msgstr[2] "Pointí gléasta breise:"
+msgstr[3] "Pointí gléasta breise:"
+msgstr[4] "Pointí gléasta breise:"
 
 #: src/performance_page/widgets/smart_sata_dialog_row.rs:104
 #, rust-format
@@ -2305,9 +2307,8 @@ msgid "{}%"
 msgstr "{}%"
 
 #: src/performance_page/battery.rs:377
-#, fuzzy
 msgid "Percentage over "
-msgstr "Céatadán PWM"
+msgstr "Céatadán os cionn "
 
 #: src/performance_page/battery.rs:419 src/performance_page/mod.rs:1577
 #: src/performance_page/mod.rs:2145
@@ -2317,16 +2318,16 @@ msgstr "Ceallraí {}"
 
 #: src/performance_page/battery.rs:467 src/performance_page/battery.rs:677
 msgid "Time to Full"
-msgstr ""
+msgstr "Am go dtí an Lán"
 
 #: src/performance_page/battery.rs:471
 msgid "Time to Empty"
-msgstr ""
+msgstr "Am chun Folmhaithe"
 
 #. 2nd bit is firmware controlled
 #: src/performance_page/battery.rs:501
 msgid "Firmware"
-msgstr ""
+msgstr "Dochtearraí"
 
 #: src/performance_page/battery.rs:582 src/performance_page/cpu.rs:553
 #: src/performance_page/fan.rs:298 src/performance_page/gpu.rs:593
@@ -2335,151 +2336,147 @@ msgstr "Gan tacaíocht"
 
 #: src/performance_page/battery.rs:1049
 msgid "Charging"
-msgstr ""
+msgstr "Muirearú"
 
 #: src/performance_page/battery.rs:1050
 msgid "Discharging"
-msgstr ""
+msgstr "Urscaoileadh"
 
 #: src/performance_page/battery.rs:1051
 msgid "Empty"
-msgstr ""
+msgstr "Folamh"
 
 #: src/performance_page/battery.rs:1052
 msgid "Full"
-msgstr ""
+msgstr "Lán"
 
 #: src/performance_page/battery.rs:1063
 msgid "LinePower"
-msgstr ""
+msgstr "Línechumhacht"
 
 #: src/performance_page/battery.rs:1065
 msgid "UPS"
-msgstr ""
+msgstr "UPS"
 
 #: src/performance_page/battery.rs:1066
 msgid "Monitor"
-msgstr ""
+msgstr "Monatóir"
 
 #: src/performance_page/battery.rs:1067
 msgid "Mouse"
-msgstr ""
+msgstr "Luch"
 
 #: src/performance_page/battery.rs:1068
-#, fuzzy
 msgid "Keyboard"
-msgstr "Aicearraí Méarchlár"
+msgstr "Méarchlár"
 
 #: src/performance_page/battery.rs:1069
-#, fuzzy
 msgid "PDA"
-msgstr "PID"
+msgstr "PDA"
 
 #: src/performance_page/battery.rs:1070
 msgid "Phone"
-msgstr ""
+msgstr "Fón"
 
 #: src/performance_page/battery.rs:1071
 msgid "Media player"
-msgstr ""
+msgstr "Seinnteoir meán"
 
 #: src/performance_page/battery.rs:1072
-#, fuzzy
 msgid "Tablet"
-msgstr "Cumasaithe"
+msgstr "Táibléad"
 
 #: src/performance_page/battery.rs:1073
 msgid "Computer"
-msgstr ""
+msgstr "Ríomhaire"
 
 #: src/performance_page/battery.rs:1074
 msgid "Gaming Input"
-msgstr ""
+msgstr "Ionchur Cearrbhachais"
 
 #: src/performance_page/battery.rs:1075
 msgid "Pen"
-msgstr ""
+msgstr "Peann"
 
 #: src/performance_page/battery.rs:1076
 msgid "Touchpad"
-msgstr ""
+msgstr "Ceap tadhaill"
 
 #: src/performance_page/battery.rs:1077
 msgid "Modem"
-msgstr ""
+msgstr "Módem"
 
 #: src/performance_page/battery.rs:1079
 msgid "Headset"
-msgstr ""
+msgstr "Gléas cinn"
 
 #: src/performance_page/battery.rs:1080
 msgid "Speakers"
-msgstr ""
+msgstr "Cainteoirí"
 
 #: src/performance_page/battery.rs:1081
 msgid "Headphones"
-msgstr ""
+msgstr "Cluasáin"
 
 #: src/performance_page/battery.rs:1082
 msgid "Video"
-msgstr ""
+msgstr "Físeán"
 
 #: src/performance_page/battery.rs:1083
-#, fuzzy
 msgid "Other Audio"
-msgstr "Eile"
+msgstr "Fuaim Eile"
 
 #: src/performance_page/battery.rs:1084
 msgid "Remote Control"
-msgstr ""
+msgstr "Cianrialú"
 
 #: src/performance_page/battery.rs:1085
 msgid "Printer"
-msgstr ""
+msgstr "Printéir"
 
 #: src/performance_page/battery.rs:1086
 msgid "Scanner"
-msgstr ""
+msgstr "Scanóir"
 
 #: src/performance_page/battery.rs:1087
 msgid "Camera"
-msgstr ""
+msgstr "Ceamara"
 
 #: src/performance_page/battery.rs:1088
 msgid "Wearable"
-msgstr ""
+msgstr "Inchaite"
 
 #: src/performance_page/battery.rs:1089
 msgid "Toy"
-msgstr ""
+msgstr "Bréagán"
 
 #: src/performance_page/battery.rs:1090
 msgid "Generic bluetooth"
-msgstr ""
+msgstr "Bluetooth cineálach"
 
 #: src/performance_page/battery.rs:1097
 msgid "Lithium Ion"
-msgstr ""
+msgstr "Iain Litiam"
 
 #: src/performance_page/battery.rs:1098
 msgid "Lithium Polymer"
-msgstr ""
+msgstr "Polaiméir Litiam"
 
 #: src/performance_page/battery.rs:1099
 msgid "Lithium Iron Phosphate"
-msgstr ""
+msgstr "Fosfáit Iarainn Litiam"
 
 #: src/performance_page/battery.rs:1100
 msgid "Lead Acid"
-msgstr ""
+msgstr "Luaidhe-Aigéad"
 
 #: src/performance_page/battery.rs:1101
 msgid "Nickel Cadmium"
-msgstr ""
+msgstr "Nicil-Caidmiam"
 
 #: src/performance_page/battery.rs:1102
 msgid "Nickel Metal Hydride"
-msgstr ""
+msgstr "Hiodráit Miotail Nicile"
 
 #: src/performance_page/cpu.rs:533
 msgid ""
@@ -2610,25 +2607,21 @@ msgid "{}: {}"
 msgstr "{}: {}"
 
 #: src/performance_page/network.rs:42
-#, fuzzy
 msgctxt "network connection kind"
 msgid "Wired"
 msgstr "Sreangaithe"
 
 #: src/performance_page/network.rs:43
-#, fuzzy
 msgctxt "network connection kind"
 msgid "Wireless"
 msgstr "Gan sreang"
 
 #: src/performance_page/network.rs:44
-#, fuzzy
 msgctxt "network connection kind"
 msgid "Virtual"
 msgstr "Fíorúil"
 
 #: src/performance_page/network.rs:45
-#, fuzzy
 msgctxt "network connection kind"
 msgid "Other"
 msgstr "Eile"
@@ -2667,7 +2660,7 @@ msgstr "Ag luchtú"
 
 #: src/preferences/apps_services_page.rs:87
 msgid "Only available in Tree View"
-msgstr ""
+msgstr "Ar fáil i Radharc Crann amháin"
 
 #: src/services_page/mod.rs:99
 #, rust-format
@@ -2728,55 +2721,60 @@ msgid ""
 "the Snap package. The wiki describes how to enable CPU power draw and fan "
 "readings on the host."
 msgstr ""
+"Tá Ionad Misin suiteáilte mar phacáiste Snap, a ritheann i mbosca gainimh "
+"nach féidir socruithe córais a athrú. Níl sonraí maidir le húsáid líonra in "
+"aghaidh an phróisis ar fáil sa phacáiste Snap. Mínítear sa vicí conas "
+"tomhaltas cumhachta an LAP agus léamha an lucht leanúna a chumasú ar an "
+"óstchóras."
 
 #: src/first_run_dialog.rs:157
 #, rust-format
 msgid "The additional setup is unavailable: {}"
-msgstr ""
+msgstr "Níl an socrú breise ar fáil: {}"
 
 #: src/first_run_dialog.rs:295
-#, fuzzy
 msgid "Failed to Open Script"
-msgstr "Theip ar Easghabháil"
+msgstr "Theip ar oscailt an scripte"
 
 #: src/first_run_dialog.rs:298
-#, fuzzy
 msgid "Copy File Location"
-msgstr "Suíomh Comhaid"
+msgstr "Cóipeáil Suíomh an Chomhaid"
 
 #: src/first_run_dialog.rs:313
 msgid "Additional Setup Reverted"
-msgstr ""
+msgstr "Socruithe Breise Curtha ar Ais"
 
 #: src/first_run_dialog.rs:315
 msgid ""
 "Restart your computer at your earliest convenience to fully revert the "
 "changes."
 msgstr ""
+"Atosaigh do ríomhaire chomh luath agus is féidir leat chun na hathruithe a "
+"chur ar ceal go hiomlán."
 
 #: src/first_run_dialog.rs:323
 msgid "Restart Mission Center to apply changes?"
-msgstr ""
+msgstr "Atosaigh an tIonad Misin chun na hathruithe a chur i bhfeidhm?"
 
 #: src/first_run_dialog.rs:325
 msgid "Success!"
-msgstr ""
+msgstr "Rath!"
 
 #: src/first_run_dialog.rs:327
 msgid "Setup Finished With Warnings"
-msgstr ""
+msgstr "Críochnaíodh an socrú le rabhaidh"
 
 #: src/first_run_dialog.rs:348
 msgid "Revert Setup Script Failed"
-msgstr ""
+msgstr "Theip ar an Script Socraithe a Athshlánú"
 
 #: src/first_run_dialog.rs:350
 msgid "Setup Script Failed"
-msgstr ""
+msgstr "Theip ar an script socraithe"
 
 #: src/first_run_dialog.rs:357
 msgid "Copy Output"
-msgstr ""
+msgstr "Cóipeáil an tAschur"
 
 #: src/application.rs:618
 msgid "translator-credits"
