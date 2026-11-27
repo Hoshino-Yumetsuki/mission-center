@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: missioncenter\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-25 11:51+0200\n"
-"PO-Revision-Date: 2026-11-27 23:02+0000\n"
+"PO-Revision-Date: 2026-11-27 23:06+0000\n"
 "Last-Translator: Andrii Butsvin <andreysey@users.noreply.hosted.weblate.org>"
 "\n"
 "Language-Team: Ukrainian <https://hosted.weblate.org/projects/mission-center/"
@@ -298,7 +298,7 @@ msgstr ""
 
 #: data/io.missioncenter.MissionCenter.gschema.xml:130
 msgid "Show a separator between each column in the Apps view"
-msgstr "Показувати розділювач між стовпцями у поданні «Застосунки»"
+msgstr "Показувати роздільник між стовпцями у поданні «Застосунки»"
 
 #: data/io.missioncenter.MissionCenter.gschema.xml:135
 msgid "Gray out values that equal zero in the Apps view"
@@ -1244,11 +1244,11 @@ msgstr ""
 
 #: resources/ui/preferences/apps_services_page.blp:55
 msgid "Show Column Separators"
-msgstr "Показувати розділювачі стовпців"
+msgstr "Показувати роздільники стовпців"
 
 #: resources/ui/preferences/apps_services_page.blp:56
 msgid "Show a separator between each column"
-msgstr "Показувати розділювач між стовпцями"
+msgstr "Показувати роздільник між стовпцями"
 
 #: resources/ui/preferences/apps_services_page.blp:60
 msgid "Grey Out Zeroes"
