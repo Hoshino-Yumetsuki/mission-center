@@ -92,7 +92,7 @@ mod imp {
         pub committed: OnceCell<gtk::Label>,
         pub modified: OnceCell<gtk::Label>,
         pub cached: OnceCell<gtk::Label>,
-        pub swap_available: OnceCell<gtk::Label>,
+        pub swap_total: OnceCell<gtk::Label>,
         pub swap_used: OnceCell<gtk::Label>,
         pub compressed: OnceCell<gtk::Label>,
         pub compression_savings: OnceCell<gtk::Label>,
@@ -146,7 +146,7 @@ mod imp {
                 committed: Default::default(),
                 modified: Default::default(),
                 cached: Default::default(),
-                swap_available: Default::default(),
+                swap_total: Default::default(),
                 swap_used: Default::default(),
                 compressed: Default::default(),
                 compression_savings: Default::default(),
@@ -462,7 +462,7 @@ mod imp {
                 this.action_swap_usage.set_enabled(false);
                 this.set_swap_space_graph_visible(false);
 
-                if let Some(sa) = this.swap_available.get() {
+                if let Some(sa) = this.swap_total.get() {
                     sa.set_visible(false);
                 }
 
@@ -470,11 +470,11 @@ mod imp {
                     su.set_visible(false);
                 }
             } else {
-                let swap_available =
+                let swap_total =
                     crate::to_human_readable_nice(mem_info.swap_total as _, &DataType::MemoryBytes);
-                if let Some(sa) = this.swap_available.get() {
+                if let Some(sa) = this.swap_total.get() {
                     sa.set_visible(true);
-                    sa.set_text(&swap_available);
+                    sa.set_text(&swap_total);
                 }
 
                 let swap_used = crate::to_human_readable_nice(
@@ -614,7 +614,7 @@ mod imp {
                     .get()
                     .map(|l| l.label())
                     .unwrap_or(unknown.into()),
-                self.swap_available
+                self.swap_total
                     .get()
                     .map(|l| l.label())
                     .unwrap_or(unknown.into()),
@@ -826,10 +826,10 @@ mod imp {
                     .object::<gtk::Label>("cached")
                     .expect("Could not find `cached` object in details pane"),
             );
-            let _ = self.swap_available.set(
+            let _ = self.swap_total.set(
                 sidebar_content_builder
-                    .object::<gtk::Label>("swap_available")
-                    .expect("Could not find `swap_available` object in details pane"),
+                    .object::<gtk::Label>("swap_total")
+                    .expect("Could not find `swap_total` object in details pane"),
             );
             let _ = self.swap_used.set(
                 sidebar_content_builder

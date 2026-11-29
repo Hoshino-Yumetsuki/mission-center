@@ -67,9 +67,6 @@ template $GpuDetails: Box {
         row: '1';
       }
       visible: true;
-
-      can-shrink: false;
-      content-fit: scale_down;
     }
 
     Box {
@@ -186,9 +183,6 @@ template $GpuDetails: Box {
         row: '3';
       }
       visible: true;
-
-      can-shrink: false;
-      content-fit: scale_down;
     }
 
     Box {
@@ -257,9 +251,6 @@ template $GpuDetails: Box {
         row: '4';
       }
       visible: bind legend_vram.visible;
-
-      can-shrink: false;
-      content-fit: scale_down;
     }
 
     Box {
@@ -328,9 +319,6 @@ template $GpuDetails: Box {
         row: '5';
       }
       visible: bind legend_clock.visible;
-
-      can-shrink: false;
-      content-fit: scale_down;
     }
 
     Box box_mem_speed {
@@ -393,9 +381,6 @@ template $GpuDetails: Box {
         row: '6';
       }
       visible: true;
-
-      can-shrink: false;
-      content-fit: scale_down;
     }
 
     Grid {
@@ -444,12 +429,8 @@ template $GpuDetails: Box {
         }
 
         margin-start: 20;
-
         visible: false;
-
-        can-shrink: false;
-        content-fit: scale_down;
-      }
+}
 
       Box {
         layout {

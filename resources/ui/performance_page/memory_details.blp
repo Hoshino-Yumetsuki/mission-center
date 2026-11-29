@@ -35,9 +35,6 @@ Grid root {
       column: '0';
       row: '0';
     }
-
-    can-shrink: false;
-    content-fit: scale_down;
   }
 
   Box {
@@ -111,9 +108,6 @@ Grid root {
     }
 
     margin-top: 7;
-
-    can-shrink: false;
-    content-fit: scale_down;
   }
 
   Box {
@@ -257,7 +251,8 @@ Grid root {
       row: '3';
     }
 
-    margin-top: 7;
+    visible: bind swap_used.visible;
+    margin-top: 14;
     width-request: 100;
 
     orientation: vertical;
@@ -268,7 +263,6 @@ Grid root {
         "caption",
       ]
 
-      visible: bind swap_used.visible;
       halign: start;
       label: _("Swap used");
 
@@ -292,7 +286,8 @@ Grid root {
       row: '3';
     }
 
-    margin-top: 7;
+    visible: bind swap_total.visible;
+    margin-top: 14;
     width-request: 100;
 
     orientation: vertical;
@@ -303,15 +298,14 @@ Grid root {
         "caption",
       ]
 
-      visible: bind swap_available.visible;
       halign: start;
-      label: _("Swap available");
+      label: _("Swap total");
 
       wrap: true;
       wrap-mode: word_char;
     }
 
-    Label swap_available {
+    Label swap_total {
       styles [
         "title-4",
       ]
@@ -327,7 +321,9 @@ Grid root {
       row: '4';
     }
 
-    margin-top: 7;
+    visible: bind compressed.visible;
+
+    margin-top: 10;
     width-request: 100;
 
     orientation: vertical;
@@ -338,7 +334,6 @@ Grid root {
         "caption",
       ]
 
-      visible: bind compressed.visible;
       halign: start;
       label: _("Compressed");
     }
@@ -359,7 +354,9 @@ Grid root {
       row: '4';
     }
 
-    margin-top: 7;
+    visible: bind compression_savings.visible;
+
+    margin-top: 14;
     width-request: 100;
 
     orientation: vertical;
@@ -370,7 +367,6 @@ Grid root {
         "caption",
       ]
 
-      visible: bind compression_savings.visible;
       halign: start;
       label: _("Savings");
     }
@@ -391,7 +387,7 @@ Grid root {
       row: '5';
     }
 
-    margin-top: 20;
+    margin-top: 14;
     margin-end: 5;
 
     styles [
@@ -465,7 +461,7 @@ Grid root {
     ]
 
     halign: start;
-    margin-top: 20;
+    margin-top: 14;
     selectable: true;
   }
 

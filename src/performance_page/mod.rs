@@ -1899,7 +1899,7 @@ mod imp {
                         let used =
                             crate::to_human_readable_nice(used_raw as _, &DataType::MemoryBytes);
 
-                        summary.set_info1(format!("{} {}", used, total,));
+                        summary.set_info1(format!("{} / {}", used, total,));
                         summary.set_info2(format!(
                             "{}%",
                             ((used_raw as f32 / total_raw as f32) * 100.).round()

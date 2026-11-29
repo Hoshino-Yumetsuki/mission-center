@@ -2,21 +2,62 @@
 <!-- Created with Inkscape (http://www.inkscape.org/) -->
 
 <svg
-   width="0.80000001mm"
-   height="10.583334mm"
-   viewBox="0 0 0.80000004 10.583334"
+   width="3"
+   height="39"
+   viewBox="0 0 3 39"
    version="1.1"
    id="svg5"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
    xmlns="http://www.w3.org/2000/svg"
    xmlns:svg="http://www.w3.org/2000/svg">
   <defs
      id="defs2" />
-  <g
-     id="layer1"
-     transform="translate(-5.4648143,-3.3229537)">
-    <path
-       style="fill:none;stroke:#dc8add;stroke-width:0.8;stroke-dasharray:0.8, 0.8;stroke-dashoffset:0;stroke-opacity:1"
-       d="M 5.8648143,3.3229537 V 13.906287"
-       id="path6163" />
-  </g>
+  <rect
+     style="fill:#dc8add"
+     id="rect1"
+     width="3"
+     height="3"
+     x="0"
+     y="0" />
+  <use
+     x="0"
+     y="0"
+     xlink:href="#rect1"
+     id="use4" />
+  <use
+     x="0"
+     y="0"
+     xlink:href="#rect1"
+     transform="translate(0,6)"
+     id="use5" />
+  <use
+     x="0"
+     y="0"
+     xlink:href="#rect1"
+     transform="translate(0,12)"
+     id="use6" />
+  <use
+     x="0"
+     y="0"
+     xlink:href="#rect1"
+     transform="translate(0,18)"
+     id="use7" />
+  <use
+     x="0"
+     y="0"
+     xlink:href="#rect1"
+     transform="translate(0,24)"
+     id="use8" />
+  <use
+     x="0"
+     y="0"
+     xlink:href="#rect1"
+     transform="translate(0,30)"
+     id="use9" />
+  <use
+     x="0"
+     y="0"
+     xlink:href="#rect1"
+     transform="translate(0,36)"
+     id="use10" />
 </svg>
