@@ -8,8 +8,8 @@ msgstr ""
 "Project-Id-Version: missioncenter\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-25 11:51+0200\n"
-"PO-Revision-Date: 2026-09-10 01:51+0000\n"
-"Last-Translator: ZhangPeng <scbeta@qq.com>\n"
+"PO-Revision-Date: 2026-11-30 11:51+0000\n"
+"Last-Translator: 宇钟 <theyearthewas@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
 "projects/mission-center/mission-center/zh_Hans/>\n"
 "Language: zh\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.9.1\n"
+"X-Generator: Weblate 2026.12.dev0\n"
 
 #: data/io.missioncenter.MissionCenter.desktop.in:2
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:4
@@ -70,9 +70,8 @@ msgid "Monitor RAM and Swap usage"
 msgstr "监控内存和交换空间使用情況"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:25
-#, fuzzy
 msgid "See a breakdown of how the memory is being used by the system"
-msgstr "查看系统使用内存的详细信息"
+msgstr "查看系统内存使用情况的详细分析"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:26
 msgid "Monitor Disk utilization and transfer rates"
@@ -105,7 +104,7 @@ msgstr "监控系统风扇"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:35
 msgid "Monitor battery charge and see detailed battery information"
-msgstr ""
+msgstr "监控电池电量并查看详细的电池信息"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:36
 msgid "See a breakdown of resource usage by app and process"
@@ -113,7 +112,7 @@ msgstr "查看应用和进程的资源使用详细信息"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:37
 msgid "View and control system services using systemd or OpenRC"
-msgstr ""
+msgstr "使用 systemd 或 OpenRC 查看和控制系统服务"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:38
 msgid "Supports a minified summary view for simple monitoring"
@@ -133,14 +132,11 @@ msgstr "限制（目前正在努力克服这些限制）："
 msgid ""
 "Per-process network monitoring requires manual setup, see the project wiki "
 "for more information"
-msgstr ""
+msgstr "按进程进行网络监控需要手动配置，更多信息请参阅项目维基"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:46
-#, fuzzy
 msgid "Intel GPU monitoring is only supported for Broadwell and later GPUs"
-msgstr ""
-"英特尔显卡监控仅支持 Broadwell 及更高版本的显卡；并且不支持显存、电源或温度监"
-"控"
+msgstr "英特尔显卡监控仅支持 Broadwell 及更高版本的显卡"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:48
 msgid "Comments, suggestions, bug reports and contributions welcome"
@@ -148,51 +144,50 @@ msgstr "欢迎提供评论、建议、缺陷报告和贡献"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:69
 msgid "Per-thread CPU utilization and detailed processor information"
-msgstr ""
+msgstr "每个线程的CPU利用率及详细的处理器信息"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:73
 msgid "RAM and swap usage, memory composition and memory module details"
-msgstr ""
+msgstr "RAM 和交换空间的使用情况, 内存构成以及内存模块详细信息"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:77
 msgid "Activity, transfer rates and capacity for each storage device"
-msgstr ""
+msgstr "各存储设备的活动情况、传输速率和容量"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:82
 msgid "Ethernet throughput, with adapter, hardware address and IP details"
-msgstr ""
+msgstr "以太网吞吐量，包括信号强度、频率和 IP 详细信息"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:86
 msgid "Wi-Fi throughput, with signal strength, frequency and IP details"
-msgstr ""
+msgstr "Wi-Fi 吞吐量，包括信号强度、频率和 IP 详细信息"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:90
 msgid ""
 "GPU utilization, video encoding and decoding, memory usage and power draw"
-msgstr ""
+msgstr "GPU利用率, 视频编码与解码, 内存使用情况及功耗"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:94
 msgid "Fan speed and temperature history for every fan in the system"
-msgstr ""
+msgstr "系统中每个风扇的风扇转速和温度历史记录"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:98
-#, fuzzy
 msgid "Resource usage broken down by running apps and processes"
-msgstr "查看应用和进程的资源使用详细信息"
+msgstr "按运行中的应用程序和进程划分的资源使用情况"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:103
 msgid ""
 "System services tab, showing the list of running services and associated "
 "actions"
-msgstr ""
+msgstr "“系统服务”选项卡，显示正在运行的服务列表及相关操作"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:108
 msgid "The CPU page using the dark color scheme"
-msgstr ""
+msgstr "CPU页面采用深色配色"
 
 #: data/io.missioncenter.MissionCenter.metainfo.xml.in:113
 msgid "The disk page using the dark color scheme"
-msgstr ""
+msgstr "磁盘页面采用深色配色"
 
 #: data/io.missioncenter.MissionCenter.gschema.xml:46
 msgid "Which page is shown on application startup"
@@ -280,7 +275,7 @@ msgstr "在应用视图中使等于零的数值变灰"
 msgid ""
 "Show apps, processes and services as a tree, nesting child processes under "
 "their parents"
-msgstr ""
+msgstr "以树形结构显示应用程序、进程和服务，并将子进程嵌套在父进程之下"
 
 #: data/io.missioncenter.MissionCenter.gschema.xml:145
 msgid "The column name by which the Apps page view is sorted"
@@ -1091,36 +1086,32 @@ msgid "Battery"
 msgstr "电池"
 
 #: resources/ui/performance_page/battery.blp:62
-#, fuzzy
 msgid "Power input over "
-msgstr "功耗 "
+msgstr "电源输入超过 "
 
 #: resources/ui/performance_page/battery.blp:106
-#, fuzzy
 msgid "Power Output"
-msgstr "通电时间:"
+msgstr "输出功率"
 
 #: resources/ui/performance_page/battery.blp:125
 msgid "Battery Charge over past week"
-msgstr ""
+msgstr "过去一周的电池充电情况"
 
 #: resources/ui/performance_page/battery_details.blp:54
-#, fuzzy
 msgid "Percentage"
-msgstr "PWM 百分比"
+msgstr "百分比"
 
 #: resources/ui/performance_page/battery_details.blp:78
 msgid "Energy"
-msgstr ""
+msgstr "能量"
 
 #: resources/ui/performance_page/battery_details.blp:112
 msgid "Voltage"
-msgstr ""
+msgstr "电压"
 
 #: resources/ui/performance_page/battery_details.blp:136
-#, fuzzy
 msgid "Power"
-msgstr "功耗"
+msgstr "功率"
 
 #: resources/ui/performance_page/battery_details.blp:166
 #: resources/ui/table_view/service_details_dialog.blp:59
@@ -1128,53 +1119,48 @@ msgid "State"
 msgstr "状态"
 
 #: resources/ui/performance_page/battery_details.blp:222
-#, fuzzy
 msgid "Charge Cycles"
-msgstr "通电周期"
+msgstr "充电循环次数"
 
 #: resources/ui/performance_page/battery_details.blp:299
-#, fuzzy
 msgid "Powering System:"
-msgstr "窗口系统"
+msgstr "供电系统："
 
 #: resources/ui/performance_page/battery_details.blp:317
 msgid "Technology:"
-msgstr ""
+msgstr "技术："
 
 #: resources/ui/performance_page/battery_details.blp:354
 msgid "Energy Empty:"
-msgstr ""
+msgstr "能量耗尽："
 
 #: resources/ui/performance_page/battery_details.blp:372
 msgid "Energy Full:"
-msgstr ""
+msgstr "能量满格："
 
 #: resources/ui/performance_page/battery_details.blp:390
 msgid "Energy Full (design):"
-msgstr ""
+msgstr "能量满格（设计）："
 
 #: resources/ui/performance_page/battery_details.blp:408
 msgid "Voltage min (design):"
-msgstr ""
+msgstr "最小电压（设计值）："
 
 #: resources/ui/performance_page/battery_details.blp:426
 msgid "Voltage max (design):"
-msgstr ""
+msgstr "最大电压（设计值）："
 
 #: resources/ui/performance_page/battery_details.blp:444
-#, fuzzy
 msgid "Charge Threshold:"
-msgstr "备用块阈值"
+msgstr "充电阈值："
 
 #: resources/ui/performance_page/battery_details.blp:462
-#, fuzzy
 msgid "Charge Start Threshold:"
-msgstr "备用块阈值"
+msgstr "充电启动阈值："
 
 #: resources/ui/performance_page/battery_details.blp:480
-#, fuzzy
 msgid "Charge End Threshold:"
-msgstr "备用块阈值"
+msgstr "充电结束阈值："
 
 #: resources/ui/preferences/apps_services_page.blp:25
 msgid "Apps & Services"
@@ -1182,11 +1168,11 @@ msgstr "应用与服务"
 
 #: resources/ui/preferences/apps_services_page.blp:30
 msgid "Tree View"
-msgstr ""
+msgstr "树形视图"
 
 #: resources/ui/preferences/apps_services_page.blp:31
 msgid "Nest child processes under their parent app, process or service"
-msgstr ""
+msgstr "最小电压（设计值）：将子进程嵌套在其父级应用程序、进程或服务之下"
 
 #: resources/ui/preferences/apps_services_page.blp:35
 msgid "Merge Process Stats"
@@ -1541,22 +1527,20 @@ msgid "Show Services Page"
 msgstr "显示服务页面"
 
 #: resources/ui/keyboard_shortcuts.blp:65
-#, fuzzy
 msgid "Show System Information"
-msgstr "系统信息"
+msgstr "显示系统信息"
 
 #: resources/ui/keyboard_shortcuts.blp:70 resources/ui/window.blp:110
 msgid "Toggle Sidebar"
 msgstr "切换侧边栏"
 
 #: resources/ui/keyboard_shortcuts.blp:75
-#, fuzzy
 msgid "Pause Updates"
-msgstr "更新"
+msgstr "暂停更新"
 
 #: resources/ui/keyboard_shortcuts.blp:76
 msgid "Hold to pause"
-msgstr ""
+msgstr "按住可暂停"
 
 #: resources/ui/keyboard_shortcuts.blp:85
 msgid "Copy Device Information"
@@ -1862,9 +1846,8 @@ msgid "System Information"
 msgstr "系统信息"
 
 #: resources/ui/about_system_dialog.blp:40
-#, fuzzy
 msgid "Copy All"
-msgstr "全部折叠"
+msgstr "全选"
 
 #: resources/ui/about_system_dialog.blp:67
 msgid "Operating System Information"
@@ -1881,7 +1864,7 @@ msgstr "操作系统信息"
 #: resources/ui/about_system_dialog.blp:322
 #: resources/ui/about_system_dialog.blp:352
 msgid "copy"
-msgstr ""
+msgstr "复制"
 
 #: resources/ui/about_system_dialog.blp:113
 #: resources/ui/about_system_dialog.blp:238
@@ -1919,13 +1902,13 @@ msgstr "虚拟终端"
 
 #: resources/ui/first_run_dialog.blp:43
 msgid "Enabling Additional Values"
-msgstr ""
+msgstr "启用其他值"
 
 #: resources/ui/first_run_dialog.blp:51
 msgid ""
 "CPU power draw, per-process network usage and fans may require additional "
 "setup"
-msgstr ""
+msgstr "CPU功耗、每个进程的网络使用情况以及风扇可能需要进行额外设置"
 
 #: resources/ui/first_run_dialog.blp:61
 msgid ""
@@ -1933,19 +1916,20 @@ msgid ""
 "programs can abuse as a side channel to infer sensitive data (CVE-2020-8695 "
 "and CVE-2020-12912)."
 msgstr ""
+"该配置使所有用户都能读取 CPU 能量计数器，程序可能会滥用此漏洞作为侧信道来推断"
+"敏感数据（CVE-2020-8695 和 CVE-2020-12912）。"
 
 #: resources/ui/first_run_dialog.blp:86
-#, fuzzy
 msgid "Open Wiki"
-msgstr "打开_Wiki"
+msgstr "打开Wiki"
 
 #: resources/ui/first_run_dialog.blp:115
 msgid "Run Additional Setup"
-msgstr ""
+msgstr "运行附加设置"
 
 #: resources/ui/first_run_dialog.blp:128
 msgid "Running the additional setup"
-msgstr ""
+msgstr "运行附加设置"
 
 #: resources/ui/first_run_dialog.blp:134
 #: src/performance_page/widgets/eject_failure_dialog.rs:157
@@ -1957,25 +1941,23 @@ msgstr "关闭"
 
 #: resources/ui/first_run_dialog.blp:143
 msgid "Revert Additional Setup"
-msgstr ""
+msgstr "撤销附加设置"
 
 #: resources/ui/first_run_dialog.blp:144
 msgid "View Script"
-msgstr ""
+msgstr "查看脚本"
 
 #: resources/ui/first_run_dialog.blp:148
-#, fuzzy
 msgid "Copy Script Location"
-msgstr "文件位置"
+msgstr "复制脚本位置"
 
 #: resources/ui/first_run_dialog.blp:149
 msgid "Copy Command"
-msgstr ""
+msgstr "复制命令"
 
 #: resources/ui/first_run_dialog.blp:150
-#, fuzzy
 msgid "Copy Revert Command"
-msgstr "复制设备信息"
+msgstr "复制撤销命令"
 
 #: resources/ui/window.blp:46
 msgid "Enable All"
@@ -2252,9 +2234,8 @@ msgid "{}%"
 msgstr "{}%"
 
 #: src/performance_page/battery.rs:377
-#, fuzzy
 msgid "Percentage over "
-msgstr "PWM 百分比"
+msgstr "百分比 "
 
 #: src/performance_page/battery.rs:419 src/performance_page/mod.rs:1577
 #: src/performance_page/mod.rs:2145
@@ -2264,16 +2245,16 @@ msgstr "电池 {}"
 
 #: src/performance_page/battery.rs:467 src/performance_page/battery.rs:677
 msgid "Time to Full"
-msgstr ""
+msgstr "充满所需时间"
 
 #: src/performance_page/battery.rs:471
 msgid "Time to Empty"
-msgstr ""
+msgstr "清空所需时间"
 
 #. 2nd bit is firmware controlled
 #: src/performance_page/battery.rs:501
 msgid "Firmware"
-msgstr ""
+msgstr "固件"
 
 #: src/performance_page/battery.rs:582 src/performance_page/cpu.rs:553
 #: src/performance_page/fan.rs:298 src/performance_page/gpu.rs:593
@@ -2282,35 +2263,35 @@ msgstr "不支持"
 
 #: src/performance_page/battery.rs:1049
 msgid "Charging"
-msgstr ""
+msgstr "充电"
 
 #: src/performance_page/battery.rs:1050
 msgid "Discharging"
-msgstr ""
+msgstr "放电"
 
 #: src/performance_page/battery.rs:1051
 msgid "Empty"
-msgstr ""
+msgstr "空"
 
 #: src/performance_page/battery.rs:1052
 msgid "Full"
-msgstr ""
+msgstr "充满"
 
 #: src/performance_page/battery.rs:1063
 msgid "LinePower"
-msgstr ""
+msgstr "LinePower"
 
 #: src/performance_page/battery.rs:1065
 msgid "UPS"
-msgstr ""
+msgstr "不间断电源"
 
 #: src/performance_page/battery.rs:1066
 msgid "Monitor"
-msgstr ""
+msgstr "监视器"
 
 #: src/performance_page/battery.rs:1067
 msgid "Mouse"
-msgstr ""
+msgstr "鼠标"
 
 #: src/performance_page/battery.rs:1068
 #, fuzzy
