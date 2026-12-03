@@ -23,7 +23,7 @@ pub use graph_widget_settings::GraphWidgetSettingsExt;
 pub use mc_graph_widget::{
     AnimationFrame, DatasetGroup, FillingSettings, GraphWidget, RoundingSettings, ScalingSettings,
 };
-pub use mem_composition_widget::MemoryCompositionWidget;
+pub use mem_composition_widget::{MemoryBreakdown, MemoryCompositionWidget};
 pub use partition_usage_item::PartitionUsageItem;
 pub use sidebar_drop_hint::SidebarDropHint;
 pub use smart_data_dialog::SmartDataDialog;

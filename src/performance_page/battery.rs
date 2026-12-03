@@ -378,7 +378,7 @@ mod imp {
                 energy_rate_graph = DatasetGroup::new();
                 energy_rate_graph.dataset_settings.high_watermark = 1.;
 
-                this.energy_rate_label.set_text(&i18n("Percentage"));
+                this.energy_rate_label.set_text(&i18n("Percentage over "));
                 this.energy_rate_max_y.set_text(&i18n("100%"));
                 this.energy_rate_min_y.set_visible(false);
             }
@@ -470,11 +470,11 @@ mod imp {
                         if let Some(v) = &battery.time_to_full {
                             time_to_box.set_visible(true);
                             time_to.set_text(&to_long_human_readable_time(*v as u64));
-                            time_to_direction.set_text(&i18n("Full"));
+                            time_to_direction.set_text(&i18n("Time to Full"));
                         } else if let Some(v) = &battery.time_to_empty {
                             time_to_box.set_visible(true);
                             time_to.set_text(&to_long_human_readable_time(*v as u64));
-                            time_to_direction.set_text(&i18n("Empty"));
+                            time_to_direction.set_text(&i18n("Time to Empty"));
                         } else {
                             time_to_box.set_visible(false)
                         }
@@ -681,9 +681,14 @@ mod imp {
                             "\n    Time to {:<5}:          {}",
                             self.time_to_direction
                                 .get()
-                                .map(|s| s.text())
-                                .map(|s| if s.is_empty() { unsupported.clone() } else { s })
-                                .unwrap_or(unsupported.clone()),
+                                .map(|s| {
+                                    if s.text() == i18n("Time to Full") {
+                                        "Full"
+                                    } else {
+                                        "Empty"
+                                    }
+                                })
+                                .unwrap_or_default(),
                             self.time_to
                                 .get()
                                 .map(|s| s.text())

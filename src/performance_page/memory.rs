@@ -26,7 +26,7 @@ use gtk::{gio, glib, prelude::*};
 
 use crate::performance_page::widgets::{
     AnimationFrame, DatasetGroup, FillingSettings, GraphWidget, GraphWidgetSettingsExt,
-    MemoryCompositionWidget,
+    MemoryBreakdown, MemoryCompositionWidget,
 };
 use crate::DataType;
 use crate::{application::INTERVAL_STEP, i18n::*, settings, to_short_human_readable_time};
@@ -88,9 +88,11 @@ mod imp {
 
         pub in_use: OnceCell<gtk::Label>,
         pub available: OnceCell<gtk::Label>,
+        pub standby: OnceCell<gtk::Label>,
         pub committed: OnceCell<gtk::Label>,
+        pub modified: OnceCell<gtk::Label>,
         pub cached: OnceCell<gtk::Label>,
-        pub swap_available: OnceCell<gtk::Label>,
+        pub swap_total: OnceCell<gtk::Label>,
         pub swap_used: OnceCell<gtk::Label>,
         pub compressed: OnceCell<gtk::Label>,
         pub compression_savings: OnceCell<gtk::Label>,
@@ -104,7 +106,7 @@ mod imp {
         pub ram_type_caption: OnceCell<gtk::Label>,
 
         pub legend_used: OnceCell<gtk::Picture>,
-        pub legend_commited: OnceCell<gtk::Picture>,
+        pub legend_standby: OnceCell<gtk::Picture>,
     }
 
     impl Default for PerformancePageMemory {
@@ -144,9 +146,11 @@ mod imp {
 
                 in_use: Default::default(),
                 available: Default::default(),
+                standby: Default::default(),
                 committed: Default::default(),
+                modified: Default::default(),
                 cached: Default::default(),
-                swap_available: Default::default(),
+                swap_total: Default::default(),
                 swap_used: Default::default(),
                 compressed: Default::default(),
                 compression_savings: Default::default(),
@@ -160,7 +164,7 @@ mod imp {
                 ram_type_caption: Default::default(),
 
                 legend_used: Default::default(),
-                legend_commited: Default::default(),
+                legend_standby: Default::default(),
             }
         }
     }
@@ -327,9 +331,8 @@ mod imp {
                 this.box_mem_composition.set_visible(false);
             }
 
-            if let Some(legend_commited) = this.legend_commited.get() {
-                legend_commited.set_visible(!cfg!(target_os = "macos"));
-                legend_commited
+            if let Some(legend_standby) = this.legend_standby.get() {
+                legend_standby
                     .set_resource(Some("/io/missioncenter/MissionCenter/line-dashed-mem.svg"));
             }
             if let Some(legend_used) = this.legend_used.get() {
@@ -445,23 +448,14 @@ mod imp {
             this.usage_graph
                 .set_all_datasets_max_scale(mem_info.mem_total as _);
 
-            // https://gitlab.com/procps-ng/procps/-/blob/master/library/meminfo.c?ref_type=heads#L736
-            let mem_avail = if mem_info.mem_available > mem_info.mem_total {
-                mem_info.mem_free
-            } else {
-                mem_info.mem_available
-            };
-            let used = mem_info.mem_total.saturating_sub(mem_avail);
-            let standby = mem_info.mem_total.saturating_sub(used + mem_info.mem_free);
-            if cfg!(target_os = "macos") {
-                this.usage_graph.add_data_point(vec![vec![used as _]]);
-            } else {
-                this.usage_graph.add_data_point(vec![
-                    vec![mem_info.committed as _],
-                    vec![mem_info.dirty as _],
-                    vec![used as _],
-                ]);
-            }
+            let breakdown = MemoryBreakdown::new(mem_info);
+            let modified_top = breakdown.used + breakdown.modified;
+            let standby_top = modified_top + breakdown.standby;
+            this.usage_graph.add_data_point(vec![
+                vec![standby_top as _],
+                vec![modified_top as _],
+                vec![breakdown.used as _],
+            ]);
 
             let total_mem = crate::to_human_readable_nice(
                 readings.mem_info.mem_total as _,
@@ -481,7 +475,7 @@ mod imp {
 
             this.mem_composition.update_memory_information(mem_info);
 
-            let used = crate::to_human_readable_nice(used as _, &DataType::MemoryBytes);
+            let used = crate::to_human_readable_nice(breakdown.used as _, &DataType::MemoryBytes);
             if let Some(iu) = this.in_use.get() {
                 iu.set_text(&used);
             }
@@ -490,6 +484,12 @@ mod imp {
                 crate::to_human_readable_nice(mem_info.mem_available as _, &DataType::MemoryBytes);
             if let Some(av) = this.available.get() {
                 av.set_text(&available);
+            }
+
+            let standby =
+                crate::to_human_readable_nice(breakdown.standby as _, &DataType::MemoryBytes);
+            if let Some(sb) = this.standby.get() {
+                sb.set_text(&standby);
             }
 
             let committed =
@@ -508,11 +508,21 @@ mod imp {
                 ch.set_text(&cached);
             }
 
+            let modified =
+                crate::to_human_readable_nice(breakdown.modified as _, &DataType::MemoryBytes);
+            if let Some(md) = this.modified.get() {
+                if cfg!(target_os = "macos") {
+                    md.set_text(&i18n("N/A"));
+                } else {
+                    md.set_text(&modified);
+                }
+            }
+
             if mem_info.swap_total == 0 {
                 this.action_swap_usage.set_enabled(false);
                 this.set_swap_space_graph_visible(false);
 
-                if let Some(sa) = this.swap_available.get() {
+                if let Some(sa) = this.swap_total.get() {
                     sa.set_visible(false);
                 }
 
@@ -526,11 +536,11 @@ mod imp {
                 );
                 this.swap_usage_graph
                     .set_all_datasets_max_scale(mem_info.swap_total as _);
-                let swap_available =
-                    crate::to_human_readable_nice(mem_info.swap_free as _, &DataType::MemoryBytes);
-                if let Some(sa) = this.swap_available.get() {
+                let swap_total =
+                    crate::to_human_readable_nice(mem_info.swap_total as _, &DataType::MemoryBytes);
+                if let Some(sa) = this.swap_total.get() {
                     sa.set_visible(true);
-                    sa.set_text(&swap_available);
+                    sa.set_text(&swap_total);
                 }
 
                 let swap_used = crate::to_human_readable_nice(
@@ -581,8 +591,6 @@ mod imp {
 
             let free =
                 crate::to_human_readable_nice(mem_info.mem_free as _, &DataType::MemoryBytes);
-            let dirty = crate::to_human_readable_nice(mem_info.dirty as _, &DataType::MemoryBytes);
-            let standby = crate::to_human_readable_nice(standby as _, &DataType::MemoryBytes);
 
             if let Some(l) = this.tt_label_in_use.get() {
                 l.set_text(&used)
@@ -592,7 +600,7 @@ mod imp {
                 if cfg!(target_os = "macos") {
                     l.set_text(&i18n("N/A"));
                 } else {
-                    l.set_text(&dirty);
+                    l.set_text(&modified);
                 }
             }
 
@@ -638,8 +646,10 @@ mod imp {
 
     In use:         {}
     Available:      {}
-    Committed:      {}
+    Standby:        {}
+    Modified:       {}
     Cached:         {}
+    Committed:      {}
     Swap available: {}
     Swap used:      {}
     Compressed:     {}
@@ -658,7 +668,11 @@ mod imp {
                     .get()
                     .map(|l| l.label())
                     .unwrap_or(unknown.into()),
-                self.committed
+                self.standby
+                    .get()
+                    .map(|l| l.label())
+                    .unwrap_or(unknown.into()),
+                self.modified
                     .get()
                     .map(|l| l.label())
                     .unwrap_or(unknown.into()),
@@ -666,7 +680,11 @@ mod imp {
                     .get()
                     .map(|l| l.label())
                     .unwrap_or(unknown.into()),
-                self.swap_available
+                self.committed
+                    .get()
+                    .map(|l| l.label())
+                    .unwrap_or(unknown.into()),
+                self.swap_total
                     .get()
                     .filter(|l| l.is_visible())
                     .map(|l| l.label())
@@ -762,26 +780,22 @@ mod imp {
 
             let this = self.obj().clone();
 
-            if cfg!(target_os = "macos") {
-                self.usage_graph.add_dataset(DatasetGroup::new());
-            } else {
-                let mut dataset_a = DatasetGroup::new();
-                dataset_a.dataset_settings.fill = FillingSettings::None;
-                dataset_a.dataset_settings.dashed = true;
+            let mut dataset_a = DatasetGroup::new();
+            dataset_a.dataset_settings.fill = FillingSettings::None;
+            dataset_a.dataset_settings.dashed = true;
 
-                let mut dataset_b = DatasetGroup::new();
-                dataset_b.dataset_settings.fill = FillingSettings::None;
+            let mut dataset_b = DatasetGroup::new();
+            dataset_b.dataset_settings.fill = FillingSettings::None;
 
-                let dataset_c = DatasetGroup::new();
+            let dataset_c = DatasetGroup::new();
 
-                self.usage_graph.add_dataset(dataset_a);
-                self.usage_graph.add_dataset(dataset_b);
-                self.usage_graph.add_dataset(dataset_c);
+            self.usage_graph.add_dataset(dataset_a);
+            self.usage_graph.add_dataset(dataset_b);
+            self.usage_graph.add_dataset(dataset_c);
 
-                self.usage_graph.connect_datasets(0, 1);
-                self.usage_graph.connect_datasets(1, 2);
-                self.usage_graph.connect_datasets(2, 0);
-            }
+            self.usage_graph.connect_datasets(0, 1);
+            self.usage_graph.connect_datasets(1, 2);
+            self.usage_graph.connect_datasets(2, 0);
 
             self.usage_graph.connect_to_settings(&settings!());
 
@@ -864,20 +878,30 @@ mod imp {
                     .object::<gtk::Label>("available")
                     .expect("Could not find `available` object in details pane"),
             );
+            let _ = self.standby.set(
+                sidebar_content_builder
+                    .object::<gtk::Label>("standby")
+                    .expect("Could not find `standby` object in details pane"),
+            );
             let _ = self.committed.set(
                 sidebar_content_builder
                     .object::<gtk::Label>("committed")
                     .expect("Could not find `committed` object in details pane"),
+            );
+            let _ = self.modified.set(
+                sidebar_content_builder
+                    .object::<gtk::Label>("modified")
+                    .expect("Could not find `modified` object in details pane"),
             );
             let _ = self.cached.set(
                 sidebar_content_builder
                     .object::<gtk::Label>("cached")
                     .expect("Could not find `cached` object in details pane"),
             );
-            let _ = self.swap_available.set(
+            let _ = self.swap_total.set(
                 sidebar_content_builder
-                    .object::<gtk::Label>("swap_available")
-                    .expect("Could not find `swap_available` object in details pane"),
+                    .object::<gtk::Label>("swap_total")
+                    .expect("Could not find `swap_total` object in details pane"),
             );
             let _ = self.swap_used.set(
                 sidebar_content_builder
@@ -899,10 +923,10 @@ mod imp {
                     .object::<gtk::Picture>("legend_used")
                     .expect("Could not find `legend_used` object in details pane"),
             );
-            let _ = self.legend_commited.set(
+            let _ = self.legend_standby.set(
                 sidebar_content_builder
-                    .object::<gtk::Picture>("legend_commited")
-                    .expect("Could not find `legend_commited` object in details pane"),
+                    .object::<gtk::Picture>("legend_standby")
+                    .expect("Could not find `legend_standby` object in details pane"),
             );
 
             let default_label = format!("{}", i18n("Unknown"));

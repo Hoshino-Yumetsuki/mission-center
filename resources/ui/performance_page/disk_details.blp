@@ -38,9 +38,6 @@ template $DiskDetails: Box {
         column: '0';
         row: '0';
       }
-
-      can-shrink: false;
-      content-fit: scale_down;
     }
 
     Box {
@@ -80,9 +77,6 @@ template $DiskDetails: Box {
         column: '2';
         row: '0';
       }
-
-      can-shrink: false;
-      content-fit: scale_down;
     }
 
     Box {
@@ -320,11 +314,30 @@ template $DiskDetails: Box {
     }
 
     Label {
+      visible: bind template.rotation_visible;
+
+      layout {
+        column: '1';
+         row: '7';
+      }
+
+      styles [
+        "caption",
+      ]
+
+      halign: start;
+      margin-end: 5;
+
+      label: _("Rotation Rate");
+      ellipsize: end;
+    }
+
+    Label {
       visible: bind template.wwn_visible;
 
       layout {
         column: '1';
-        row: '7';
+        row: '8';
       }
 
       styles [
@@ -343,7 +356,7 @@ template $DiskDetails: Box {
 
       layout {
         column: '1';
-        row: '8';
+        row: '9';
       }
 
       styles [
@@ -354,25 +367,6 @@ template $DiskDetails: Box {
       margin-end: 5;
 
       label: _("Serial:");
-      ellipsize: end;
-    }
-
-    Label {
-      visible: bind template.rotation_visible;
-
-      layout {
-        column: '1';
-         row: '9';
-      }
-
-      styles [
-        "caption",
-      ]
-
-      halign: start;
-      margin-end: 5;
-
-      label: _("Rotation Rate");
       ellipsize: end;
     }
 
@@ -437,12 +431,29 @@ template $DiskDetails: Box {
       selectable: true;
     }
 
+    Label rotation_rate {
+      visible: bind template.rotation_visible;
+
+      layout {
+        column: '3';
+         row: '7';
+      }
+
+      styles [
+        "caption",
+      ]
+
+      halign: start;
+
+      selectable: true;
+    }
+
     Label wwn {
       visible: bind template.wwn_visible;
 
       layout {
         column: '3';
-        row: '7';
+        row: '8';
       }
 
       styles [
@@ -459,7 +470,7 @@ template $DiskDetails: Box {
 
       layout {
         column: '3';
-        row: '8';
+        row: '9';
       }
 
       styles [
@@ -468,23 +479,6 @@ template $DiskDetails: Box {
 
       halign: start;
       ellipsize: middle;
-      selectable: true;
-    }
-
-    Label rotation_rate {
-      visible: bind template.rotation_visible;
-
-      layout {
-        column: '3';
-         row: '9';
-      }
-
-      styles [
-        "caption",
-      ]
-
-      halign: start;
-
       selectable: true;
     }
   }

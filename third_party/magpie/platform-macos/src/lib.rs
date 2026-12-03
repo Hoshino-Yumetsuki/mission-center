@@ -33,7 +33,7 @@ mod processes;
 mod services;
 mod util;
 
-pub mod setup_script;
+mod setup_script;
 
 pub struct DataCacheTypes;
 
@@ -52,4 +52,5 @@ impl magpie_platform::DataCacheTypes for DataCacheTypes {
     type ProcessManager = processes::ProcessManager;
     type ServiceCache = services::ServiceCache;
     type ServicesManager = services::ServiceManager;
+    type SetupScript = setup_script::SetupScript;
 }

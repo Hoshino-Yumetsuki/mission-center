@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="3"
+   height="39"
+   viewBox="0 0 3 39"
+   version="1.1"
+   id="svg5"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs2" />
+  <rect
+     style="fill:#000000"
+     id="rect1"
+     width="3"
+     height="3"
+     x="0"
+     y="0" />
+  <use
+     x="0"
+     y="0"
+     xlink:href="#rect1"
+     id="use4" />
+  <use
+     x="0"
+     y="0"
+     xlink:href="#rect1"
+     transform="translate(0,6)"
+     id="use5" />
+  <use
+     x="0"
+     y="0"
+     xlink:href="#rect1"
+     transform="translate(0,12)"
+     id="use6" />
+  <use
+     x="0"
+     y="0"
+     xlink:href="#rect1"
+     transform="translate(0,18)"
+     id="use7" />
+  <use
+     x="0"
+     y="0"
+     xlink:href="#rect1"
+     transform="translate(0,24)"
+     id="use8" />
+  <use
+     x="0"
+     y="0"
+     xlink:href="#rect1"
+     transform="translate(0,30)"
+     id="use9" />
+  <use
+     x="0"
+     y="0"
+     xlink:href="#rect1"
+     transform="translate(0,36)"
+     id="use10" />
+</svg>

@@ -20,18 +20,24 @@
 
 // macOS has no privileged magpie setup script.
 
-pub fn run(_revert: bool) -> Result<(), String> {
-    Err("Setup script is not available on macOS".to_string())
-}
+use magpie_platform::setup_script::{RunResult, ScriptName};
 
-pub fn open() -> Result<(), String> {
-    Err("Setup script is not available on macOS".to_string())
-}
+pub struct SetupScript;
 
-pub fn get_file_name() -> Option<String> {
-    None
-}
+impl magpie_platform::setup_script::SetupScript for SetupScript {
+    fn new() -> Self {
+        Self
+    }
 
-pub fn get_elevation_command() -> String {
-    "sudo".into()
+    fn prepare(&self) -> Result<ScriptName, String> {
+        Err("Setup script is not available on macOS".to_string())
+    }
+
+    fn run(&self, _revert: bool) -> RunResult {
+        RunResult::Err("Setup script is not available on macOS".to_string())
+    }
+
+    fn open(&self) -> Result<(), String> {
+        Err("Setup script is not available on macOS".to_string())
+    }
 }

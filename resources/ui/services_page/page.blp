@@ -1,6 +1,6 @@
 /* ui/services_page/page.blp
  *
- * Copyright 2025 Mission Center Developers
+ * Copyright 2026 Mission Center Developers
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -144,7 +144,7 @@ template $ServicesPage : Box {
                       }
 
                       Label {
-                        label: "Running";
+                        label: _("Running");
                         visible: bind template.collapsed inverted;
                       }
                     };
@@ -164,7 +164,7 @@ template $ServicesPage : Box {
                       }
 
                       Label {
-                        label: "Failed";
+                        label: _("Failed");
                         visible: bind template.collapsed inverted;
                       }
                     };
@@ -184,7 +184,7 @@ template $ServicesPage : Box {
                       }
 
                       Label {
-                        label: "Stopped";
+                        label: _("Stopped");
                         visible: bind template.collapsed inverted;
                       }
                     };
@@ -204,7 +204,7 @@ template $ServicesPage : Box {
                       }
 
                       Label {
-                        label: "Disabled";
+                        label: _("Disabled");
                         visible: bind template.collapsed inverted;
                       }
                     };

@@ -24,6 +24,8 @@ resources/ui/performance_page/gpu_details.blp
 resources/ui/performance_page/disk_smart_failure_dialog.blp
 resources/ui/performance_page/disk_details.blp
 resources/ui/performance_page/cpu_details.blp
+resources/ui/performance_page/battery.blp
+resources/ui/performance_page/battery_details.blp
 
 resources/ui/preferences/apps_services_page.blp
 resources/ui/preferences/general_page.blp
@@ -44,6 +46,7 @@ resources/ui/table_view/service_action_bar.blp
 resources/ui/table_view/service_details_dialog.blp
 
 resources/ui/about_system_dialog.blp
+resources/ui/first_run_dialog.blp
 resources/ui/window.blp
 
 src/apps_page/mod.rs
@@ -54,9 +57,11 @@ src/performance_page/widgets/mod.rs
 src/performance_page/widgets/smart_failure_dialog.rs
 src/performance_page/widgets/smart_data_dialog.rs
 src/performance_page/widgets/mem_composition_widget.rs
+src/performance_page/widgets/partition_usage_item.rs
 src/performance_page/widgets/sidebar_drop_hint.rs
 src/performance_page/widgets/smart_nvme_dialog_row.rs
 src/performance_page/widgets/smart_sata_dialog_row.rs
+src/performance_page/battery.rs
 src/performance_page/cpu.rs
 src/performance_page/disk.rs
 src/performance_page/disk_details.rs
@@ -106,5 +111,6 @@ src/table_view/settings.rs
 
 src/window.rs
 src/about_system_dialog.rs
+src/first_run_dialog.rs
 src/application.rs
 src/main.rs

@@ -42,7 +42,7 @@ use crate::i18n::*;
 use crate::magpie_client::DiskKind;
 use crate::performance_page::widgets::{
     AnimationFrame, DatasetGroup, FillingSettings, GraphWidget, GraphWidgetSettingsExt,
-    RoundingSettings, ScalingSettings, SidebarDropHint,
+    MemoryBreakdown, RoundingSettings, ScalingSettings, SidebarDropHint,
 };
 use crate::widgets::Placeholder;
 use crate::{settings, DataType};
@@ -1110,9 +1110,7 @@ mod imp {
                 dataset_b.dataset_settings.high_watermark = mem_info.mem_total as f32;
                 dataset_b.dataset_settings.scaling_settings = ScalingSettings::Fixed;
 
-                if !cfg!(target_os = "macos") {
-                    graph_widget.add_dataset(dataset_a);
-                }
+                graph_widget.add_dataset(dataset_a);
                 graph_widget.add_dataset(dataset_b);
 
                 // graph_widget.connect_datasets(0, 1);
@@ -1308,7 +1306,7 @@ mod imp {
 
             let conn_kind: ConnectionKind =
                 ConnectionKind::try_from(connection.kind).expect("Invalid connection type");
-            let conn_type = conn_kind.as_str_name();
+            let conn_type = network::connection_kind_name(conn_kind);
 
             let settings = settings!();
 
@@ -1913,14 +1911,9 @@ mod imp {
                         let total =
                             crate::to_human_readable_nice(total_raw as _, &DataType::MemoryBytes);
 
-                        // https://gitlab.com/procps-ng/procps/-/blob/master/library/meminfo.c?ref_type=heads#L736
-                        let mem_avail = if mem_info.mem_available > mem_info.mem_total {
-                            mem_info.mem_free
-                        } else {
-                            mem_info.mem_available
-                        };
-
-                        let used_raw = total_raw.saturating_sub(mem_avail);
+                        let breakdown = MemoryBreakdown::new(mem_info);
+                        let used_raw = breakdown.used;
+                        let standby_top = used_raw + breakdown.modified + breakdown.standby;
                         let graph_widget = summary.graph_widget();
                         if total_raw == 0 {
                             summary.set_info1(i18n("N/A"));
@@ -1928,18 +1921,12 @@ mod imp {
                             page.update_readings(readings);
                             continue;
                         }
-                        if cfg!(target_os = "macos") {
-                            graph_widget.add_data_point(vec![vec![used_raw as _]]);
-                        } else {
-                            graph_widget.add_data_point(vec![
-                                vec![mem_info.committed as _],
-                                vec![used_raw as _],
-                            ]);
-                        }
+                        graph_widget
+                            .add_data_point(vec![vec![standby_top as _], vec![used_raw as _]]);
                         let used =
                             crate::to_human_readable_nice(used_raw as _, &DataType::MemoryBytes);
 
-                        summary.set_info1(format!("{} {}", used, total,));
+                        summary.set_info1(format!("{} / {}", used, total,));
                         summary.set_info2(format!(
                             "{}%",
                             ((used_raw as f32 / total_raw as f32) * 100.).round()
@@ -1999,9 +1986,8 @@ mod imp {
                                     .map(|v| ((v as i32 + MK_TO_0_C) as f64 / 1000.).round());
 
                                 if network_connection.state() != ConnectionState::Connected {
-                                    summary.set_info1(i18n_f(
-                                        "{}",
-                                        &[network_connection.state().as_str_name()],
+                                    summary.set_info1(network::connection_state_name(
+                                        network_connection.state(),
                                     ));
                                     if let Some(v) = temperature {
                                         summary.set_info2(format!("{v} °C"));

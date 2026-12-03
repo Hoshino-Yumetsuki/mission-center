@@ -1,6 +1,6 @@
 /* ui/performance_page/memory_details.blp
  *
- * Copyright 2025 Mission Center Developers
+ * Copyright 2026 Mission Center Developers
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -35,9 +35,6 @@ Grid root {
       column: '0';
       row: '0';
     }
-
-    can-shrink: false;
-    content-fit: scale_down;
   }
 
   Box {
@@ -104,16 +101,13 @@ Grid root {
     }
   }
 
-  Picture legend_commited {
+  Picture legend_standby {
     layout {
       column: '0';
       row: '1';
     }
 
     margin-top: 7;
-
-    can-shrink: false;
-    content-fit: scale_down;
   }
 
   Box {
@@ -128,19 +122,18 @@ Grid root {
     spacing: 3;
 
     Label {
-
       styles [
         "caption",
       ]
 
       halign: start;
-      label: _("Committed");
+      label: _("Standby");
 
       wrap: true;
       wrap-mode: word_char;
     }
 
-    Label committed {
+    Label standby {
       styles [
         "title-4",
       ]
@@ -154,6 +147,40 @@ Grid root {
     layout {
       column: '3';
       row: '1';
+    }
+
+    margin-top: 7;
+    width-request: 100;
+
+    orientation: vertical;
+    spacing: 3;
+
+    Label {
+      styles [
+        "caption",
+      ]
+
+      halign: start;
+      label: _("Modified");
+
+      wrap: true;
+      wrap-mode: word_char;
+    }
+
+    Label modified {
+      styles [
+        "title-4",
+      ]
+
+      halign: start;
+      selectable: true;
+    }
+  }
+
+  Box {
+    layout {
+      column: '1';
+      row: '2';
     }
 
     margin-top: 7;
@@ -186,7 +213,7 @@ Grid root {
 
   Box {
     layout {
-      column: '1';
+      column: '3';
       row: '2';
     }
 
@@ -201,7 +228,41 @@ Grid root {
         "caption",
       ]
 
-      visible: bind swap_used.visible;
+      halign: start;
+      label: _("Committed");
+
+      wrap: true;
+      wrap-mode: word_char;
+    }
+
+    Label committed {
+      styles [
+        "title-4",
+      ]
+
+      halign: start;
+      selectable: true;
+    }
+  }
+
+  Box {
+    layout {
+      column: '1';
+      row: '3';
+    }
+
+    visible: bind swap_used.visible;
+    margin-top: 14;
+    width-request: 100;
+
+    orientation: vertical;
+    spacing: 3;
+
+    Label {
+      styles [
+        "caption",
+      ]
+
       halign: start;
       label: _("Swap used");
 
@@ -222,10 +283,11 @@ Grid root {
   Box {
     layout {
       column: '3';
-      row: '2';
+      row: '3';
     }
 
-    margin-top: 7;
+    visible: bind swap_total.visible;
+    margin-top: 14;
     width-request: 100;
 
     orientation: vertical;
@@ -236,15 +298,14 @@ Grid root {
         "caption",
       ]
 
-      visible: bind swap_available.visible;
       halign: start;
-      label: _("Swap available");
+      label: _("Swap total");
 
       wrap: true;
       wrap-mode: word_char;
     }
 
-    Label swap_available {
+    Label swap_total {
       styles [
         "title-4",
       ]
@@ -257,10 +318,12 @@ Grid root {
   Box {
     layout {
       column: '1';
-      row: '3';
+      row: '4';
     }
 
-    margin-top: 7;
+    visible: bind compressed.visible;
+
+    margin-top: 10;
     width-request: 100;
 
     orientation: vertical;
@@ -271,7 +334,6 @@ Grid root {
         "caption",
       ]
 
-      visible: bind compressed.visible;
       halign: start;
       label: _("Compressed");
     }
@@ -289,10 +351,12 @@ Grid root {
   Box {
     layout {
       column: '3';
-      row: '3';
+      row: '4';
     }
 
-    margin-top: 7;
+    visible: bind compression_savings.visible;
+
+    margin-top: 14;
     width-request: 100;
 
     orientation: vertical;
@@ -303,7 +367,6 @@ Grid root {
         "caption",
       ]
 
-      visible: bind compression_savings.visible;
       halign: start;
       label: _("Savings");
     }
@@ -321,10 +384,10 @@ Grid root {
   Label speed_caption {
     layout {
       column: '1';
-      row: '4';
+      row: '5';
     }
 
-    margin-top: 20;
+    margin-top: 14;
     margin-end: 5;
 
     styles [
@@ -339,7 +402,7 @@ Grid root {
   Label slots_used_caption {
     layout {
       column: '1';
-      row: '5';
+      row: '6';
     }
 
     styles [
@@ -356,7 +419,7 @@ Grid root {
   Label form_factor_caption {
     layout {
       column: '1';
-      row: '6';
+      row: '7';
     }
 
     styles [
@@ -373,7 +436,7 @@ Grid root {
   Label ram_type_caption {
     layout {
       column: '1';
-      row: '7';
+      row: '8';
     }
 
     styles [
@@ -390,21 +453,6 @@ Grid root {
   Label speed {
     layout {
       column: '3';
-      row: '4';
-    }
-
-    styles [
-      "caption",
-    ]
-
-    halign: start;
-    margin-top: 20;
-    selectable: true;
-  }
-
-  Label slots_used {
-    layout {
-      column: '3';
       row: '5';
     }
 
@@ -413,10 +461,11 @@ Grid root {
     ]
 
     halign: start;
+    margin-top: 14;
     selectable: true;
   }
 
-  Label form_factor {
+  Label slots_used {
     layout {
       column: '3';
       row: '6';
@@ -430,10 +479,24 @@ Grid root {
     selectable: true;
   }
 
-  Label ram_type {
+  Label form_factor {
     layout {
       column: '3';
       row: '7';
+    }
+
+    styles [
+      "caption",
+    ]
+
+    halign: start;
+    selectable: true;
+  }
+
+  Label ram_type {
+    layout {
+      column: '3';
+      row: '8';
     }
 
     styles [
