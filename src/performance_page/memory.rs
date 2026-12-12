@@ -433,6 +433,7 @@ mod imp {
             let this = this.imp();
             let mem_info = &readings.mem_info;
             let available = mem_info.mem_total != 0;
+            this.total_ram.set_visible(available);
             this.box_system_memory.set_visible(available);
             if let Some(grid) = this.infobar_content.get() {
                 grid.set_visible(available);
@@ -470,8 +471,6 @@ mod imp {
             this.max_graph_ram.set_text(&max_ram);
 
             let swap_used = mem_info.swap_total.saturating_sub(mem_info.swap_free);
-            this.swap_usage_graph
-                .add_data_point(vec![vec![swap_used as _]]);
 
             this.mem_composition.update_memory_information(mem_info);
 
@@ -496,7 +495,7 @@ mod imp {
                 crate::to_human_readable_nice(mem_info.committed as _, &DataType::MemoryBytes);
             if let Some(cm) = this.committed.get() {
                 if cfg!(target_os = "macos") {
-                    cm.set_text(&i18n("N/A"));
+                    cm.set_visible(false);
                 } else {
                     cm.set_text(&committed);
                 }
@@ -512,7 +511,7 @@ mod imp {
                 crate::to_human_readable_nice(breakdown.modified as _, &DataType::MemoryBytes);
             if let Some(md) = this.modified.get() {
                 if cfg!(target_os = "macos") {
-                    md.set_text(&i18n("N/A"));
+                    md.set_visible(false);
                 } else {
                     md.set_text(&modified);
                 }
@@ -536,6 +535,8 @@ mod imp {
                 );
                 this.swap_usage_graph
                     .set_all_datasets_max_scale(mem_info.swap_total as _);
+                this.swap_usage_graph
+                    .add_data_point(vec![vec![swap_used as _]]);
                 let swap_total =
                     crate::to_human_readable_nice(mem_info.swap_total as _, &DataType::MemoryBytes);
                 if let Some(sa) = this.swap_total.get() {
@@ -598,7 +599,7 @@ mod imp {
 
             if let Some(l) = this.tt_label_modified.get() {
                 if cfg!(target_os = "macos") {
-                    l.set_text(&i18n("N/A"));
+                    l.set_visible(false);
                 } else {
                     l.set_text(&modified);
                 }

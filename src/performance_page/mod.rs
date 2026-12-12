@@ -2044,8 +2044,9 @@ mod imp {
                         let used_raw = breakdown.used;
                         let standby_top = used_raw + breakdown.modified + breakdown.standby;
                         let graph_widget = summary.graph_widget();
+                        graph_widget.set_visible(total_raw > 0);
                         if total_raw == 0 {
-                            summary.set_info1(i18n("N/A"));
+                            summary.set_info1("");
                             summary.set_info2("");
                             page.update_readings(readings);
                             continue;
