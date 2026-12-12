@@ -2100,6 +2100,7 @@ mod imp {
 
                                 let rates_available =
                                     network_connection.io_rates_available.unwrap_or(true);
+                                graph_widget.set_visible(rates_available);
                                 if rates_available {
                                     graph_widget.add_data_point(vec![
                                         vec![network_connection.tx_rate_bytes_ps],
@@ -2125,7 +2126,7 @@ mod imp {
                                         summary.set_info2("");
                                     }
                                 } else if !rates_available {
-                                    summary.set_info1(i18n("N/A"));
+                                    summary.set_info1("");
                                     summary.set_info2(
                                         temperature.map(|v| format!("{v} °C")).unwrap_or_default(),
                                     );

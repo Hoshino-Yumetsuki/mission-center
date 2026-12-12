@@ -303,27 +303,7 @@ mod imp {
                 interface_name_label.set_text(&interface_name);
             }
 
-            if connection_type == ConnectionKind::Wireless {
-                if let Some(ssid) = this.ssid.get() {
-                    ssid.set_visible(true);
-                }
-                if let Some(signal_strength) = this.signal_strength.get() {
-                    signal_strength.set_visible(true);
-                }
-                if let Some(frequency) = this.frequency.get() {
-                    frequency.set_visible(true);
-                }
-            }
-
             let conn_type = connection_kind_name(connection_type);
-
-            if let Some(max_bitrate) = this.max_bitrate.get() {
-                if connection_type == ConnectionKind::Wireless
-                    || connection.max_speed_bytes_ps.is_some()
-                {
-                    max_bitrate.set_visible(true);
-                }
-            }
 
             if let Some(connection_type_label) = this.connection_type_label.get() {
                 connection_type_label.set_text(&conn_type);
@@ -370,6 +350,7 @@ mod imp {
 
             if let Some(wireless_info) = &connection.wireless_connection {
                 if let Some(ssid) = this.ssid.get() {
+                    ssid.set_visible(wireless_info.ssid.is_some());
                     ssid.set_text(
                         &wireless_info
                             .ssid
@@ -402,6 +383,7 @@ mod imp {
                     ));
                 }
                 if let Some(frequency) = this.frequency.get() {
+                    frequency.set_visible(wireless_info.frequency_mhz.is_some());
                     frequency.set_text(&wireless_info.frequency_mhz.as_ref().map_or(
                         i18n("Unknown"),
                         |freq| {
@@ -415,10 +397,10 @@ mod imp {
             } else if this.connection_type.get() == ConnectionKind::Wireless {
                 this.signal_strength_percent.set(None);
                 if let Some(ssid) = this.ssid.get() {
-                    ssid.set_text(&i18n("Unknown"));
+                    ssid.set_visible(false);
                 }
                 if let Some(frequency) = this.frequency.get() {
-                    frequency.set_text(&i18n("Unknown"));
+                    frequency.set_visible(false);
                 }
                 if let Some(signal_strength) = this.signal_strength.get() {
                     signal_strength.set_visible(false);
@@ -454,6 +436,7 @@ mod imp {
                 }
             };
             if let Some(speed_send) = this.speed_send.get() {
+                speed_send.set_visible(rates_available);
                 speed_send.set_text(&display(
                     rates_available,
                     send_speed,
@@ -461,6 +444,7 @@ mod imp {
                 ));
             }
             if let Some(speed_recv) = this.speed_recv.get() {
+                speed_recv.set_visible(rates_available);
                 speed_recv.set_text(&display(
                     rates_available,
                     rec_speed,
@@ -468,6 +452,7 @@ mod imp {
                 ));
             }
             if let Some(total_sent) = this.total_sent.get() {
+                total_sent.set_visible(totals_available);
                 total_sent.set_text(&display(
                     totals_available,
                     connection.tx_total_bytes as f32,
@@ -475,6 +460,7 @@ mod imp {
                 ));
             }
             if let Some(total_recv) = this.total_recv.get() {
+                total_recv.set_visible(totals_available);
                 total_recv.set_text(&display(
                     totals_available,
                     connection.rx_total_bytes as f32,
@@ -495,14 +481,17 @@ mod imp {
             }
 
             if let Some(hw_address) = this.hw_address.get() {
+                hw_address.set_visible(!connection.hw_address.is_empty());
                 hw_address.set_text(&connection.hw_address)
             }
 
             if let Some(ipv4_address) = this.ipv4_address.get() {
+                ipv4_address.set_visible(connection.ipv4_address.is_some());
                 ipv4_address.set_text(connection.ipv4_address.as_ref().unwrap_or(&i18n("N/A")));
             }
 
             if let Some(ipv6_address) = this.ipv6_address.get() {
+                ipv6_address.set_visible(connection.ipv6_address.is_some());
                 if let Some(address) = connection.ipv6_address.as_ref().map(|a| a.as_str()) {
                     ipv6_address.set_text(address);
                     ipv6_address.set_tooltip_text(Some(address));

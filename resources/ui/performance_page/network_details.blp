@@ -35,6 +35,7 @@ Box root {
     ]
 
     Picture legend_recv {
+      visible: bind speed_recv.visible;
       layout {
         column: '0';
         row: '0';
@@ -42,6 +43,7 @@ Box root {
     }
 
     Box {
+      visible: bind speed_recv.visible;
       layout {
         column: '1';
         row: '0';
@@ -74,6 +76,7 @@ Box root {
     }
 
     Picture legend_send {
+      visible: bind speed_send.visible;
       layout {
         column: '2';
         row: '0';
@@ -81,6 +84,7 @@ Box root {
     }
 
     Box {
+      visible: bind speed_send.visible;
       layout {
         column: '3';
         row: '0';
@@ -113,6 +117,7 @@ Box root {
     }
 
     Box {
+      visible: bind total_recv.visible;
       layout {
         column: '1';
         row: '1';
@@ -146,6 +151,7 @@ Box root {
     }
 
     Box {
+      visible: bind total_sent.visible;
       layout {
         column: '3';
         row: '1';
@@ -324,6 +330,7 @@ Box root {
     }
 
     Label {
+      visible: bind hw_address.visible;
       layout {
         column: '1';
         row: '10';
@@ -486,6 +493,7 @@ Box root {
     margin-start: 10;
 
     Box {
+      visible: bind ipv4_address.visible;
       orientation: horizontal;
       spacing: 2;
 
@@ -514,6 +522,7 @@ Box root {
     }
 
     Box {
+      visible: bind ipv6_address.visible;
       orientation: horizontal;
       spacing: 2;
 
