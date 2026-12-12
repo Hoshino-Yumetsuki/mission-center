@@ -52,6 +52,8 @@ pub struct CpuCache {
     cpu: Cpu,
     prev_ticks: Vec<CpuTicks>,
     static_loaded: bool,
+    #[cfg(target_arch = "aarch64")]
+    report: Option<crate::apple_report::AppleReport>,
 }
 
 impl CpuCache {
@@ -114,8 +116,16 @@ impl CpuCache {
         }
         self.prev_ticks = ticks;
 
-        // No supported public macOS API reports the current CPU clock.
-        self.cpu.current_frequency_mhz = 0;
+        #[cfg(target_arch = "aarch64")]
+        {
+            let sample = self.report.as_mut().and_then(|report| report.sample());
+            self.cpu.current_frequency_mhz = sample
+                .as_ref()
+                .and_then(|s| s.frequency_mhz)
+                .unwrap_or(0)
+                .into();
+            self.cpu.power_draw_w = sample.and_then(|s| s.power_watts);
+        }
 
         self.cpu.temperature_celsius = {
             #[cfg(target_arch = "aarch64")]
@@ -130,7 +140,6 @@ impl CpuCache {
         self.cpu.frequency_driver = None;
         self.cpu.frequency_governor = None;
         self.cpu.power_preference = None;
-        self.cpu.power_draw_w = None;
 
         let (procs, threads) = process_and_thread_count();
         self.cpu.total_process_count = procs;
@@ -186,6 +195,8 @@ impl magpie_platform::cpu::CpuCache for CpuCache {
             cpu,
             prev_ticks: Vec::new(),
             static_loaded: false,
+            #[cfg(target_arch = "aarch64")]
+            report: crate::apple_report::AppleReport::cpu(),
         }
     }
 

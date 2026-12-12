@@ -23,11 +23,14 @@ use std::process::Command;
 
 use magpie_platform::gpus::{ApiVersion, Gpu};
 
+#[cfg(target_arch = "aarch64")]
+use crate::apple_report::AppleReport;
+
 pub struct GpuCache {
     gpus: HashMap<String, Gpu>,
     static_loaded: bool,
     #[cfg(target_arch = "aarch64")]
-    apple_report: Option<AppleGpuReport>,
+    apple_report: Option<AppleReport>,
 }
 
 impl magpie_platform::gpus::GpuCache for GpuCache {
@@ -46,7 +49,7 @@ impl magpie_platform::gpus::GpuCache for GpuCache {
             self.static_loaded = !self.gpus.is_empty();
             #[cfg(target_arch = "aarch64")]
             {
-                self.apple_report = AppleGpuReport::new();
+                self.apple_report = AppleReport::gpu();
             }
         }
         refresh_dynamic(
@@ -152,7 +155,7 @@ fn enumerate_static_gpus() -> HashMap<String, Gpu> {
 
 fn refresh_dynamic(
     gpus: &mut HashMap<String, Gpu>,
-    #[cfg(target_arch = "aarch64")] report: Option<&mut AppleGpuReport>,
+    #[cfg(target_arch = "aarch64")] report: Option<&mut AppleReport>,
 ) {
     // Values are optional samples: clear them before every refresh so a real zero
     // and an unavailable sensor cannot leave a previous value looking current.
@@ -185,406 +188,6 @@ fn refresh_dynamic(
             gpu.clock_speed_mhz = stats.frequency_mhz;
         }
     }
-}
-
-#[cfg(target_arch = "aarch64")]
-unsafe impl Send for AppleGpuReport {}
-
-#[cfg(target_arch = "aarch64")]
-struct AppleGpuReport {
-    handle: *mut libc::c_void,
-    sub: *mut libc::c_void,
-    channels: *mut libc::c_void,
-    previous: *mut libc::c_void,
-    previous_time: Option<std::time::Instant>,
-    frequencies: Vec<u32>,
-    sample: unsafe extern "C" fn(
-        *mut libc::c_void,
-        *mut libc::c_void,
-        *mut libc::c_void,
-    ) -> *mut libc::c_void,
-    delta: unsafe extern "C" fn(
-        *mut libc::c_void,
-        *mut libc::c_void,
-        *mut libc::c_void,
-    ) -> *mut libc::c_void,
-    group: unsafe extern "C" fn(*mut libc::c_void) -> *mut libc::c_void,
-    subgroup: unsafe extern "C" fn(*mut libc::c_void) -> *mut libc::c_void,
-    channel: unsafe extern "C" fn(*mut libc::c_void) -> *mut libc::c_void,
-    unit: unsafe extern "C" fn(*mut libc::c_void) -> *mut libc::c_void,
-    value: unsafe extern "C" fn(*mut libc::c_void, i32) -> i64,
-    count: unsafe extern "C" fn(*mut libc::c_void) -> i32,
-    state: unsafe extern "C" fn(*mut libc::c_void, i32) -> *mut libc::c_void,
-    residency: unsafe extern "C" fn(*mut libc::c_void, i32) -> i64,
-}
-
-#[cfg(target_arch = "aarch64")]
-struct AppleGpuStats {
-    utilization: Option<f32>,
-    frequency_mhz: Option<u32>,
-    power_watts: Option<f32>,
-}
-
-#[cfg(target_arch = "aarch64")]
-impl AppleGpuReport {
-    fn new() -> Option<Self> {
-        unsafe {
-            let path = std::ffi::CString::new("/usr/lib/libIOReport.dylib").ok()?;
-            let handle = libc::dlopen(path.as_ptr(), libc::RTLD_LAZY);
-            if handle.is_null() {
-                return None;
-            }
-            macro_rules! sym {
-                ($n:literal, $t:ty) => {{
-                    let n = std::ffi::CString::new($n).ok()?;
-                    let p = libc::dlsym(handle, n.as_ptr());
-                    if p.is_null() {
-                        libc::dlclose(handle);
-                        return None;
-                    }
-                    std::mem::transmute::<*mut libc::c_void, $t>(p)
-                }};
-            }
-            let copy = sym!(
-                "IOReportCopyChannelsInGroup",
-                unsafe extern "C" fn(
-                    *mut libc::c_void,
-                    *mut libc::c_void,
-                    u64,
-                    u64,
-                    u64,
-                ) -> *mut libc::c_void
-            );
-            let merge = sym!(
-                "IOReportMergeChannels",
-                unsafe extern "C" fn(*mut libc::c_void, *mut libc::c_void, *mut libc::c_void)
-            );
-            let create_sub = sym!(
-                "IOReportCreateSubscription",
-                unsafe extern "C" fn(
-                    *mut libc::c_void,
-                    *mut libc::c_void,
-                    *mut *mut libc::c_void,
-                    u64,
-                    *mut libc::c_void,
-                ) -> *mut libc::c_void
-            );
-            let sample = sym!(
-                "IOReportCreateSamples",
-                unsafe extern "C" fn(
-                    *mut libc::c_void,
-                    *mut libc::c_void,
-                    *mut libc::c_void,
-                ) -> *mut libc::c_void
-            );
-            let delta = sym!(
-                "IOReportCreateSamplesDelta",
-                unsafe extern "C" fn(
-                    *mut libc::c_void,
-                    *mut libc::c_void,
-                    *mut libc::c_void,
-                ) -> *mut libc::c_void
-            );
-            let group = sym!(
-                "IOReportChannelGetGroup",
-                unsafe extern "C" fn(*mut libc::c_void) -> *mut libc::c_void
-            );
-            let subgroup = sym!(
-                "IOReportChannelGetSubGroup",
-                unsafe extern "C" fn(*mut libc::c_void) -> *mut libc::c_void
-            );
-            let channel = sym!(
-                "IOReportChannelGetChannelName",
-                unsafe extern "C" fn(*mut libc::c_void) -> *mut libc::c_void
-            );
-            let value = sym!(
-                "IOReportSimpleGetIntegerValue",
-                unsafe extern "C" fn(*mut libc::c_void, i32) -> i64
-            );
-            let unit = sym!(
-                "IOReportChannelGetUnitLabel",
-                unsafe extern "C" fn(*mut libc::c_void) -> *mut libc::c_void
-            );
-            let count = sym!(
-                "IOReportStateGetCount",
-                unsafe extern "C" fn(*mut libc::c_void) -> i32
-            );
-            let state = sym!(
-                "IOReportStateGetNameForIndex",
-                unsafe extern "C" fn(*mut libc::c_void, i32) -> *mut libc::c_void
-            );
-            let residency = sym!(
-                "IOReportStateGetResidency",
-                unsafe extern "C" fn(*mut libc::c_void, i32) -> i64
-            );
-            let cf_group = make_cf_string("GPU Stats")?;
-            let cf_subgroup = make_cf_string("GPU Performance States")?;
-            let channels = copy(cf_group, cf_subgroup, 0, 0, 0);
-            CFRelease(cf_group);
-            CFRelease(cf_subgroup);
-            if channels.is_null() {
-                libc::dlclose(handle);
-                return None;
-            }
-            let energy_name = make_cf_string("Energy Model")?;
-            let energy = copy(energy_name, std::ptr::null_mut(), 0, 0, 0);
-            CFRelease(energy_name);
-            if !energy.is_null() {
-                merge(channels, energy, std::ptr::null_mut());
-                CFRelease(energy);
-            }
-            let mut chan = std::ptr::null_mut();
-            let sub = create_sub(
-                std::ptr::null_mut(),
-                channels,
-                &mut chan,
-                0,
-                std::ptr::null_mut(),
-            );
-            CFRelease(channels);
-            if sub.is_null() || chan.is_null() {
-                libc::dlclose(handle);
-                return None;
-            }
-            Some(Self {
-                handle,
-                sub,
-                channels: chan,
-                previous: std::ptr::null_mut(),
-                previous_time: None,
-                frequencies: read_gpu_frequencies(),
-                sample,
-                delta,
-                group,
-                subgroup,
-                channel,
-                unit,
-                value,
-                count,
-                state,
-                residency,
-            })
-        }
-    }
-
-    fn sample(&mut self) -> Option<AppleGpuStats> {
-        unsafe {
-            let current = (self.sample)(self.sub, self.channels, std::ptr::null_mut());
-            if current.is_null() {
-                return None;
-            }
-            let now = std::time::Instant::now();
-            let old = self.previous;
-            let elapsed = self
-                .previous_time
-                .replace(now)
-                .map(|t| now.duration_since(t).as_secs_f32());
-            self.previous = current;
-            if old.is_null() {
-                return None;
-            }
-            let diff = (self.delta)(old, current, std::ptr::null_mut());
-            CFRelease(old);
-            if diff.is_null() {
-                return None;
-            }
-            let key = make_cf_string("IOReportChannels")?;
-            let list = CFDictionaryGetValue(diff, key);
-            CFRelease(key);
-            if list.is_null() {
-                CFRelease(diff);
-                return None;
-            }
-            let mut util = None;
-            let mut freq = None;
-            let mut power = None;
-            let n = CFArrayGetCount(list);
-            for i in 0..n {
-                let item = CFArrayGetValueAtIndex(list, i) as *mut libc::c_void;
-                if item.is_null() {
-                    continue;
-                }
-                let g = cf_string((self.group)(item));
-                let sg = cf_string((self.subgroup)(item));
-                let ch = cf_string((self.channel)(item));
-                if g == "GPU Stats" && sg == "GPU Performance States" && ch == "GPUPH" {
-                    let count = (self.count)(item);
-                    let mut total = 0i64;
-                    let mut active = 0i64;
-                    let mut weighted = 0i64;
-                    let mut frequency_residency = 0i64;
-                    let mut frequency_states = 0usize;
-                    let mut offset = 0;
-                    for s in 0..count {
-                        let residency = (self.residency)(item, s);
-                        if residency < 0 {
-                            continue;
-                        }
-                        total += residency;
-                        let name = cf_string((self.state)(item, s));
-                        if matches!(name.as_str(), "IDLE" | "OFF" | "DOWN") {
-                            offset = s + 1;
-                        } else {
-                            active += residency;
-                            frequency_states += 1;
-                            if let Some(mhz) = self.frequencies.get((s - offset) as usize) {
-                                weighted =
-                                    weighted.saturating_add(residency.saturating_mul(*mhz as i64));
-                                frequency_residency += residency;
-                            }
-                        }
-                    }
-                    if total > 0 {
-                        util = Some((active as f32 * 100.0 / total as f32).clamp(0.0, 100.0));
-                        if active > 0
-                            && frequency_states == self.frequencies.len()
-                            && frequency_residency == active
-                        {
-                            freq = Some((weighted / active) as u32);
-                        }
-                    }
-                }
-                if g == "Energy Model" && ch == "GPU Energy" {
-                    let value = (self.value)(item, 0);
-                    if value >= 0 {
-                        if let Some(seconds) = elapsed.filter(|s| *s > 0.0) {
-                            let unit = cf_string((self.unit)(item));
-                            power = energy_joules(value, &unit).map(|joules| joules / seconds);
-                        }
-                    }
-                }
-            }
-            CFRelease(diff);
-            if util.is_none() && freq.is_none() && power.is_none() {
-                None
-            } else {
-                Some(AppleGpuStats {
-                    utilization: util,
-                    frequency_mhz: freq,
-                    power_watts: power,
-                })
-            }
-        }
-    }
-}
-
-#[cfg(target_arch = "aarch64")]
-impl Drop for AppleGpuReport {
-    fn drop(&mut self) {
-        unsafe {
-            if !self.previous.is_null() {
-                CFRelease(self.previous);
-            }
-            if !self.sub.is_null() {
-                CFRelease(self.sub);
-            }
-            if !self.channels.is_null() {
-                CFRelease(self.channels);
-            }
-            if !self.handle.is_null() {
-                libc::dlclose(self.handle);
-            }
-        }
-    }
-}
-
-#[cfg(target_arch = "aarch64")]
-fn energy_joules(value: i64, unit: &str) -> Option<f32> {
-    match unit {
-        "nJ" => Some(value as f32 / 1e9),
-        "uJ" | "µJ" => Some(value as f32 / 1e6),
-        "mJ" => Some(value as f32 / 1e3),
-        "J" => Some(value as f32),
-        _ => None,
-    }
-}
-
-#[cfg(target_arch = "aarch64")]
-fn read_gpu_frequencies() -> Vec<u32> {
-    let text = command_text(&[
-        "/usr/sbin/ioreg",
-        "-p",
-        "IODeviceTree",
-        "-r",
-        "-n",
-        "sgx",
-        "-l",
-    ]);
-    parse_gpu_frequencies(&text)
-}
-
-#[cfg(target_arch = "aarch64")]
-fn parse_gpu_frequencies(text: &str) -> Vec<u32> {
-    let Some(start) = text
-        .find("\"perf-states\" = <")
-        .map(|p| p + "\"perf-states\" = <".len())
-    else {
-        return Vec::new();
-    };
-    let Some(end) = text[start..].find('>').map(|p| start + p) else {
-        return Vec::new();
-    };
-    let bytes: Vec<u8> = text[start..end]
-        .as_bytes()
-        .chunks(2)
-        .filter_map(|pair| {
-            std::str::from_utf8(pair)
-                .ok()
-                .and_then(|s| u8::from_str_radix(s, 16).ok())
-        })
-        .collect();
-    bytes
-        .chunks_exact(8)
-        .filter_map(|entry| {
-            let hz = u32::from_le_bytes(entry[..4].try_into().ok()?);
-            (hz > 0).then_some(hz / 1_000_000)
-        })
-        .collect()
-}
-
-#[cfg(target_arch = "aarch64")]
-unsafe fn cf_string(value: *const libc::c_void) -> String {
-    if value.is_null() {
-        return String::new();
-    }
-    let mut buf = [0i8; 128];
-    if CFStringGetCString(
-        value,
-        buf.as_mut_ptr(),
-        buf.len() as libc::c_long,
-        0x08000100,
-    ) {
-        std::ffi::CStr::from_ptr(buf.as_ptr())
-            .to_string_lossy()
-            .into_owned()
-    } else {
-        String::new()
-    }
-}
-#[cfg(target_arch = "aarch64")]
-unsafe fn make_cf_string(value: &str) -> Option<*mut libc::c_void> {
-    let value = std::ffi::CString::new(value).ok()?;
-    let result = CFStringCreateWithCString(std::ptr::null_mut(), value.as_ptr(), 0x08000100);
-    (!result.is_null()).then_some(result)
-}
-
-#[cfg(target_arch = "aarch64")]
-extern "C" {
-    fn CFStringCreateWithCString(
-        a: *const libc::c_void,
-        b: *const libc::c_char,
-        e: u32,
-    ) -> *mut libc::c_void;
-    fn CFStringGetCString(
-        a: *const libc::c_void,
-        b: *mut libc::c_char,
-        l: libc::c_long,
-        e: u32,
-    ) -> bool;
-    fn CFRelease(a: *const libc::c_void);
-    fn CFDictionaryGetValue(a: *const libc::c_void, k: *const libc::c_void) -> *const libc::c_void;
-    fn CFArrayGetCount(a: *const libc::c_void) -> libc::c_long;
-    fn CFArrayGetValueAtIndex(a: *const libc::c_void, i: libc::c_long) -> *const libc::c_void;
 }
 
 struct AcceleratorStats {
@@ -644,7 +247,7 @@ fn field(line: &str, key: &str) -> Option<String> {
         .filter(|s| !s.is_empty())
 }
 
-fn command_text(cmd: &[&str]) -> String {
+pub(crate) fn command_text(cmd: &[&str]) -> String {
     let (bin, args) = match cmd.split_first() {
         Some(v) => v,
         None => return String::new(),
@@ -750,6 +353,7 @@ mod tests {
         assert_eq!(parse_metal_version("Metal 4").unwrap().major, 4);
         #[cfg(target_arch = "aarch64")]
         {
+            use crate::apple_report::{energy_joules, parse_gpu_frequencies};
             assert_eq!(energy_joules(1_000_000_000, "nJ"), Some(1.0));
             assert_eq!(energy_joules(1_000_000, "µJ"), Some(1.0));
             assert_eq!(energy_joules(1_000, "mJ"), Some(1.0));

@@ -19,6 +19,8 @@
  */
 
 mod about;
+#[cfg(target_arch = "aarch64")]
+mod apple_report;
 mod apps;
 mod battery;
 mod cpu;
