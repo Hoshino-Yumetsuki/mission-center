@@ -1414,3 +1414,22 @@ impl PerformancePageGpu {
         imp::PerformancePageGpu::update_animations(self, ticks)
     }
 }
+
+#[test]
+fn gpu_graphs_follow_live_samples() {
+    let mut gpu = Gpu {
+        total_memory: Some(1024),
+        ..Default::default()
+    };
+    assert!(!graph_support(&gpu)[GRAPH_MEMORY as usize]);
+    gpu.used_shared_memory = Some(0);
+    gpu.power_draw_watts = Some(0.0);
+    assert!(graph_support(&gpu)[GRAPH_MEMORY as usize]);
+    assert!(graph_support(&gpu)[GRAPH_POWER as usize]);
+    gpu.used_shared_memory = None;
+    gpu.power_draw_watts = None;
+    assert!(!graph_support(&gpu)[GRAPH_MEMORY as usize]);
+    assert!(!graph_support(&gpu)[GRAPH_POWER as usize]);
+    gpu.used_memory = Some(512);
+    assert!(graph_support(&gpu)[GRAPH_MEMORY as usize]);
+}
