@@ -280,6 +280,8 @@ mod imp {
 
             this.speed_graph
                 .add_single_data_point(0, vec![fan.rpm as f32]);
+            this.speed_graph
+                .set_data_visible(1, fan.pwm_percent.is_some());
             if let Some(pwm) = fan.pwm_percent {
                 this.speed_graph.add_single_data_point(1, vec![pwm]);
             }
