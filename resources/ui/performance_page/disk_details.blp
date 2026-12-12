@@ -34,6 +34,7 @@ template $DiskDetails: Box {
     ]
 
     Picture legend_read {
+      visible: bind read_speed.visible;
       layout {
         column: '0';
         row: '0';
@@ -41,6 +42,7 @@ template $DiskDetails: Box {
     }
 
     Box {
+      visible: bind read_speed.visible;
       layout {
         column: '1';
         row: '0';
@@ -73,6 +75,7 @@ template $DiskDetails: Box {
     }
 
     Picture legend_write {
+      visible: bind write_speed.visible;
       layout {
         column: '2';
         row: '0';
@@ -80,6 +83,7 @@ template $DiskDetails: Box {
     }
 
     Box {
+      visible: bind write_speed.visible;
       layout {
         column: '3';
         row: '0';
@@ -112,6 +116,7 @@ template $DiskDetails: Box {
     }
 
     Box {
+      visible: bind total_read.visible;
       layout {
         column: '1';
         row: '1';
@@ -145,6 +150,7 @@ template $DiskDetails: Box {
     }
 
     Box {
+      visible: bind total_write.visible;
       layout {
         column: '3';
         row: '1';
@@ -178,6 +184,7 @@ template $DiskDetails: Box {
     }
 
     Box {
+      visible: bind active_time.visible;
       layout {
         column: '1';
         row: '2';
@@ -211,6 +218,7 @@ template $DiskDetails: Box {
     }
 
     Box {
+      visible: bind avg_response_time.visible;
       layout {
         column: '3';
         row: '2';
@@ -263,6 +271,7 @@ template $DiskDetails: Box {
     }
 
     Label {
+      visible: bind formatted.visible;
       layout {
         column: '1';
         row: '4';

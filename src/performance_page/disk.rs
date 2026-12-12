@@ -52,17 +52,19 @@ pub(super) fn configure_transfer_graph(graph: &GraphWidget) {
     graph.connect_datasets(1, 0);
 }
 
-pub(super) fn update_transfer_graph(graph: &GraphWidget, disk: &Disk) -> (String, String) {
-    let (read, write) = if disk.io_rates_available == Some(false) {
-        (0.0, 0.0)
-    } else {
-        (disk.rx_speed_bytes_ps as f32, disk.tx_speed_bytes_ps as f32)
-    };
+pub(super) fn update_transfer_graph(graph: &GraphWidget, disk: &Disk) -> Option<(String, String)> {
+    let available = disk.io_rates_available.unwrap_or(true);
+    graph.set_visible(available);
+    if !available {
+        return None;
+    }
+    let read = disk.rx_speed_bytes_ps as f32;
+    let write = disk.tx_speed_bytes_ps as f32;
     graph.add_data_point(vec![vec![read], vec![write]]);
-    (
+    Some((
         crate::to_human_readable_nice(read, &DataType::DriveBytesPerSecond),
         crate::to_human_readable_nice(write, &DataType::DriveBytesPerSecond),
-    )
+    ))
 }
 
 mod imp {
@@ -367,22 +369,22 @@ mod imp {
             }
             this.usage_graph.set_visible(disk.busy_percent.is_finite());
 
-            let cap = disk.formatted_bytes;
-            this.infobar_content
+            let details = &this.infobar_content;
+            details
                 .formatted()
-                .set_text(&if let Some(cap) = cap {
-                    crate::to_human_readable_nice(cap as f32, &DataType::MemoryBytes)
-                } else {
-                    i18n("Unknown")
-                });
-
-            this.infobar_content
+                .set_visible(disk.formatted_bytes.is_some());
+            if let Some(cap) = disk.formatted_bytes {
+                details.formatted().set_text(&crate::to_human_readable_nice(
+                    cap as f32,
+                    &DataType::MemoryBytes,
+                ));
+            }
+            details
                 .active_time()
-                .set_text(&if disk.busy_percent.is_finite() {
-                    format!("{}%", disk.busy_percent.round() as u8)
-                } else {
-                    i18n("N/A")
-                });
+                .set_visible(disk.busy_percent.is_finite());
+            details
+                .active_time()
+                .set_text(&crate::percent_or_na(disk.busy_percent));
 
             if let Some(rotation_rate) = disk.rotation_rate {
                 this.infobar_content
@@ -393,23 +395,33 @@ mod imp {
                 this.infobar_content.set_rotation_visible(false);
             }
 
-            this.infobar_content.avg_response_time().set_text(&if disk
-                .response_time_available
-                .unwrap_or(true)
-            {
-                format!("{:.2} ms", disk.response_time_ms)
+            let response_available = disk.response_time_available.unwrap_or(true);
+            details.avg_response_time().set_visible(response_available);
+            if response_available {
+                details
+                    .avg_response_time()
+                    .set_text(&format!("{:.2} ms", disk.response_time_ms));
             } else {
-                i18n("N/A")
-            });
-            let (read, write) = update_transfer_graph(&this.disk_transfer_rate_graph, disk);
-            this.max_y.set_text(&crate::to_human_readable_nice(
-                this.disk_transfer_rate_graph.get_dataset_max_scale(0),
-                &DataType::DriveBytesPerSecond,
-            ));
-            this.infobar_content.read_speed().set_text(&read);
-            this.infobar_content.write_speed().set_text(&write);
+                details.avg_response_time().set_text("");
+            }
+            let rates = update_transfer_graph(&this.disk_transfer_rate_graph, disk);
+            details.read_speed().set_visible(rates.is_some());
+            details.write_speed().set_visible(rates.is_some());
+            if let Some((read, write)) = rates {
+                this.max_y.set_text(&crate::to_human_readable_nice(
+                    this.disk_transfer_rate_graph.get_dataset_max_scale(0),
+                    &DataType::DriveBytesPerSecond,
+                ));
+                details.read_speed().set_text(&read);
+                details.write_speed().set_text(&write);
+            } else {
+                details.read_speed().set_text("");
+                details.write_speed().set_text("");
+            }
 
             let totals_available = disk.io_totals_available.unwrap_or(true);
+            details.total_read().set_visible(totals_available);
+            details.total_write().set_visible(totals_available);
             let display = |available, value, unit| {
                 if available {
                     crate::to_human_readable_nice(value, unit)

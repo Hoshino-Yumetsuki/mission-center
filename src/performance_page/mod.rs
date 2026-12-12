@@ -1235,8 +1235,9 @@ mod imp {
         fn update_disk_summary(summary: &SummaryGraph, disk: &magpie_types::disks::Disk) {
             let graph = summary.graph_widget();
             let mut text = if cfg!(target_os = "macos") {
-                let (read, write) = disk::update_transfer_graph(&graph, disk);
-                i18n_f("R: {} · W: {}", &[&read, &write])
+                disk::update_transfer_graph(&graph, disk)
+                    .map(|(read, write)| i18n_f("R: {} · W: {}", &[&read, &write]))
+                    .unwrap_or_default()
             } else {
                 if disk.busy_percent.is_finite() {
                     graph.add_data_point(vec![vec![disk.busy_percent]]);
@@ -2067,7 +2068,8 @@ mod imp {
                         for (index, disk) in readings.disks_info.iter().enumerate() {
                             let index = show_index.then_some(index);
                             let disk_id = index.map(|i| i as i32);
-                            let (summary, page) = match pages.entry(Self::disk_page_name(&disk.id)) {
+                            let (summary, page) = match pages.entry(Self::disk_page_name(&disk.id))
+                            {
                                 std::collections::hash_map::Entry::Occupied(entry) => {
                                     entry.into_mut()
                                 }
