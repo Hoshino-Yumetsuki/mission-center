@@ -445,3 +445,13 @@ extern "C" {
     fn CFArrayGetCount(a: *const libc::c_void) -> libc::c_long;
     fn CFArrayGetValueAtIndex(a: *const libc::c_void, i: libc::c_long) -> *const libc::c_void;
 }
+
+#[test]
+fn decodes_cluster_frequencies() {
+    let pmgr = r#""voltage-states1-sram" = <e0d40e00160300000094110016030000>
+                  "voltage-states5" = <00ca9a3b00000000>"#;
+    assert_eq!(cpu_frequencies(pmgr, 1), [972, 1152]);
+    assert_eq!(cpu_frequencies(pmgr, 5), [1000]);
+    assert!(cpu_frequencies(pmgr, 2).is_empty());
+    assert!(parse_gpu_frequencies(r#""perf-states" = <8078251458020000ff>"#).is_empty());
+}
