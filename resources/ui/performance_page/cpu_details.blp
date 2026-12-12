@@ -34,6 +34,7 @@ Box root {
       spacing: 15;
 
       Box {
+        visible: bind utilization.visible;
         orientation: vertical;
         spacing: 3;
 
@@ -57,6 +58,7 @@ Box root {
       }
 
       Box {
+        visible: bind speed.visible;
         orientation: vertical;
         spacing: 3;
 
@@ -121,6 +123,7 @@ Box root {
       width-request: 200;
 
       Box {
+        visible: bind processes.visible;
         orientation: vertical;
         spacing: 3;
 
@@ -144,6 +147,7 @@ Box root {
       }
 
       Box {
+        visible: bind threads.visible;
         orientation: vertical;
         spacing: 3;
 
@@ -258,6 +262,7 @@ Box root {
     }
 
     Label {
+      visible: bind sockets.visible;
       styles [
         "caption",
       ]
@@ -288,6 +293,7 @@ Box root {
     }
 
     Label {
+      visible: bind virtualization.visible;
       styles [
         "caption",
       ]
@@ -303,6 +309,7 @@ Box root {
     }
 
     Label {
+      visible: bind virt_machine.visible;
       styles [
         "caption",
       ]
@@ -318,6 +325,7 @@ Box root {
     }
 
     Label {
+      visible: bind l1_cache.visible;
       styles [
         "caption",
       ]
@@ -333,6 +341,7 @@ Box root {
     }
 
     Label {
+      visible: bind l2_cache.visible;
       styles [
         "caption",
       ]
@@ -348,6 +357,7 @@ Box root {
     }
 
     Label {
+      visible: bind l3_cache.visible;
       styles [
         "caption",
       ]

@@ -187,7 +187,7 @@ mod imp {
                 summary_mode: Cell::new(false),
 
                 graph_widgets: Cell::new(Vec::new()),
-                bottom_graph_selection: Cell::new(0),
+                bottom_graph_selection: Cell::new(-1),
 
                 is_bogomips: Cell::new(false),
 
@@ -271,7 +271,6 @@ mod imp {
         fn configure_actions(this: &super::PerformancePageCpu) {
             let settings = settings!();
             let graph_selection = settings.int("performance-page-cpu-graph");
-            let bottom_graph_selection = settings.int("performance-page-cpu-graph-bottom");
             let show_kernel_times = settings.boolean("performance-page-kernel-times");
 
             this.insert_action_group("graph", Some(&this.imp().actions));
@@ -448,18 +447,12 @@ mod imp {
                     if let Some(this) = this.upgrade() {
                         let this = this.imp();
 
-                        let cpu_graph_bottom = settings.int("performance-page-cpu-graph-bottom");
-                        this.bottom_graph_selection.set(cpu_graph_bottom);
-
-                        this.set_graph_states(cpu_graph_bottom);
-                        this.set_graph(cpu_graph_bottom);
+                        this.select_available_graph(
+                            settings.int("performance-page-cpu-graph-bottom"),
+                        );
                     }
                 }
             });
-
-            this.imp()
-                .bottom_graph_selection
-                .set(bottom_graph_selection);
         }
 
         fn configure_context_menu(this: &super::PerformancePageCpu) {
@@ -493,8 +486,6 @@ mod imp {
             let this = this.imp();
 
             let static_cpu_info = &readings.cpu;
-
-            let mut cpu_bottom_graph = settings!().int("performance-page-cpu-graph-bottom");
 
             this.cpu_name
                 .set_text(static_cpu_info.name.as_ref().unwrap_or(&i18n("Unknown")));
@@ -565,7 +556,7 @@ mod imp {
                     virtualization.set_text(vt.as_ref());
                 } else {
                     #[cfg(target_os = "macos")]
-                    virtualization.set_text(&i18n("Unknown"));
+                    virtualization.set_visible(false);
                     #[cfg(not(target_os = "macos"))]
                     virtualization.set_text(&i18n("Unsupported"));
                 }
@@ -579,7 +570,7 @@ mod imp {
                         virt_machine.set_text(&i18n("No"));
                     }
                 } else {
-                    virt_machine.set_text(&i18n("Unknown"));
+                    virt_machine.set_visible(false);
                 }
             }
 
@@ -587,81 +578,26 @@ mod imp {
                 if let Some(socket_count) = static_cpu_info.socket_count {
                     sockets.set_text(&format!("{}", socket_count));
                 } else {
-                    sockets.set_text(&i18n("Unknown"));
+                    sockets.set_visible(false);
                 }
             }
 
-            let l1_cache_size = if let Some(size) = static_cpu_info.l1_combined_cache_bytes {
-                crate::to_human_readable_nice(size as f32, &DataType::MemoryBytes)
-            } else {
-                i18n("N/A")
-            };
-            if let Some(l1_cache) = this.l1_cache.get() {
-                l1_cache.set_text(&l1_cache_size);
-            }
-
-            let l2_cache_size = if let Some(size) = static_cpu_info.l2_cache_bytes {
-                crate::to_human_readable_nice(size as f32, &DataType::MemoryBytes)
-            } else {
-                i18n("N/A")
-            };
-            if let Some(l2_cache) = this.l2_cache.get() {
-                l2_cache.set_text(&l2_cache_size);
-            }
-
-            let l3_cache_size = if let Some(size) = static_cpu_info.l3_cache_bytes {
-                crate::to_human_readable_nice(size as f32, &DataType::MemoryBytes)
-            } else {
-                i18n("N/A")
-            };
-            if let Some(l3_cache) = this.l3_cache.get() {
-                l3_cache.set_text(&l3_cache_size);
-            }
-
-            let _ = if let Some(size) = static_cpu_info.l4_cache_bytes {
-                crate::to_human_readable_nice(size as f32, &DataType::MemoryBytes)
-            } else {
-                i18n("N/A")
-            };
-
-            if static_cpu_info.power_draw_w.is_some() {
-                this.graph_power.set_enabled(true);
-            } else if cpu_bottom_graph == GRAPH_POWER {
-                cpu_bottom_graph = GRAPH_TEMPERATURE;
-                Self::set_graph_settings(cpu_bottom_graph);
-            }
-
-            if static_cpu_info.temperature_celsius.is_some() {
-                this.graph_temperature.set_enabled(true);
-            } else if let Some(temp) = this.temperature.get() {
-                temp.set_visible(false);
-
-                if cpu_bottom_graph == GRAPH_TEMPERATURE {
-                    cpu_bottom_graph = GRAPH_CLOCK;
-                    Self::set_graph_settings(cpu_bottom_graph);
+            for (label, size) in [
+                (&this.l1_cache, static_cpu_info.l1_combined_cache_bytes),
+                (&this.l2_cache, static_cpu_info.l2_cache_bytes),
+                (&this.l3_cache, static_cpu_info.l3_cache_bytes),
+            ] {
+                if let Some(label) = label.get() {
+                    label.set_visible(size.is_some());
+                    if let Some(size) = size {
+                        label.set_text(&crate::to_human_readable_nice(
+                            size as f32,
+                            &DataType::MemoryBytes,
+                        ));
+                    }
                 }
             }
-
-            // Same pattern as power/temp: hide clock graph when frequency is unavailable
-            // (Apple Silicon / VMs often report 0 MHz and a flat "Clock speed over 1 min" line).
-            let clock_available = this.is_bogomips.get()
-                || static_cpu_info.current_frequency_mhz > 0
-                || static_cpu_info
-                    .base_freq_khz
-                    .map(|f| f > 0)
-                    .unwrap_or(false);
-            if clock_available {
-                this.graph_clocks.set_enabled(true);
-            } else {
-                this.graph_clocks.set_enabled(false);
-                if cpu_bottom_graph == GRAPH_CLOCK {
-                    cpu_bottom_graph = GRAPH_NONE;
-                    Self::set_graph_settings(cpu_bottom_graph);
-                }
-            }
-
-            this.set_graph_states(cpu_bottom_graph);
-            this.set_graph(cpu_bottom_graph);
+            this.update_supported_graphs(static_cpu_info);
 
             true
         }
@@ -683,7 +619,10 @@ mod imp {
                 graph_widgets = this.graph_widgets.take();
             }
 
-            if dynamic_cpu_info.total_usage_percent.is_finite() {
+            let available = dynamic_cpu_info.total_usage_percent.is_finite() && core_count > 0;
+            this.usage_graphs.set_visible(available);
+            this.update_supported_graphs(dynamic_cpu_info);
+            if available {
                 // Update global CPU graph
                 graph_widgets[0].add_data_point(vec![
                     vec![dynamic_cpu_info.total_usage_percent],
@@ -705,13 +644,13 @@ mod imp {
             this.graph_widgets.set(graph_widgets);
 
             if let Some(utilization) = this.utilization.get() {
+                utilization.set_visible(available);
                 utilization.set_text(&crate::percent_or_na(dynamic_cpu_info.total_usage_percent));
             }
 
             if let Some(speed) = this.speed.get() {
                 let mhz = dynamic_cpu_info.current_frequency_mhz;
                 if mhz == 0 && !this.is_bogomips.get() {
-                    // Apple Silicon has no public instantaneous MHz; hide Speed.
                     speed.set_visible(false);
                     speed.set_text(&i18n("N/A"));
                     if let Some(l) = this.speed_label.get() {
@@ -763,6 +702,7 @@ mod imp {
             }
             if let Some(processes) = this.processes.get() {
                 let count = dynamic_cpu_info.total_process_count;
+                processes.set_visible(count > 0);
                 processes.set_text(&if count == 0 {
                     i18n("N/A")
                 } else {
@@ -772,6 +712,7 @@ mod imp {
 
             if let Some(threads) = this.threads.get() {
                 let count = dynamic_cpu_info.total_thread_count;
+                threads.set_visible(count > 0);
                 threads.set_text(&if count == 0 {
                     i18n("N/A")
                 } else {
@@ -1082,6 +1023,31 @@ mod imp {
     }
 
     impl PerformancePageCpu {
+        fn update_supported_graphs(&self, cpu: &magpie_types::cpu::Cpu) {
+            self.graph_power.set_enabled(cpu.power_draw_w.is_some());
+            self.graph_clocks.set_enabled(cpu.current_frequency_mhz > 0);
+            self.graph_temperature
+                .set_enabled(cpu.temperature_celsius.is_some());
+            self.select_available_graph(settings!().int("performance-page-cpu-graph-bottom"));
+        }
+
+        fn select_available_graph(&self, preferred: i32) {
+            let selected = match preferred {
+                GRAPH_POWER if self.graph_power.is_enabled() => GRAPH_POWER,
+                GRAPH_POWER | GRAPH_TEMPERATURE if self.graph_temperature.is_enabled() => {
+                    GRAPH_TEMPERATURE
+                }
+                GRAPH_POWER | GRAPH_TEMPERATURE | GRAPH_CLOCK if self.graph_clocks.is_enabled() => {
+                    GRAPH_CLOCK
+                }
+                _ => GRAPH_NONE,
+            };
+            if self.bottom_graph_selection.replace(selected) != selected {
+                self.set_graph_states(selected);
+                self.set_graph(selected);
+            }
+        }
+
         fn set_graph_states(&self, cpu_graph_bottom: i32) {
             self.graph_none
                 .set_state(&glib::Variant::from(cpu_graph_bottom == GRAPH_NONE));
