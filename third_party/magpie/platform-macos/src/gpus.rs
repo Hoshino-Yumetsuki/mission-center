@@ -29,6 +29,7 @@ use crate::apple_report::AppleReport;
 pub struct GpuCache {
     gpus: HashMap<String, Gpu>,
     static_loaded: bool,
+    unavailable: HashMap<String, Gpu>,
     #[cfg(target_arch = "aarch64")]
     apple_report: Option<AppleReport>,
 }
@@ -38,6 +39,7 @@ impl magpie_platform::gpus::GpuCache for GpuCache {
         Self {
             gpus: HashMap::new(),
             static_loaded: false,
+            unavailable: HashMap::new(),
             #[cfg(target_arch = "aarch64")]
             apple_report: None,
         }
@@ -52,11 +54,21 @@ impl magpie_platform::gpus::GpuCache for GpuCache {
                 self.apple_report = AppleReport::gpu();
             }
         }
+        self.gpus.extend(self.unavailable.drain());
         refresh_dynamic(
             &mut self.gpus,
             #[cfg(target_arch = "aarch64")]
             self.apple_report.as_mut(),
         );
+        // Keep the inventory for retries, but do not publish empty device pages.
+        self.unavailable.extend(self.gpus.extract_if(|_, gpu| {
+            gpu.utilization_percent.is_none()
+                && gpu.used_memory.is_none()
+                && gpu.used_shared_memory.is_none()
+                && gpu.power_draw_watts.is_none()
+                && gpu.clock_speed_mhz.is_none()
+                && gpu.temperature_c.is_none()
+        }));
     }
 
     fn cached_entries(&self) -> &HashMap<String, Gpu> {
