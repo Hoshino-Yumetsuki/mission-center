@@ -497,6 +497,6 @@ impl GpuDetails {
     }
 
     pub fn is_both_clocks_visible(&self) -> bool {
-        self.clock_speed_available() || self.memory_speed_available()
+        self.clock_speed_available() && self.memory_speed_available()
     }
 }

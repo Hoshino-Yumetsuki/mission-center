@@ -29,8 +29,6 @@ use gtk::{gio, glib, prelude::*};
 use magpie_types::gpus::Gpu;
 use magpie_types::gpus::OpenGlVariant;
 
-use bitfield::{Bit, BitMut};
-
 use crate::{
     application::INTERVAL_STEP, i18n::*, settings, to_short_human_readable_time, DataType,
 };
@@ -59,6 +57,17 @@ const GRAPH_POWER_DATASET: usize = 4;
 const GRAPH_CLOCK_GPU_DATASET: usize = 5;
 const GRAPH_CLOCK_MEM_DATASET: usize = 6;
 const GRAPH_TEMPERATURE_DATASET: usize = 7;
+
+fn graph_support(gpu: &Gpu) -> [bool; 6] {
+    [
+        true, // None
+        gpu.encoder_percent.is_some() || gpu.decoder_percent.is_some(),
+        gpu.used_memory.is_some() || gpu.used_shared_memory.is_some(),
+        gpu.power_draw_watts.is_some(),
+        gpu.clock_speed_mhz.is_some() || gpu.memory_speed_mhz.is_some(),
+        gpu.temperature_c.is_some(),
+    ]
+}
 
 mod imp {
     use super::*;
@@ -108,13 +117,13 @@ mod imp {
         summary_mode: Cell<bool>,
 
         #[property(get, set)]
-        encode_decode_available: Cell<bool>,
+        secondary_graphs_visible: Cell<bool>,
 
         encode_decode_shared: Cell<bool>,
-        gtt_available: Cell<bool>,
+
         graph_middle_idx: Cell<i32>,
         graph_bottom_idx: Cell<i32>,
-        graph_support: Cell<u8>,
+        graph_support: Cell<[bool; 6]>,
 
         #[property(get = Self::infobar_content, type = Option < gtk::Widget >)]
         pub infobar_content: GpuDetails,
@@ -161,13 +170,13 @@ mod imp {
                 base_color: Cell::new(gtk::gdk::RGBA::new(0.0, 0.0, 0.0, 1.0)),
                 summary_mode: Cell::new(false),
 
-                encode_decode_available: Cell::new(true),
+                secondary_graphs_visible: Cell::new(false),
 
                 encode_decode_shared: Cell::new(false),
-                gtt_available: Cell::new(false),
+
                 graph_middle_idx: Cell::new(GRAPH_NONE),
                 graph_bottom_idx: Cell::new(GRAPH_NONE),
-                graph_support: Cell::new(0),
+                graph_support: Cell::new([false; 6]),
 
                 infobar_content: GpuDetails::new(),
 
@@ -286,77 +295,19 @@ mod imp {
         fn configure_actions_graph(&self, gpu: &Gpu) {
             let settings = settings!();
 
-            let mut gpu_middle_graph = settings.int("performance-page-gpu-graph-middle");
-            let mut gpu_bottom_graph = settings.int("performance-page-gpu-graph-bottom");
-
-            let enc_dec = gpu.encoder_percent.is_some() || gpu.decoder_percent.is_some();
-            let memory = gpu.total_memory.is_some()
-                || gpu.used_memory.is_some()
-                || gpu.total_shared_memory.is_some()
-                || gpu.used_shared_memory.is_some();
-            let power = gpu.power_draw_watts.is_some();
-            let clocks = gpu.clock_speed_mhz.is_some() || gpu.memory_speed_mhz.is_some();
-            let temp = gpu.temperature_c.is_some();
-
-            let mut graph_support = 0u8;
-            // first field is 0 == disabled
-            for (i, b) in [true, enc_dec, memory, power, clocks, temp]
-                .iter()
-                .enumerate()
-            {
-                graph_support.set_bit(i, *b)
-            }
-            self.graph_support.set(graph_support);
-
-            if !graph_support.bit(gpu_middle_graph as usize) {
-                gpu_middle_graph = GRAPH_NONE
-            }
-            self.graph_middle_idx.set(gpu_middle_graph);
-
-            if !graph_support.bit(gpu_bottom_graph as usize) {
-                gpu_bottom_graph = GRAPH_NONE
-            }
-            self.graph_bottom_idx.set(gpu_bottom_graph);
-
-            settings.connect_changed(Some("performance-page-gpu-graph-middle"), {
-                let this = self.obj().downgrade();
-                move |settings, name| {
-                    if let Some(this) = this.upgrade() {
-                        let this = this.imp();
-
-                        let mut gpu_graph = settings.int(name);
-
-                        if !this.graph_support.get().bit(gpu_graph as usize) {
-                            gpu_graph = GRAPH_NONE;
+            for key in [
+                "performance-page-gpu-graph-middle",
+                "performance-page-gpu-graph-bottom",
+            ] {
+                settings.connect_changed(Some(key), {
+                    let this = self.obj().downgrade();
+                    move |_, _| {
+                        if let Some(this) = this.upgrade() {
+                            this.imp().select_available_graphs();
                         }
-
-                        this.graph_middle_idx.set(gpu_graph);
-
-                        this.set_middle_graph_states(gpu_graph);
-                        this.set_middle_graph(gpu_graph);
                     }
-                }
-            });
-
-            settings.connect_changed(Some("performance-page-gpu-graph-bottom"), {
-                let this = self.obj().downgrade();
-                move |settings, name| {
-                    if let Some(this) = this.upgrade() {
-                        let this = this.imp();
-
-                        let mut gpu_graph = settings.int(name);
-
-                        if !this.graph_support.get().bit(gpu_graph as usize) {
-                            gpu_graph = GRAPH_NONE;
-                        }
-
-                        this.graph_bottom_idx.set(gpu_graph);
-
-                        this.set_bottom_graph_states(gpu_graph);
-                        this.set_bottom_graph(gpu_graph);
-                    }
-                }
-            });
+                });
+            }
 
             let action = &self.graph_middle_none;
             action.set_enabled(true);
@@ -420,18 +371,11 @@ mod imp {
             action.connect_activate(move |_, _| Self::set_bottom_graph_settings(GRAPH_TEMPERATURE));
             self.actions.add_action(action);
 
-            if enc_dec {
-                self.graph_middle_enc_dec.set_enabled(true);
-                self.graph_bottom_enc_dec.set_enabled(true);
-
-                if gpu.encode_decode_shared {
-                    self.encode_decode_shared.set(true);
-                    self.middle_graph
-                        .set_filled(GRAPH_ENCODE_DATASET, FillingSettings::FillToBottom);
-                    self.middle_graph.set_dashed(GRAPH_ENCODE_DATASET, false);
-                    self.bottom_graph
-                        .set_filled(GRAPH_ENCODE_DATASET, FillingSettings::FillToBottom);
-                    self.bottom_graph.set_dashed(GRAPH_ENCODE_DATASET, false);
+            if gpu.encode_decode_shared {
+                self.encode_decode_shared.set(true);
+                for graph in [&self.middle_graph, &self.bottom_graph] {
+                    graph.set_filled(GRAPH_ENCODE_DATASET, FillingSettings::FillToBottom);
+                    graph.set_dashed(GRAPH_ENCODE_DATASET, false);
                 }
             }
 
@@ -450,67 +394,20 @@ mod imp {
                 graph.set_dataset_scaling(GRAPH_GTT_DATASET, gtt_scale.clone());
             }
 
-            if memory {
-                self.graph_middle_memory.set_enabled(true);
-                self.graph_bottom_memory.set_enabled(true);
-
-                if let Some(total_memory) = gpu.total_memory {
-                    self.middle_graph
-                        .set_dataset_max_scale(GRAPH_VRAM_DATASET, total_memory as f32);
-                    self.bottom_graph
-                        .set_dataset_max_scale(GRAPH_VRAM_DATASET, total_memory as f32);
+            for graph in [&self.middle_graph, &self.bottom_graph] {
+                if let Some(total) = gpu.total_memory {
+                    graph.set_dataset_max_scale(GRAPH_VRAM_DATASET, total as f32);
                 }
-
-                if let Some(total_shared_memory) = gpu.total_shared_memory {
-                    self.middle_graph
-                        .set_dataset_max_scale(GRAPH_GTT_DATASET, total_shared_memory as f32);
-                    self.bottom_graph
-                        .set_dataset_max_scale(GRAPH_GTT_DATASET, total_shared_memory as f32);
+                if let Some(max) = gpu.max_power_draw_watts {
+                    graph.set_dataset_max_scale(GRAPH_POWER_DATASET, max);
                 }
-
-                self.gtt_available
-                    .set(gpu.total_shared_memory.is_some() || gpu.used_shared_memory.is_some());
-            }
-
-            if power {
-                self.graph_middle_power.set_enabled(true);
-                self.graph_bottom_power.set_enabled(true);
-
-                if let Some(power_max) = gpu.max_power_draw_watts {
-                    self.middle_graph
-                        .set_dataset_max_scale(GRAPH_POWER_DATASET, power_max);
-                    self.bottom_graph
-                        .set_dataset_max_scale(GRAPH_POWER_DATASET, power_max);
-                }
-            }
-
-            if clocks {
-                self.graph_middle_clocks.set_enabled(true);
-                self.graph_bottom_clocks.set_enabled(true);
-
                 if let Some(clk) = gpu.max_clock_speed_mhz {
-                    self.middle_graph
-                        .set_dataset_max_scale(GRAPH_CLOCK_GPU_DATASET, clk as f32 * 1_000_000.);
-                    self.bottom_graph
-                        .set_dataset_max_scale(GRAPH_CLOCK_GPU_DATASET, clk as f32 * 1_000_000.);
+                    graph.set_dataset_max_scale(GRAPH_CLOCK_GPU_DATASET, clk as f32 * 1_000_000.);
                 }
                 if let Some(clk) = gpu.max_memory_speed_mhz {
-                    self.middle_graph
-                        .set_dataset_max_scale(GRAPH_CLOCK_MEM_DATASET, clk as f32 * 1_000_000.);
-                    self.bottom_graph
-                        .set_dataset_max_scale(GRAPH_CLOCK_MEM_DATASET, clk as f32 * 1_000_000.);
+                    graph.set_dataset_max_scale(GRAPH_CLOCK_MEM_DATASET, clk as f32 * 1_000_000.);
                 }
             }
-
-            if temp {
-                self.graph_middle_temperature.set_enabled(true);
-                self.graph_bottom_temperature.set_enabled(true);
-            }
-
-            Self::set_middle_graph_states(self, gpu_middle_graph);
-            Self::set_bottom_graph_states(self, gpu_bottom_graph);
-            Self::set_middle_graph(self, gpu_middle_graph);
-            Self::set_bottom_graph(self, gpu_bottom_graph);
         }
 
         fn configure_context_menu(this: &super::PerformancePageGpu) {
@@ -546,8 +443,10 @@ mod imp {
             gpu: &Gpu,
         ) -> bool {
             let this = this.imp();
-            this.infobar_content.set_total_memory_valid(gpu.total_memory.is_some());
-            this.infobar_content.set_used_memory_valid(gpu.used_memory.is_some());
+            this.infobar_content
+                .set_total_memory_valid(gpu.total_memory.is_some());
+            this.infobar_content
+                .set_used_memory_valid(gpu.used_memory.is_some());
             this.configure_actions_graph(gpu);
 
             if let Some(index) = index {
@@ -660,7 +559,7 @@ mod imp {
             }
 
             #[cfg(target_os = "macos")]
-            this.infobar_content.pci_addr().set_text(&i18n("N/A"));
+            this.infobar_content.pci_addr().set_visible(false);
             #[cfg(not(target_os = "macos"))]
             this.infobar_content.pci_addr().set_text(gpu.id.as_ref());
 
@@ -681,6 +580,12 @@ mod imp {
                 this.gpu_id.set_text(&i18n("GPU"));
             }
 
+            let series_changed = this.infobar_content.used_memory_valid()
+                != gpu.used_memory.is_some()
+                || this.infobar_content.used_shared_memory_valid()
+                    != gpu.used_shared_memory.is_some()
+                || this.infobar_content.clock_speed_available() != gpu.clock_speed_mhz.is_some()
+                || this.infobar_content.memory_speed_available() != gpu.memory_speed_mhz.is_some();
             this.update_utilization(gpu);
             this.update_clock_speed(gpu);
             this.update_power_draw(gpu);
@@ -689,19 +594,10 @@ mod imp {
             this.update_video_encode_decode(gpu);
             this.update_temperature(gpu);
             this.update_pcie(gpu);
-            let memory = gpu.total_memory.is_some()
-                || gpu.used_memory.is_some()
-                || gpu.total_shared_memory.is_some()
-                || gpu.used_shared_memory.is_some();
-            let mut support = this.graph_support.get();
-            support.set_bit(GRAPH_MEMORY as usize, memory);
-            this.graph_support.set(support);
-            this.graph_middle_memory.set_enabled(memory);
-            this.graph_bottom_memory.set_enabled(memory);
-            let has_shared = gpu.total_shared_memory.is_some() || gpu.used_shared_memory.is_some();
-            if has_shared != this.gtt_available.replace(has_shared) {
-                this.set_middle_graph(this.graph_middle_idx.get());
-                this.set_bottom_graph(this.graph_bottom_idx.get());
+            let support = graph_support(gpu);
+            let changed = this.graph_support.replace(support) != support;
+            if series_changed || changed {
+                this.select_available_graphs();
             }
             this.update_middle_graph_total(this.graph_middle_idx.get());
             this.update_bottom_graph_total(this.graph_bottom_idx.get());
@@ -815,6 +711,11 @@ mod imp {
         }
 
         fn update_utilization(&self, gpu: &Gpu) {
+            self.graph_utilization
+                .set_visible(gpu.utilization_percent.is_some());
+            self.infobar_content
+                .utilization()
+                .set_visible(gpu.utilization_percent.is_some());
             if let Some(overall_usage) = gpu.utilization_percent {
                 self.graph_utilization
                     .add_data_point(vec![vec![overall_usage]]);
@@ -1099,55 +1000,42 @@ mod imp {
     }
 
     impl PerformancePageGpu {
-        fn set_middle_graph_states(&self, gpu_graph: i32) {
-            self.graph_middle_none
-                .set_state(&glib::Variant::from(gpu_graph == GRAPH_NONE));
-            self.graph_middle_enc_dec
-                .set_state(&glib::Variant::from(gpu_graph == GRAPH_ENCODE_DECODE));
-            self.graph_middle_memory
-                .set_state(&glib::Variant::from(gpu_graph == GRAPH_MEMORY));
-            self.graph_middle_power
-                .set_state(&glib::Variant::from(gpu_graph == GRAPH_POWER));
-            self.graph_middle_clocks
-                .set_state(&glib::Variant::from(gpu_graph == GRAPH_CLOCKS));
-            self.graph_middle_temperature
-                .set_state(&glib::Variant::from(gpu_graph == GRAPH_TEMPERATURE));
-
-            self.graph_bottom_enc_dec
-                .set_enabled(gpu_graph != GRAPH_ENCODE_DECODE);
-            self.graph_bottom_memory
-                .set_enabled(gpu_graph != GRAPH_MEMORY);
-            self.graph_bottom_power
-                .set_enabled(gpu_graph != GRAPH_POWER);
-            self.graph_bottom_clocks
-                .set_enabled(gpu_graph != GRAPH_CLOCKS);
-            self.graph_bottom_temperature
-                .set_enabled(gpu_graph != GRAPH_TEMPERATURE);
-        }
-        fn set_bottom_graph_states(&self, gpu_graph: i32) {
-            self.graph_bottom_none
-                .set_state(&glib::Variant::from(gpu_graph == GRAPH_NONE));
-            self.graph_bottom_enc_dec
-                .set_state(&glib::Variant::from(gpu_graph == GRAPH_ENCODE_DECODE));
-            self.graph_bottom_memory
-                .set_state(&glib::Variant::from(gpu_graph == GRAPH_MEMORY));
-            self.graph_bottom_power
-                .set_state(&glib::Variant::from(gpu_graph == GRAPH_POWER));
-            self.graph_bottom_clocks
-                .set_state(&glib::Variant::from(gpu_graph == GRAPH_CLOCKS));
-            self.graph_bottom_temperature
-                .set_state(&glib::Variant::from(gpu_graph == GRAPH_TEMPERATURE));
-
-            self.graph_middle_enc_dec
-                .set_enabled(gpu_graph != GRAPH_ENCODE_DECODE);
-            self.graph_middle_memory
-                .set_enabled(gpu_graph != GRAPH_MEMORY);
-            self.graph_middle_power
-                .set_enabled(gpu_graph != GRAPH_POWER);
-            self.graph_middle_clocks
-                .set_enabled(gpu_graph != GRAPH_CLOCKS);
-            self.graph_middle_temperature
-                .set_enabled(gpu_graph != GRAPH_TEMPERATURE);
+        fn select_available_graphs(&self) {
+            let settings = settings!();
+            let support = self.graph_support.get();
+            let selected = |key| {
+                let graph = settings.int(key);
+                if support[graph as usize] {
+                    graph
+                } else {
+                    GRAPH_NONE
+                }
+            };
+            let middle = selected("performance-page-gpu-graph-middle");
+            let bottom = selected("performance-page-gpu-graph-bottom");
+            self.graph_middle_idx.set(middle);
+            self.graph_bottom_idx.set(bottom);
+            for (i, (mid, low)) in [
+                (&self.graph_middle_none, &self.graph_bottom_none),
+                (&self.graph_middle_enc_dec, &self.graph_bottom_enc_dec),
+                (&self.graph_middle_memory, &self.graph_bottom_memory),
+                (&self.graph_middle_power, &self.graph_bottom_power),
+                (&self.graph_middle_clocks, &self.graph_bottom_clocks),
+                (
+                    &self.graph_middle_temperature,
+                    &self.graph_bottom_temperature,
+                ),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                mid.set_state(&glib::Variant::from(middle == i as i32));
+                low.set_state(&glib::Variant::from(bottom == i as i32));
+                mid.set_enabled(support[i] && (i == 0 || bottom != i as i32));
+                low.set_enabled(support[i] && (i == 0 || middle != i as i32));
+            }
+            self.set_middle_graph(middle);
+            self.set_bottom_graph(bottom);
         }
 
         fn set_middle_graph_settings(num: i32) {
@@ -1186,6 +1074,7 @@ mod imp {
 
             let single_graph = graph_middle == GRAPH_NONE && graph_bottom == GRAPH_NONE;
 
+            self.obj().set_secondary_graphs_visible(!single_graph);
             self.big_box.set_homogeneous(!single_graph);
             self.big_box.set_spacing(!single_graph as i32 * 10);
 
@@ -1195,25 +1084,40 @@ mod imp {
             let clocks = graph_middle == GRAPH_CLOCKS || graph_bottom == GRAPH_CLOCKS;
             self.infobar_content
                 .set_legend_enc_dec_visible(enc_dec && !self.encode_decode_shared.get());
-            self.infobar_content
-                .set_legend_memory_visible(memory && self.gtt_available.get());
+            self.infobar_content.set_legend_memory_visible(
+                memory
+                    && self.infobar_content.used_shared_memory_valid()
+                    && self.infobar_content.used_memory_valid(),
+            );
             self.infobar_content
                 .set_legend_clock_visible(clocks && self.infobar_content.is_both_clocks_visible());
 
             if num != GRAPH_NONE {
                 graph.set_data_visible(GRAPH_ENCODE_DATASET, num == GRAPH_ENCODE_DECODE);
-                graph.set_data_visible(GRAPH_DECODE_DATASET, num == GRAPH_ENCODE_DECODE);
+                graph.set_data_visible(
+                    GRAPH_DECODE_DATASET,
+                    num == GRAPH_ENCODE_DECODE && !self.encode_decode_shared.get(),
+                );
 
-                graph.set_data_visible(GRAPH_VRAM_DATASET, num == GRAPH_MEMORY);
+                graph.set_data_visible(
+                    GRAPH_VRAM_DATASET,
+                    num == GRAPH_MEMORY && self.infobar_content.used_memory_valid(),
+                );
                 graph.set_data_visible(
                     GRAPH_GTT_DATASET,
-                    self.gtt_available.get() && num == GRAPH_MEMORY,
+                    self.infobar_content.used_shared_memory_valid() && num == GRAPH_MEMORY,
                 );
 
                 graph.set_data_visible(GRAPH_POWER_DATASET, num == GRAPH_POWER);
 
-                graph.set_data_visible(GRAPH_CLOCK_GPU_DATASET, num == GRAPH_CLOCKS);
-                graph.set_data_visible(GRAPH_CLOCK_MEM_DATASET, num == GRAPH_CLOCKS);
+                graph.set_data_visible(
+                    GRAPH_CLOCK_GPU_DATASET,
+                    num == GRAPH_CLOCKS && self.infobar_content.clock_speed_available(),
+                );
+                graph.set_data_visible(
+                    GRAPH_CLOCK_MEM_DATASET,
+                    num == GRAPH_CLOCKS && self.infobar_content.memory_speed_available(),
+                );
 
                 graph.set_data_visible(GRAPH_TEMPERATURE_DATASET, num == GRAPH_TEMPERATURE);
 
@@ -1223,11 +1127,11 @@ mod imp {
                         graph_total.set_text(&i18n("100%"));
                     }
                     GRAPH_MEMORY => {
-                        if self.gtt_available.get()
-                            && self.infobar_content.dedicated_memory_available()
+                        if self.infobar_content.used_shared_memory_valid()
+                            && self.infobar_content.used_memory_valid()
                         {
                             graph_label.set_text(&i18n("Dedicated and shared memory usage over "));
-                        } else if self.gtt_available.get() {
+                        } else if self.infobar_content.used_shared_memory_valid() {
                             graph_label.set_text(&i18n("Shared memory usage over "));
                         } else {
                             graph_label.set_text(&i18n("Memory usage over "));
@@ -1254,14 +1158,14 @@ mod imp {
             let text = match num {
                 GRAPH_NONE | GRAPH_ENCODE_DECODE => return,
                 GRAPH_MEMORY => {
-                    if self.gtt_available.get()
-                        && !self.infobar_content.dedicated_memory_available()
+                    if self.infobar_content.used_shared_memory_valid()
+                        && !self.infobar_content.used_memory_valid()
                     {
                         crate::to_human_readable_nice(
                             graph.get_dataset_max_scale(GRAPH_GTT_DATASET),
                             &DataType::MemoryBytes,
                         )
-                    } else if self.gtt_available.get() {
+                    } else if self.infobar_content.used_shared_memory_valid() {
                         format!(
                             "{} / {}",
                             crate::to_human_readable_nice(
@@ -1428,15 +1332,6 @@ mod imp {
             self.graph_utilization.connect_to_settings(&settings);
 
             let this = self.obj();
-
-            this.as_ref()
-                .bind_property(
-                    "encode-decode-available",
-                    &self.infobar_content,
-                    "encode-decode-available",
-                )
-                .flags(glib::BindingFlags::SYNC_CREATE)
-                .build();
 
             Self::configure_actions(&this);
             Self::configure_context_menu(&this);

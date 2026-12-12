@@ -34,6 +34,7 @@ template $GpuDetails: Box {
     ]
 
     Box {
+      visible: bind utilization.visible;
       layout {
         column: '1';
         row: '0';
@@ -580,6 +581,7 @@ template $GpuDetails: Box {
       }
 
       Label {
+        visible: bind pci_addr.visible;
         styles [
           "caption",
         ]

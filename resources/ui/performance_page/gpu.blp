@@ -63,6 +63,7 @@ template $PerformancePageGpu: Box {
     margin-top: 7;
 
     Box graph_top {
+      visible: bind graph_utilization.visible;
       orientation: vertical;
 
       Box {
@@ -101,11 +102,11 @@ template $PerformancePageGpu: Box {
     }
 
     Box {
+      visible: bind template.secondary_graphs_visible;
       orientation: vertical;
       spacing: 10;
 
       Box middle_graph_box {
-        visible: bind template.encode_decode_available;
 
         orientation: vertical;
 

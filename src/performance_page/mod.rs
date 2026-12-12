@@ -2182,9 +2182,10 @@ mod imp {
                                 }
 
                                 let mut info2 = ArrayString::<256>::new();
+                                graph_widget.set_visible(gpu.utilization_percent.is_some());
                                 if let Some(v) = gpu.utilization_percent {
                                     graph_widget.add_data_point(vec![vec![v]]);
-                                    let _ = write!(&mut info2, "{v}%");
+                                    let _ = write!(&mut info2, "{v:.0}%");
                                 }
                                 if let Some(v) = gpu.temperature_c {
                                     if !info2.is_empty() {
