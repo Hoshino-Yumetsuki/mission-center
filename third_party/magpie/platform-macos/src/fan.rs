@@ -87,6 +87,15 @@ fn smc_read_key(key: &[u8; 4]) -> Option<SmcVal> {
     }
 }
 
+#[cfg(target_arch = "aarch64")]
+pub(crate) fn smc_gpu_temperature() -> Option<f32> {
+    [b"Tg0g", b"Tg1g"].into_iter().find_map(|key| {
+        smc_read_key(key)?
+            .number()
+            .filter(|v| *v > 0.0 && *v < 150.0)
+    })
+}
+
 #[cfg(not(target_arch = "aarch64"))]
 pub(crate) fn smc_cpu_temperature() -> Option<f32> {
     let value = smc_read_key(b"TC0P")?;

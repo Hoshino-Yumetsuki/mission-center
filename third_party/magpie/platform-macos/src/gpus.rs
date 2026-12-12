@@ -163,6 +163,7 @@ fn refresh_dynamic(
         gpu.utilization_percent = None;
         gpu.power_draw_watts = None;
         gpu.clock_speed_mhz = None;
+        gpu.temperature_c = None;
         gpu.used_memory = None;
         gpu.used_shared_memory = None;
         gpu.total_shared_memory = None;
@@ -182,6 +183,7 @@ fn refresh_dynamic(
 
     #[cfg(target_arch = "aarch64")]
     if gpu.vendor_id == 0x106b {
+        gpu.temperature_c = crate::sensors::gpu_temperature();
         if let Some(stats) = report.and_then(|report| report.sample()) {
             gpu.utilization_percent = stats.utilization.or(gpu.utilization_percent);
             gpu.power_draw_watts = stats.power_watts;
@@ -379,7 +381,7 @@ mod tests {
         std::thread::sleep(std::time::Duration::from_secs(1));
         magpie_platform::gpus::GpuCache::refresh(&mut cache);
         for gpu in cache.gpus.values() {
-            eprintln!("GPU {:?}: utilization {:?}%, power {:?} W, clock {:?} MHz, shared usage {:?} bytes", gpu.device_name, gpu.utilization_percent, gpu.power_draw_watts, gpu.clock_speed_mhz, gpu.used_shared_memory);
+            eprintln!("GPU {:?}: utilization {:?}%, power {:?} W, clock {:?} MHz, temperature {:?} °C, shared usage {:?} bytes", gpu.device_name, gpu.utilization_percent, gpu.power_draw_watts, gpu.clock_speed_mhz, gpu.temperature_c, gpu.used_shared_memory);
         }
     }
 }

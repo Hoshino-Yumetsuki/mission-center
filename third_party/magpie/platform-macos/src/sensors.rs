@@ -92,10 +92,14 @@ impl HidApi {
 }
 
 pub(crate) fn apple_silicon_temperature() -> Option<f32> {
-    unsafe { collect() }
+    unsafe { collect(false) }
 }
 
-unsafe fn collect() -> Option<f32> {
+pub(crate) fn gpu_temperature() -> Option<f32> {
+    unsafe { collect(true) }.or_else(crate::fan::smc_gpu_temperature)
+}
+
+unsafe fn collect(gpu: bool) -> Option<f32> {
     let api = HidApi::load()?;
     let page: i32 = 0xff00;
     let usage: i32 = 5;
@@ -121,8 +125,8 @@ unsafe fn collect() -> Option<f32> {
     (api.set_matching)(client, matching);
     let services = (api.copy_services)(client);
     let product = CFStringCreateWithCString(kCFAllocatorDefault, b"Product\0".as_ptr() as *const c_char, K_CF_STRING_ENCODING_ASCII);
-    let mut sum = 0.0;
-    let mut count = 0u32;
+    let mut sums = [0.0; 2];
+    let mut counts = [0u32; 2];
     if !services.is_null() && !product.is_null() {
         for i in 0..CFArrayGetCount(services as *const CFArray) {
             let service = CFArrayGetValueAtIndex(services as *const CFArray, i) as Service;
@@ -133,14 +137,20 @@ unsafe fn collect() -> Option<f32> {
             let valid_name = CFStringGetCString(name, buf.as_mut_ptr(), buf.len() as c_long, K_CF_STRING_ENCODING_ASCII);
             if valid_name {
                 let sensor = CStr::from_ptr(buf.as_ptr()).to_bytes();
-                if is_cpu_sensor(sensor) {
+                let die = sensor.starts_with(b"PMU tdie") || sensor.starts_with(b"PMU2 tdie");
+                let matches = if gpu {
+                    sensor.starts_with(b"GPU MTR") || (sensor.starts_with(b"PMU TP") && sensor.ends_with(b"g"))
+                } else {
+                    is_cpu_sensor(sensor) || die
+                };
+                if matches {
                     let event = (api.copy_event)(service, TEMPERATURE_EVENT, 0, 0);
                     if !event.is_null() {
                         let value = (api.event_value)(event, TEMPERATURE_EVENT << 16);
                         CFRelease(event as CFType);
                         if value.is_finite() && value > 0.0 && value < 150.0 {
-                            sum += value;
-                            count += 1;
+                            sums[die as usize] += value;
+                            counts[die as usize] += 1;
                         }
                     }
                 }
@@ -152,7 +162,10 @@ unsafe fn collect() -> Option<f32> {
     if !services.is_null() { CFRelease(services as CFType); }
     CFRelease(client as CFType);
     CFRelease(matching as CFType);
-    (count > 0).then(|| (sum / count as f64) as f32)
+    // Prefer dedicated core sensors to the die average on newer Apple Silicon.
+    sums.into_iter().zip(counts).find_map(|(sum, count)| {
+        (count > 0).then(|| (sum / count as f64) as f32)
+    })
 }
 
 fn is_cpu_sensor(sensor: &[u8]) -> bool {
