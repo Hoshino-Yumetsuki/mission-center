@@ -10,7 +10,7 @@ edition = "2021"
 
 [dependencies]
 arrayvec = "0.7"
-bitfield = "0.20"
+bitfield = "0.21"
 nng-c = "1.12"
 paste = "1.0"
 rand = "0.10"
@@ -24,7 +24,7 @@ version = "0.9"
 features = ["v1_9"]
 
 [dependencies.gettext-rs]
-version = "0.8"
+version = "0.9"
 features = ["gettext-system"]
 
 [dependencies.gtk]

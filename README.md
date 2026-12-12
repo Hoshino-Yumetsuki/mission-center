@@ -73,8 +73,7 @@ Source code is available at [GitLab](https://gitlab.com/mission-center-devs/miss
 *Disk view*  
 ![](https://gitlab.com/mission-center-devs/mission-center/-/raw/main/screenshots/0003-disk.png)
 
-*Ethernet and Wi-Fi view*  
-![](https://gitlab.com/mission-center-devs/mission-center/-/raw/main/screenshots/0004-ethernet.png)
+*Wi-Fi view*  
 ![](https://gitlab.com/mission-center-devs/mission-center/-/raw/main/screenshots/0005-wifi.png)
 
 *GPU view*  
@@ -83,15 +82,14 @@ Source code is available at [GitLab](https://gitlab.com/mission-center-devs/miss
 *Fan view*  
 ![](https://gitlab.com/mission-center-devs/mission-center/-/raw/main/screenshots/0007-fan.png)
 
+*Battery view*  
+![](https://gitlab.com/mission-center-devs/mission-center/-/raw/main/screenshots/0011-battery.png)
+
 *Apps page*  
 ![](https://gitlab.com/mission-center-devs/mission-center/-/raw/main/screenshots/0008-apps.png)
 
 *Services page*  
 ![](https://gitlab.com/mission-center-devs/mission-center/-/raw/main/screenshots/0008-services.png)
-
-*Dark mode*  
-![](https://gitlab.com/mission-center-devs/mission-center/-/raw/main/screenshots/0009-cpu-dark.png)
-![](https://gitlab.com/mission-center-devs/mission-center/-/raw/main/screenshots/0010-disk-dark.png)
 
   </details>
 

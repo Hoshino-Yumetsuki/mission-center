@@ -100,6 +100,7 @@ impl magpie_platform::apps::AppCache for AppCache {
                 id,
                 name,
                 command,
+                background: false,
                 pids,
             });
         }

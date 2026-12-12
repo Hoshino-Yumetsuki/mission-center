@@ -74,6 +74,8 @@ mod imp {
 
         pub apps_icons_cache: Cell<Option<HashMap<String, CachedIcon>>>,
         pub pending_icons: RefCell<Vec<PendingIcon>>,
+
+        pub about_pending: Cell<bool>,
     }
 
     impl Default for MissionCenterApplication {
@@ -84,6 +86,8 @@ mod imp {
                 window: RefCell::new(None),
                 apps_icons_cache: Cell::new(None),
                 pending_icons: RefCell::new(Vec::new()),
+
+                about_pending: Cell::new(false),
             }
         }
     }
@@ -589,19 +593,25 @@ impl MissionCenterApplication {
             return;
         };
 
-        let about = magpie.about_system();
-
-        let dialog = AboutSystemDialog::new(about);
-
-        let Some(window) = self.window() else {
-            g_critical!(
-                "MissionCenter::Application",
-                "No active window, when trying to show about dialog"
-            );
+        if self.imp().about_pending.replace(true) {
             return;
-        };
+        }
 
-        dialog.present(Some(&window));
+        magpie.about_system(|about| {
+            let app = app!();
+            app.imp().about_pending.set(false);
+
+            let Some(window) = app.window() else {
+                g_critical!(
+                    "MissionCenter::Application",
+                    "No active window, when trying to show about dialog"
+                );
+                return;
+            };
+
+            let dialog = AboutSystemDialog::new(about);
+            dialog.present(Some(&window));
+        });
     }
 
     pub fn show_first_run_dialog(&self) {

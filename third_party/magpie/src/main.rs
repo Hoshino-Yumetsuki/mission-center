@@ -1,6 +1,6 @@
 /* src/main.rs
  *
- * Copyright 2025 Mission Center Developers
+ * Copyright 2026 Mission Center Developers
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -49,6 +49,7 @@ mod gpus;
 mod memory;
 mod network;
 mod nng;
+mod npus;
 mod processes;
 mod services;
 mod setup_script;
@@ -115,6 +116,7 @@ fn handle_request(request_data: &[u8], socket: nng::nng_socket) {
                     RequestBody::GetProcesses(req) => processes::handle_request(req.request),
                     RequestBody::GetServices(req) => services::handle_request(req.request),
                     RequestBody::GetScript(req) => setup_script::handle_request(req.request),
+                    RequestBody::GetNpus(_) => npus::handle_request(),
                 }
             } else {
                 log::error!("Empty request");
@@ -443,6 +445,7 @@ fn main() -> magpie_platform::Result<()> {
                 s.spawn(|| data_cache.refresh_disks());
                 s.spawn(|| data_cache.refresh_network());
                 s.spawn(|| data_cache.refresh_fans());
+                s.spawn(|| data_cache.refresh_npus());
             });
 
             // These have a tendency to take a long time, just start the refresh and let it

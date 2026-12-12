@@ -17,7 +17,7 @@
  *
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
-use crate::network::device_name::device_name;
+use crate::hw_db::device_name;
 use crate::network::network_manager::NetworkManagerProxy;
 use crate::network::{ip, stats, temperature, util, wireless, TransferStats};
 use crate::sync;
@@ -40,7 +40,6 @@ impl NetworkWrapper {
         bus: &zbus::Connection,
         if_index: u32,
         iface: &str,
-        device_name_cache: &mut HashMap<String, String>,
     ) -> Option<Self> {
         let mut conn = Connection::default();
 
@@ -94,7 +93,7 @@ impl NetworkWrapper {
         conn.kind = util::connection_kind(device_type, iface) as i32;
 
         conn.id = iface.to_owned();
-        conn.device_name = device_name(device_name_cache, &syspath);
+        conn.device_name = device_name(&syspath);
 
         Some(Self {
             connection: conn,

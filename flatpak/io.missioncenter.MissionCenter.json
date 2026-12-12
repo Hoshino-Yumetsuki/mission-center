@@ -132,18 +132,18 @@
         },
         {
           "type": "archive",
-          "url": "https://missioncenter.io/build-tools/rust-toolchain-glibc-1.99.1-x86_64.tar.zst",
+          "url": "https://missioncenter.io/build-tools/rust-toolchain-glibc-1.100.1-x86_64.tar.zst",
           "dest": "rust-toolchain-glibc",
-          "sha256": "dd609d713f70a4fcab255d0e588aa94a396eb0cbb2fc376ecc06f6a12502183a",
+          "sha256": "f7026265aabe8532c564bcd0d837a96803653dc47e83b1cee34fb1a859fdb50f",
           "only-arches": [
             "x86_64"
           ]
         },
         {
           "type": "archive",
-          "url": "https://missioncenter.io/build-tools/rust-toolchain-musl-1.99.1-x86_64.tar.zst",
+          "url": "https://missioncenter.io/build-tools/rust-toolchain-musl-1.100.1-x86_64.tar.zst",
           "dest": "rust-toolchain-musl",
-          "sha256": "010d362719d94c8f407217807361298ca880afa93ffdf885ab5b2a4a471eb860",
+          "sha256": "1d41c58ec5194a88c7dfa7608b12cbd47f3ee4d0911a254e84886ed405ab2372",
           "only-arches": [
             "x86_64"
           ]
@@ -184,18 +184,18 @@
         },
         {
           "type": "archive",
-          "url": "https://missioncenter.io/build-tools/rust-toolchain-glibc-1.99.1-aarch64.tar.zst",
+          "url": "https://missioncenter.io/build-tools/rust-toolchain-glibc-1.100.1-aarch64.tar.zst",
           "dest": "rust-toolchain-glibc",
-          "sha256": "4750a8b803c44c72ad5f24db0cdf9043251fc49f67d6faa95a46d0d6e387d7c7",
+          "sha256": "135a0e547e4e412728ce9aae7de980d8b0f860d33a871fb06a1182cd22f1e3af",
           "only-arches": [
             "aarch64"
           ]
         },
         {
           "type": "archive",
-          "url": "https://missioncenter.io/build-tools/rust-toolchain-musl-1.99.1-aarch64.tar.zst",
+          "url": "https://missioncenter.io/build-tools/rust-toolchain-musl-1.100.1-aarch64.tar.zst",
           "dest": "rust-toolchain-musl",
-          "sha256": "475dff4d10b9bb3cc6826e34e1385a228ae92e68c19d27286f5e8f3f2c3d81fe",
+          "sha256": "b2ad58528d3529fa719fafd327a1f2e1e825b97517c387229d7da7b12a6b0133",
           "only-arches": [
             "aarch64"
           ]
@@ -290,7 +290,7 @@
             "",
             "strip /app/bin/missioncenter-magpie-glibc /app/bin/missioncenter-magpie-musl",
             "",
-            "sh -c 'cd subprojects/magpie/platform-linux/hwdb && ./generate_hwdb.py -o . 20-pci-vendor-model.hwdb 20-usb-vendor-model.hwdb'",
+            "sh -c 'cd subprojects/magpie/platform-linux/hwdb && ./generate_hwdb.py -o . 20-pci-vendor-model.hwdb 20-usb-vendor-model.hwdb 30-linuxhw-wifi.hwdb'",
             "mkdir /app/share/missioncenter/ && mv subprojects/magpie/platform-linux/hwdb/hw.db /app/share/missioncenter/"
           ],
           "sources": [
@@ -300,9 +300,9 @@
             },
             {
               "type": "archive",
-              "url": "https://github.com/Syllo/nvtop/archive/71094a9f7dfbfe7cbe9faebfdf055e580a034283.tar.gz",
-              "sha256": "a6f3df5615aa69853bb13b5b9641d6620944f05827d092eb16395c04377f88de",
-              "dest": "nvtop-71094a9f7dfbfe7cbe9faebfdf055e580a034283"
+              "url": "https://github.com/Syllo/nvtop/archive/d189acfae5d9a14d2c5522f417c35038a5a86443.tar.gz",
+              "sha256": "4b9a706b0cb78d0039b59fa1bd6c9ab21b180e3439929a8358e274c7e693b6c6",
+              "dest": "nvtop-d189acfae5d9a14d2c5522f417c35038a5a86443"
             },
             {
               "type": "shell",

@@ -21,6 +21,8 @@ blueprints = custom_target('blueprints',
     'ui/performance_page/memory_info_tooltip.blp',
     'ui/performance_page/network.blp',
     'ui/performance_page/network_details.blp',
+    'ui/performance_page/npu.blp',
+    'ui/performance_page/npu_details.blp',
     'ui/performance_page/page.blp',
     'ui/performance_page/summary_graph.blp',
 

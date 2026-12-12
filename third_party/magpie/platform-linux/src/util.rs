@@ -1,6 +1,6 @@
 /* src/util.rs
  *
- * Copyright 2025 Mission Center Developers
+ * Copyright 2026 Mission Center Developers
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -21,11 +21,10 @@
 use std::ffi::CStr;
 use std::io::Read;
 use std::num::NonZeroUsize;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::OnceLock;
 
 use zbus::proxy::PropertyStream;
-use zbus::zvariant;
 
 use libc::{c_longlong, c_ulonglong};
 
@@ -120,27 +119,15 @@ pub fn for_process_in_proc(mut cb: impl FnMut(&str, u32)) {
     }
 }
 
-pub fn hardware_db() -> &'static Path {
-    static MC_MAGPIE_HW_DB: OnceLock<PathBuf> = OnceLock::new();
-
-    MC_MAGPIE_HW_DB
-        .get_or_init(|| {
-            if let Ok(path) = std::env::var("MC_MAGPIE_HW_DB") {
-                PathBuf::from(path).canonicalize().unwrap_or_else(|e| {
-                    log::error!("Failed to canonicalize hardware database location: {e}. Using default location");
-                    PathBuf::from("/usr/share/missioncenter/hw.db")
-                })
-            } else {
-                log::debug!("MC_MAGPIE_HW_DB not set, using default hardware database location");
-                PathBuf::from("/usr/share/missioncenter/hw.db")
-            }
-        })
-        .as_path()
-}
-
 pub fn is_snap() -> bool {
     static IS_SNAP: OnceLock<bool> = OnceLock::new();
     *IS_SNAP.get_or_init(|| std::env::var_os("SNAP_CONTEXT").is_some())
+}
+
+/// The file name of the canonical target of a sysfs link, e.g. the driver of `device/driver`
+pub fn link_target_name(link: &Path) -> Option<String> {
+    let target = std::fs::canonicalize(link).ok()?;
+    Some(target.file_name()?.to_str()?.to_owned())
 }
 
 pub fn read_bytes_fixed<'a, const LEN: usize>(
@@ -244,29 +231,34 @@ pub fn read_u64<'a>(path: impl Into<&'a str>, what: &str) -> Option<u64> {
     parse_u64(&buffer, 10, what)
 }
 
+pub fn poll_stream_now<S>(stream: &mut S) -> Option<S::Item>
+where
+    S: futures::stream::Stream + Unpin + ?Sized,
+{
+    use std::pin::Pin;
+    use std::task::{Context, Poll};
+
+    let mut context = Context::from_waker(futures::task::noop_waker_ref());
+    match Pin::new(stream).poll_next(&mut context) {
+        Poll::Ready(item) => item,
+        Poll::Pending => None,
+    }
+}
+
 pub async fn stream_has_contents<T>(
     stream: &mut PropertyStream<'_, T>,
 ) -> Option<Result<T, zbus::Error>>
 where
-    T: TryFrom<zvariant::OwnedValue>,
-    T::Error: Into<zbus::Error>,
-    T: Unpin,
+    T: serde::de::DeserializeOwned + zbus::Type + Unpin,
 {
-    use futures::stream::Stream;
-    use std::task::{Context, Poll};
+    Some(poll_stream_now(stream)?.get().await)
+}
 
-    // Create a dummy context for polling
-    let mut stream = std::pin::pin!(stream);
-
-    // Poll the stream for a next value without blocking
-    match stream
-        .as_mut()
-        .poll_next(&mut Context::from_waker(&futures::task::noop_waker()))
-    {
-        Poll::Ready(Some(str)) => Some(str.get().await),
-        Poll::Ready(None) => None, // Stream ended without values
-        Poll::Pending => None,     // No immediate value available
-    }
+pub async fn stream_peeker<T>(stream: &mut PropertyStream<'_, T>) -> Option<T>
+where
+    T: serde::de::DeserializeOwned + zbus::Type + Unpin,
+{
+    stream_has_contents(stream).await.and_then(|v| v.ok())
 }
 
 pub fn sys_hz() -> usize {

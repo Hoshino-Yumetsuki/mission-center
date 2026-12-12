@@ -24,7 +24,7 @@ use std::time::Duration;
 use std::{cell::RefCell, collections::HashMap, sync::Arc};
 
 use arrayvec::ArrayString;
-use gtk::glib::{g_critical, g_debug};
+use gtk::glib::{g_critical, g_warning};
 
 use magpie_types::about::{about_response, About};
 use magpie_types::apps::apps_icon_response::AppsIconResponseValue;
@@ -55,6 +55,9 @@ pub use magpie_types::memory::{Memory, MemoryDevice};
 use magpie_types::network::connections_response;
 use magpie_types::network::connections_response::ConnectionList;
 pub use magpie_types::network::Connection;
+use magpie_types::npus::npus_response;
+use magpie_types::npus::npus_response::NpuList;
+pub use magpie_types::npus::Npu;
 use magpie_types::processes::processes_response;
 use magpie_types::processes::processes_response::process_map::NetworkStatsError;
 use magpie_types::processes::processes_response::ProcessMap;
@@ -84,11 +87,19 @@ type BatteriesResponse = battery_response::Response;
 type GpusResponse = gpus_response::Response;
 type MemoryResponse = memory_response::Response;
 type ConnectionsResponse = connections_response::Response;
+type NpusResponse = npus_response::Response;
 type ProcessesResponse = processes_response::Response;
 type ServicesResponse = services_response::Response;
 type ScriptResponse = script_response::Response;
 
 const ENV_MC_DEBUG_MAGPIE_PROCESS_SOCK: &str = "MC_DEBUG_MAGPIE_PROCESS_SOCK";
+
+const DEFAULT_REQUEST_TIMEOUT: Duration = Duration::from_secs(10);
+const SLOW_REQUEST_TIMEOUT: Duration = Duration::from_secs(120);
+const USER_INTERACTION_TIMEOUT: Duration = Duration::from_secs(300);
+const MAX_CONSECUTIVE_TIMEOUTS: u32 = 3;
+
+static RESTART_REQUESTED: AtomicBool = AtomicBool::new(false);
 
 macro_rules! parse_response {
     ($response: ident, $body_kind: path, $response_kind_ok: path, $response_kind_err: path, $do: expr) => {{
@@ -114,14 +125,12 @@ macro_rules! parse_response {
                     Default::default()
                 }
             },
-            _ => {
-                g_critical!(
-                    "MissionCenter::Gatherer",
-                    "Unexpected response: {:?}",
-                    $response
-                );
+            Some(body) => {
+                g_critical!("MissionCenter::Gatherer", "Unexpected response: {:?}", body);
                 Default::default()
             }
+            // The request code already logged why there is no response.
+            None => Default::default(),
         }
     }};
 }
@@ -141,14 +150,12 @@ macro_rules! parse_response_with_err {
                     None
                 }
             },
-            _ => {
-                g_critical!(
-                    "MissionCenter::Gatherer",
-                    "Unexpected response: {:?}",
-                    $response
-                );
+            Some(body) => {
+                g_critical!("MissionCenter::Gatherer", "Unexpected response: {:?}", body);
                 None
             }
+            // The request code already logged why there is no response.
+            None => None,
         }
     }};
 }
@@ -290,6 +297,17 @@ fn connect_socket(socket: &mut nng_c::Socket, socket_addr: &str) -> bool {
 
     *socket = new_socket;
 
+    if let Err(e) = socket.set_opt(nng_c::options::Req {
+        resend_time: Some(Duration::ZERO),
+        resend_tick: None,
+    }) {
+        g_critical!(
+            "MissionCenter::Gatherer",
+            "Failed to turn off request resending: {}",
+            e.raw_code()
+        );
+    }
+
     match socket
         .connect(nng_c::str::String::new(socket_addr.as_bytes()))
         .map_err(|e| e.raw_code())
@@ -321,6 +339,17 @@ fn make_request(
     socket: &mut nng_c::Socket,
     socket_addr: &str,
 ) -> Option<ipc::Response> {
+    make_request_with_timeout(request, socket, socket_addr, DEFAULT_REQUEST_TIMEOUT)
+}
+
+fn make_request_with_timeout(
+    request: ipc::Request,
+    socket: &mut nng_c::Socket,
+    socket_addr: &str,
+    timeout: Duration,
+) -> Option<ipc::Response> {
+    static CONSECUTIVE_TIMEOUTS: AtomicU32 = AtomicU32::new(0);
+
     fn try_reconnect(socket: &mut nng_c::Socket, socket_addr: &str) {
         socket.close();
 
@@ -340,6 +369,22 @@ fn make_request(
 
         show_error_dialog_and_exit(
             "Lost connection to Magpie and failed to reconnect after 5 tries. Giving up.",
+        );
+    }
+
+    if let Err(e) = socket.set_opt(nng_c::options::SendTimeout(timeout)) {
+        g_critical!(
+            "MissionCenter::Gatherer",
+            "Failed to set the send timeout: {}",
+            e.raw_code()
+        );
+    }
+
+    if let Err(e) = socket.set_opt(nng_c::options::RecvTimeout(timeout)) {
+        g_critical!(
+            "MissionCenter::Gatherer",
+            "Failed to set the receive timeout: {}",
+            e.raw_code()
         );
     }
 
@@ -401,9 +446,10 @@ fn make_request(
                 );
             }
             nng::NNG_ETIMEDOUT => {
-                g_critical!(
+                g_warning!(
                     "MissionCenter::Gatherer",
-                    "Failed to send request: The operation timed out"
+                    "Failed to send request: No connection to Magpie within {:?}",
+                    timeout
                 );
             }
             _ => {
@@ -460,12 +506,30 @@ fn make_request(
                         "Failed to read message: The socket cannot receive data in this state"
                     );
                 }
-                nng::NNG_ETIMEDOUT => {
-                    g_debug!(
+                nng::NNG_ECONNRESET => {
+                    g_warning!(
                         "MissionCenter::Gatherer",
-                        "No message received for 64ms, waiting and trying again..."
+                        "Failed to read message: Magpie went away before answering"
                     );
-                    std::thread::sleep(Duration::from_millis(10));
+                }
+                nng::NNG_ETIMEDOUT => {
+                    let timeouts = CONSECUTIVE_TIMEOUTS.fetch_add(1, Ordering::Relaxed) + 1;
+                    g_warning!(
+                        "MissionCenter::Gatherer",
+                        "Magpie did not answer within {:?} (timeout {} of {})",
+                        timeout,
+                        timeouts,
+                        MAX_CONSECUTIVE_TIMEOUTS
+                    );
+
+                    if timeouts >= MAX_CONSECUTIVE_TIMEOUTS {
+                        g_critical!("MissionCenter::Gatherer", "Magpie is not responding");
+                        CONSECUTIVE_TIMEOUTS.store(0, Ordering::Relaxed);
+
+                        if std::env::var(ENV_MC_DEBUG_MAGPIE_PROCESS_SOCK).is_err() {
+                            RESTART_REQUESTED.store(true, Ordering::Relaxed);
+                        }
+                    }
                 }
                 _ => {
                     g_critical!(
@@ -477,6 +541,8 @@ fn make_request(
             return None;
         }
     };
+
+    CONSECUTIVE_TIMEOUTS.store(0, Ordering::Relaxed);
 
     if message.body().is_empty() {
         g_critical!(
@@ -497,6 +563,14 @@ fn make_request(
             return None;
         }
     };
+
+    if response.body.is_none() {
+        g_critical!(
+            "MissionCenter::Gatherer",
+            "Failed to read response: The response has no body"
+        );
+        return None;
+    }
 
     Some(response)
 }
@@ -586,9 +660,25 @@ impl Client {
                                     exit_status
                                 );
                                 std::mem::swap(&mut child, &mut spawn_child(&socket_addr));
+                                RESTART_REQUESTED.store(false, Ordering::Relaxed);
                             }
                         }
                         Ok(None) => {
+                            if RESTART_REQUESTED.swap(false, Ordering::Relaxed) {
+                                if is_flatpak() {
+                                    g_warning!(
+                                        "MissionCenter::Gatherer",
+                                        "Magpie is not responding and cannot be restarted under Flatpak"
+                                    );
+                                } else {
+                                    g_critical!(
+                                        "MissionCenter::Gatherer",
+                                        "Killing unresponsive Magpie process"
+                                    );
+                                    let _ = child.kill();
+                                }
+                            }
+
                             std::thread::sleep(Duration::from_millis(100));
                             continue;
                         }
@@ -651,8 +741,13 @@ impl Client {
     pub fn about(&self) -> About {
         let mut socket = self.socket.borrow_mut();
 
-        let response = make_request(ipc::req_get_about(), &mut socket, self.socket_addr.as_ref())
-            .and_then(|response| response.body);
+        let response = make_request_with_timeout(
+            ipc::req_get_about(),
+            &mut socket,
+            self.socket_addr.as_ref(),
+            SLOW_REQUEST_TIMEOUT,
+        )
+        .and_then(|response| response.body);
 
         parse_response!(
             response,
@@ -763,10 +858,11 @@ impl Client {
     pub fn eject_disk(&self, disk_id: String) -> Result<(), ErrorEjectFailed> {
         let mut socket = self.socket.borrow_mut();
 
-        let response = make_request(
+        let response = make_request_with_timeout(
             ipc::req_eject_disk(disk_id),
             &mut socket,
             self.socket_addr.as_ref(),
+            SLOW_REQUEST_TIMEOUT,
         )
         .and_then(|response| response.body);
 
@@ -797,10 +893,11 @@ impl Client {
     pub fn smart_data(&self, disk_id: String) -> Option<SmartData> {
         let mut socket = self.socket.borrow_mut();
 
-        let response = make_request(
+        let response = make_request_with_timeout(
             ipc::req_get_smart_data(disk_id),
             &mut socket,
             self.socket_addr.as_ref(),
+            SLOW_REQUEST_TIMEOUT,
         )
         .and_then(|response| response.body);
 
@@ -825,6 +922,21 @@ impl Client {
             FansResponse::Fans,
             FansResponse::Error,
             |mut fans: FanList| { std::mem::take(&mut fans.fans) }
+        )
+    }
+
+    pub fn npus_info(&self) -> Vec<Npu> {
+        let mut socket = self.socket.borrow_mut();
+
+        let response = make_request(ipc::req_get_npus(), &mut socket, self.socket_addr.as_ref())
+            .and_then(|response| response.body);
+
+        parse_response!(
+            response,
+            ResponseBody::Npus,
+            NpusResponse::Npus,
+            NpusResponse::Error,
+            |mut npus: NpuList| { std::mem::take(&mut npus.npus) }
         )
     }
 
@@ -1017,10 +1129,11 @@ impl Client {
     pub fn service_logs(&self, service_id: u64, pid: Option<NonZeroU32>) -> String {
         let mut socket = self.socket.borrow_mut();
 
-        let response = make_request(
+        let response = make_request_with_timeout(
             ipc::req_get_logs(service_id, pid),
             &mut socket,
             self.socket_addr.as_ref(),
+            SLOW_REQUEST_TIMEOUT,
         )
         .and_then(|response| response.body);
 
@@ -1036,10 +1149,11 @@ impl Client {
     pub fn terminate_processes(&self, pids: Vec<u32>) {
         let mut socket = self.socket.borrow_mut();
 
-        let response = make_request(
+        let response = make_request_with_timeout(
             ipc::req_terminate_processes(pids),
             &mut socket,
             self.socket_addr.as_ref(),
+            USER_INTERACTION_TIMEOUT,
         )
         .and_then(|response| response.body);
 
@@ -1055,10 +1169,11 @@ impl Client {
     pub fn kill_processes(&self, pids: Vec<u32>) {
         let mut socket = self.socket.borrow_mut();
 
-        let response = make_request(
+        let response = make_request_with_timeout(
             ipc::req_kill_processes(pids),
             &mut socket,
             self.socket_addr.as_ref(),
+            USER_INTERACTION_TIMEOUT,
         )
         .and_then(|response| response.body);
 
@@ -1074,10 +1189,11 @@ impl Client {
     pub fn interrupt_processes(&self, pids: Vec<u32>) {
         let mut socket = self.socket.borrow_mut();
 
-        let response = make_request(
+        let response = make_request_with_timeout(
             ipc::req_interrupt_processes(pids),
             &mut socket,
             self.socket_addr.as_ref(),
+            USER_INTERACTION_TIMEOUT,
         )
         .and_then(|response| response.body);
 
@@ -1093,10 +1209,11 @@ impl Client {
     pub fn signal_user_one_processes(&self, pids: Vec<u32>) {
         let mut socket = self.socket.borrow_mut();
 
-        let response = make_request(
+        let response = make_request_with_timeout(
             ipc::req_signal_user_one_processes(pids),
             &mut socket,
             self.socket_addr.as_ref(),
+            USER_INTERACTION_TIMEOUT,
         )
         .and_then(|response| response.body);
 
@@ -1112,10 +1229,11 @@ impl Client {
     pub fn signal_user_two_processes(&self, pids: Vec<u32>) {
         let mut socket = self.socket.borrow_mut();
 
-        let response = make_request(
+        let response = make_request_with_timeout(
             ipc::req_signal_user_two_processes(pids),
             &mut socket,
             self.socket_addr.as_ref(),
+            USER_INTERACTION_TIMEOUT,
         )
         .and_then(|response| response.body);
 
@@ -1131,10 +1249,11 @@ impl Client {
     pub fn hangup_processes(&self, pids: Vec<u32>) {
         let mut socket = self.socket.borrow_mut();
 
-        let response = make_request(
+        let response = make_request_with_timeout(
             ipc::req_hangup_processes(pids),
             &mut socket,
             self.socket_addr.as_ref(),
+            USER_INTERACTION_TIMEOUT,
         )
         .and_then(|response| response.body);
 
@@ -1150,10 +1269,11 @@ impl Client {
     pub fn continue_processes(&self, pids: Vec<u32>) {
         let mut socket = self.socket.borrow_mut();
 
-        let response = make_request(
+        let response = make_request_with_timeout(
             ipc::req_continue_processes(pids),
             &mut socket,
             self.socket_addr.as_ref(),
+            USER_INTERACTION_TIMEOUT,
         )
         .and_then(|response| response.body);
 
@@ -1169,10 +1289,11 @@ impl Client {
     pub fn suspend_processes(&self, pids: Vec<u32>) {
         let mut socket = self.socket.borrow_mut();
 
-        let response = make_request(
+        let response = make_request_with_timeout(
             ipc::req_suspend_processes(pids),
             &mut socket,
             self.socket_addr.as_ref(),
+            USER_INTERACTION_TIMEOUT,
         )
         .and_then(|response| response.body);
 
@@ -1188,10 +1309,11 @@ impl Client {
     pub fn start_service(&self, service_id: u64) {
         let mut socket = self.socket.borrow_mut();
 
-        let response = make_request(
+        let response = make_request_with_timeout(
             ipc::req_start_service(service_id),
             &mut socket,
             self.socket_addr.as_ref(),
+            USER_INTERACTION_TIMEOUT,
         )
         .and_then(|response| response.body);
 
@@ -1207,10 +1329,11 @@ impl Client {
     pub fn stop_service(&self, service_id: u64) {
         let mut socket = self.socket.borrow_mut();
 
-        let response = make_request(
+        let response = make_request_with_timeout(
             ipc::req_stop_service(service_id),
             &mut socket,
             self.socket_addr.as_ref(),
+            USER_INTERACTION_TIMEOUT,
         )
         .and_then(|response| response.body);
 
@@ -1226,10 +1349,11 @@ impl Client {
     pub fn restart_service(&self, service_id: u64) {
         let mut socket = self.socket.borrow_mut();
 
-        let response = make_request(
+        let response = make_request_with_timeout(
             ipc::req_restart_service(service_id),
             &mut socket,
             self.socket_addr.as_ref(),
+            USER_INTERACTION_TIMEOUT,
         )
         .and_then(|response| response.body);
 
@@ -1245,10 +1369,11 @@ impl Client {
     pub fn enable_service(&self, service_id: u64) {
         let mut socket = self.socket.borrow_mut();
 
-        let response = make_request(
+        let response = make_request_with_timeout(
             ipc::req_enable_service(service_id),
             &mut socket,
             self.socket_addr.as_ref(),
+            USER_INTERACTION_TIMEOUT,
         )
         .and_then(|response| response.body);
 
@@ -1264,10 +1389,11 @@ impl Client {
     pub fn disable_service(&self, service_id: u64) {
         let mut socket = self.socket.borrow_mut();
 
-        let response = make_request(
+        let response = make_request_with_timeout(
             ipc::req_disable_service(service_id),
             &mut socket,
             self.socket_addr.as_ref(),
+            USER_INTERACTION_TIMEOUT,
         )
         .and_then(|response| response.body);
 

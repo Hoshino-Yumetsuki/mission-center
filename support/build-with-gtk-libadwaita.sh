@@ -12,7 +12,7 @@ export HOME=/root
 export TERM=xterm
 export PATH="$HOME/llvm-tooling/bin:$HOME/.cargo/bin:/usr/local/bin:/usr/local/sbin:/usr/bin:/usr/sbin:/bin:/sbin:"
 
-SCRIPT_RUST_VESION=1.99.1
+SCRIPT_RUST_VESION=1.100.1
 SCRIPT_CLANG_VERSION=23.1.4
 
 apt-get update
@@ -32,7 +32,7 @@ mkdir -p "$OUT_PATH" && cd "$OUT_PATH"
 
 # https://www.linuxfromscratch.org/blfs/view/stable/general/glib2.html
 # --------------------------------------------------------------------
-GLIB_VER=2.90.1
+GLIB_VER=2.90.2
 GLIB_VER_MM=$(echo $GLIB_VER | cut -f1-2 -d'.')
 # --------------------------------------------------------------------
 rm -rf /usr/include/glib-2.0/
@@ -139,7 +139,7 @@ cd $OUT_PATH
 
 # https://www.linuxfromscratch.org/blfs/view/stable/general/wayland-protocols.html
 # --------------------------------------------------------------------------------
-WAYLAND_PROTO_VER_REL=1.49-1
+WAYLAND_PROTO_VER_REL=1.50-1
 WAYLAND_PROTO_VER=$(echo $WAYLAND_PROTO_VER_REL | cut -f1 -d'-')
 # ----------------------------------------------------------------------
 curl -LO https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/wayland-protocols/$WAYLAND_PROTO_VER_REL/wayland-protocols_$WAYLAND_PROTO_VER.orig.tar.xz
@@ -171,7 +171,7 @@ cd $OUT_PATH
 
 # https://www.linuxfromscratch.org/blfs/view/stable/general/harfbuzz.html
 # -----------------------------------------------------------------------
-HARFBUZZ_VER=15.0.0
+HARFBUZZ_VER=15.2.0
 # -----------------------------------------------------------------------
 curl -LO https://github.com/harfbuzz/harfbuzz/releases/download/$HARFBUZZ_VER/harfbuzz-$HARFBUZZ_VER.tar.xz
 tar xvf harfbuzz-$HARFBUZZ_VER.tar.xz
@@ -201,7 +201,7 @@ cd $OUT_PATH
 
 # Fontconfig
 # ------------------------------------------------------------------
-FONTCONFIG_VER=2.18.3
+FONTCONFIG_VER=2.18.4
 # ------------------------------------------------------------------
 curl -LO https://gitlab.freedesktop.org/fontconfig/fontconfig/-/archive/$FONTCONFIG_VER/fontconfig-$FONTCONFIG_VER.tar.bz2
 tar xvf fontconfig-$FONTCONFIG_VER.tar.bz2
@@ -220,7 +220,7 @@ cd $OUT_PATH
 
 # https://www.linuxfromscratch.org/blfs/view/stable/x/pango.html
 # ------------------------------------------------------------------
-PANGO_VER=1.58.2
+PANGO_VER=1.58.3
 PANGO_VER_MM=$(echo $PANGO_VER | cut -f1-2 -d'.')
 # ------------------------------------------------------------------
 curl -LO https://download.gnome.org/sources/pango/$PANGO_VER_MM/pango-$PANGO_VER.tar.xz
@@ -240,7 +240,7 @@ cd $OUT_PATH
 
 # https://www.linuxfromscratch.org/blfs/view/stable/x/gtk4.html
 # -------------------------------------------------------------
-GTK_VER=4.24.1
+GTK_VER=4.24.2
 GTK_VER_MM=$(echo $GTK_VER | cut -f1-2 -d'.')
 # -------------------------------------------------------------
 curl -LO https://download.gnome.org/sources/gtk/$GTK_VER_MM/gtk-$GTK_VER.tar.xz

@@ -43,6 +43,9 @@ mod imp {
         #[property(get, set)]
         pub service_id: Cell<u64>,
 
+        #[property(get, set)]
+        pub running_in_background: Cell<bool>,
+
         #[property(get = Self::name, set = Self::set_name)]
         pub name: Cell<glib::GString>,
 
@@ -106,6 +109,8 @@ mod imp {
                 pid: Cell::new(0),
 
                 service_id: Cell::new(0),
+
+                running_in_background: Cell::new(false),
 
                 name: Cell::new(Default::default()),
 

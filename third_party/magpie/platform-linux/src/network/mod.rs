@@ -29,7 +29,6 @@ use crate::{sync, system_bus};
 use interface_iter::InterfaceIter;
 use network_manager::NetworkManagerProxy;
 
-mod device_name;
 mod interface_iter;
 mod ip;
 mod network_manager;
@@ -54,7 +53,6 @@ pub struct NetworkCache {
     connections: HashMap<String, Connection>,
 
     stats_cache: HashMap<String, TransferStats>,
-    device_name_cache: HashMap<String, String>,
 }
 
 impl magpie_platform::network::NetworkCache for NetworkCache {
@@ -89,7 +87,6 @@ impl magpie_platform::network::NetworkCache for NetworkCache {
             connections: Default::default(),
 
             stats_cache: HashMap::new(),
-            device_name_cache: HashMap::new(),
         }
     }
 
@@ -127,14 +124,9 @@ impl magpie_platform::network::NetworkCache for NetworkCache {
                 _ => {
                     self.stats_cache.remove(if_name);
 
-                    let Some(nw) = NetworkWrapper::new(
-                        rt,
-                        proxy,
-                        system_bus,
-                        interface.index,
-                        if_name,
-                        &mut self.device_name_cache,
-                    ) else {
+                    let Some(nw) =
+                        NetworkWrapper::new(rt, proxy, system_bus, interface.index, if_name)
+                    else {
                         continue;
                     };
 

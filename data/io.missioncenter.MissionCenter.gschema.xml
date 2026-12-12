@@ -263,6 +263,11 @@
             <summary>Show fan information by default</summary>
         </key>
 
+        <key name="performance-show-npus" type="b">
+            <default>true</default>
+            <summary>Show NPU information by default</summary>
+        </key>
+
         <key name="performance-page-memory-composition-visible" type="b">
             <default>true</default>
             <summary>Show the mem composition widget</summary>

@@ -1,6 +1,6 @@
-/* services_page/widgets/eject_failure_dialog.rs
+/* performance_page/widgets/eject_failure_dialog.rs
  *
- * Copyright 2024 Mission Center Devs
+ * Copyright 2026 Mission Center Developers
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -30,6 +30,8 @@ use magpie_types::apps::App;
 use magpie_types::disks::error_eject_failed::Blocker;
 use magpie_types::disks::ErrorEjectFailed;
 
+use crate::magpie_client::MagpieClient;
+use crate::performance_page::disk::PerformancePageDisk;
 use crate::performance_page::widgets::eject_failure_row::EjectFailureRowBuilder;
 use crate::{app, i18n};
 
@@ -42,8 +44,9 @@ mod imp {
     )]
     pub struct EjectFailureDialog {
         #[template_child]
-        column_view: TemplateChild<gtk::ListBox>,
+        pub column_view: TemplateChild<gtk::ListBox>,
 
+        pub page: glib::WeakRef<PerformancePageDisk>,
         pub disk_id: OnceCell<String>,
         pub error: RefCell<ErrorEjectFailed>,
     }
@@ -126,6 +129,7 @@ mod imp {
             Self {
                 column_view: Default::default(),
 
+                page: Default::default(),
                 disk_id: OnceCell::new(),
                 error: RefCell::new(ErrorEjectFailed::default()),
             }
@@ -178,28 +182,18 @@ mod imp {
                 return;
             };
 
-            let disk_id = self.disk_id.get().unwrap();
-            let mut error = self.error.borrow_mut();
-
+            // AdwAlertDialog closes before it emits a response, so the page shows the next result.
             match response {
-                "retry" => match magpie.eject_disk(disk_id) {
-                    Ok(_) => {
-                        self.obj().close();
+                "retry" => {
+                    if let Some(page) = self.page.upgrade() {
+                        page.eject();
                     }
-                    Err(e) => {
-                        self.update_model(disk_id, &e);
-                    }
-                },
+                }
                 "kill" => {
-                    magpie.kill_processes(error.blockers.iter().map(|b| b.pid).collect());
-                    match magpie.eject_disk(disk_id) {
-                        Ok(_) => {
-                            self.obj().close();
-                        }
-                        Err(e) => {
-                            self.update_model(disk_id, &e);
-                            *error = e;
-                        }
+                    let pids = self.error.borrow().blockers.iter().map(|b| b.pid).collect();
+                    magpie.kill_processes(pids);
+                    if let Some(page) = self.page.upgrade() {
+                        page.eject();
                     }
                 }
                 "close" => {
@@ -231,12 +225,13 @@ glib::wrapper! {
 }
 
 impl EjectFailureDialog {
-    pub fn new(disk_id: String, error: ErrorEjectFailed) -> Self {
+    pub fn new(page: &PerformancePageDisk, disk_id: String, error: ErrorEjectFailed) -> Self {
         let this: Self = glib::Object::builder()
             .property("follows-content-size", true)
             .build();
         {
             let this = this.imp();
+            this.page.set(Some(page));
             this.update_model(&disk_id, &error);
             this.disk_id.set(disk_id).unwrap();
             this.error.replace(error);
@@ -247,6 +242,32 @@ impl EjectFailureDialog {
 
     pub fn disk_id(&self) -> &str {
         self.imp().disk_id.get().unwrap().as_str()
+    }
+
+    pub fn set_busy(&self, busy: bool) {
+        self.set_response_enabled("retry", !busy);
+        self.set_response_enabled("kill", !busy);
+        self.imp().column_view.set_sensitive(!busy);
+    }
+
+    pub fn eject(&self, magpie: &MagpieClient) {
+        self.set_busy(true);
+
+        let dialog = self.downgrade();
+        magpie.eject_disk(self.disk_id(), move |result| {
+            let Some(dialog) = dialog.upgrade() else {
+                return;
+            };
+
+            dialog.set_busy(false);
+
+            match result {
+                Ok(_) => {
+                    dialog.close();
+                }
+                Err(e) => dialog.update_model(e),
+            }
+        });
     }
 
     pub fn update_model(&self, error: ErrorEjectFailed) {

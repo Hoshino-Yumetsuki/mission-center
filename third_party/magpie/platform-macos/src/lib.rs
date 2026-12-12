@@ -48,9 +48,23 @@ impl magpie_platform::DataCacheTypes for DataCacheTypes {
     type GpuCache = gpus::GpuCache;
     type MemoryCache = memory::MemoryCache;
     type NetworkCache = network::NetworkCache;
+    type NpuCache = NpuCache;
     type ProcessCache = processes::ProcessCache;
     type ProcessManager = processes::ProcessManager;
     type ServiceCache = services::ServiceCache;
     type ServicesManager = services::ServiceManager;
     type SetupScript = setup_script::SetupScript;
+}
+
+// macOS does not expose per-device Neural Engine utilization.
+pub struct NpuCache;
+
+impl magpie_platform::npus::NpuCache for NpuCache {
+    fn new() -> Self {
+        Self
+    }
+    fn refresh(&mut self) {}
+    fn cached_entries(&self) -> &[magpie_platform::npus::Npu] {
+        &[]
+    }
 }

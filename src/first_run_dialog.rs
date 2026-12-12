@@ -142,20 +142,35 @@ impl FirstRunDialog {
                  on the host.",
             ));
         } else {
-            let script = match app.sys_info() {
-                Ok(magpie) => magpie.setup_script_name(),
-                Err(_) => Err("Failed to get magpie client".to_owned()),
+            let on_script_name = {
+                let dialog = dialog.downgrade();
+                move |script: Result<ScriptName, String>| {
+                    let Some(dialog) = dialog.upgrade() else {
+                        return;
+                    };
+
+                    match script {
+                        Ok(script) => {
+                            dialog.add_script_actions(script);
+                            dialog.set_busy(SCRIPT_RUNNING.get());
+                        }
+                        Err(e) => {
+                            g_warning!(
+                                "MissionCenter::FirstRunDialog",
+                                "The setup script is unavailable: {e}"
+                            );
+                            dialog.show_notice(&i18n_f(
+                                "The additional setup is unavailable: {}",
+                                &[&e],
+                            ));
+                        }
+                    }
+                }
             };
 
-            match script {
-                Ok(script) => dialog.add_script_actions(script),
-                Err(e) => {
-                    g_warning!(
-                        "MissionCenter::FirstRunDialog",
-                        "The setup script is unavailable: {e}"
-                    );
-                    dialog.show_notice(&i18n_f("The additional setup is unavailable: {}", &[&e]));
-                }
+            match app.sys_info() {
+                Ok(magpie) => magpie.setup_script_name(on_script_name),
+                Err(_) => on_script_name(Err("Failed to get magpie client".to_owned())),
             }
         }
 
@@ -218,7 +233,7 @@ impl FirstRunDialog {
 
         let action = gio::SimpleAction::new("view", None);
         let view_file = file.clone();
-        action.connect_activate(move |_, _| Self::view_script(&view_file));
+        action.connect_activate(move |action, _| Self::view_script(action, &view_file));
         group.add_action(&action);
 
         let display = WidgetExt::display(self);
@@ -277,15 +292,27 @@ impl FirstRunDialog {
         }
     }
 
-    fn view_script(file: &str) {
-        let opened = match app!().sys_info() {
-            Ok(magpie) => magpie.setup_script_open(),
-            Err(_) => Err("Failed to get magpie client".to_owned()),
-        };
-        let Err(message) = opened else {
-            return;
-        };
+    fn view_script(action: &gio::SimpleAction, file: &str) {
+        let file = file.to_owned();
+        match app!().sys_info() {
+            Ok(magpie) => {
+                action.set_enabled(false);
+                let action = action.downgrade();
+                magpie.setup_script_open(move |opened| {
+                    if let Some(action) = action.upgrade() {
+                        action.set_enabled(true);
+                    }
 
+                    if let Err(message) = opened {
+                        Self::show_open_failure(&file, message);
+                    }
+                })
+            }
+            Err(_) => Self::show_open_failure(&file, "Failed to get magpie client".to_owned()),
+        }
+    }
+
+    fn show_open_failure(file: &str, message: String) {
         let Some(window) = app!().window() else {
             return;
         };

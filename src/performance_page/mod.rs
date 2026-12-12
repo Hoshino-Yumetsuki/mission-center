@@ -37,6 +37,7 @@ use magpie_types::battery::Battery;
 use magpie_types::fan::Fan;
 use magpie_types::gpus::Gpu;
 use magpie_types::network::{Connection, ConnectionKind, ConnectionState};
+use magpie_types::npus::Npu;
 
 use crate::i18n::*;
 use crate::magpie_client::DiskKind;
@@ -61,6 +62,7 @@ mod gpu;
 mod gpu_details;
 mod memory;
 mod network;
+mod npu;
 mod summary_graph;
 pub mod widgets;
 
@@ -73,6 +75,7 @@ type NetworkPage = network::PerformancePageNetwork;
 type GpuPage = gpu::PerformancePageGpu;
 type GpuDetails = gpu_details::GpuDetails;
 type FanPage = fan::PerformancePageFan;
+type NpuPage = npu::PerformancePageNpu;
 
 trait PageExt {
     fn infobar_collapsed(&self);
@@ -112,6 +115,8 @@ mod imp {
     const FAN_BASE_COLOR: [u8; 3] = [0x81, 0x3d, 0x9c];
     // GNOME color palette: Red 1
     const GPU_BASE_COLOR: [u8; 3] = [0xf6, 0x61, 0x51];
+    // GNOME color palette: Orange 3
+    const NPU_BASE_COLOR: [u8; 3] = [0xff, 0x78, 0x00];
     // GNOME color palette: Green 2
     const BATTERY_BASE_COLOR: [u8; 3] = [0x57, 0xe3, 0x89];
 
@@ -121,6 +126,7 @@ mod imp {
         Disk(HashMap<String, (SummaryGraph, DiskPage)>),
         Network(HashMap<String, (SummaryGraph, NetworkPage)>),
         Gpu(HashMap<String, (SummaryGraph, GpuPage)>),
+        Npu(HashMap<String, (SummaryGraph, NpuPage)>),
         Fan(HashMap<String, (SummaryGraph, FanPage)>),
         Battery(HashMap<String, (SummaryGraph, BatteryPage)>),
     }
@@ -202,7 +208,9 @@ mod imp {
         }
 
         fn canonical_key(name: &str) -> (u8, &str) {
-            const CATEGORIES: [&str; 7] = ["cpu", "memory", "disk", "net", "gpu", "fan", "battery"];
+            const CATEGORIES: [&str; 8] = [
+                "cpu", "memory", "disk", "net", "gpu", "npu", "fan", "battery",
+            ];
 
             let category = CATEGORIES
                 .iter()
@@ -219,6 +227,7 @@ mod imp {
                 "disk" => "disk",
                 "net" => "network",
                 "gpu" => "gpu",
+                "npu" => "npu",
                 "fan" => "fan",
                 "battery" => "battery",
                 _ => return None,
@@ -235,6 +244,7 @@ mod imp {
                         && settings.boolean(group.settings_key())
                 }
                 DeviceType::Gpu => settings.boolean("performance-show-gpus"),
+                DeviceType::Npu => settings.boolean("performance-show-npus"),
                 DeviceType::Fan => settings.boolean("performance-show-fans"),
                 DeviceType::Battery => settings.boolean("performance-show-batteries"),
                 DeviceType::Cpu | DeviceType::Memory | DeviceType::Unspecified => true,
@@ -850,6 +860,25 @@ mod imp {
             });
             actions.add_action(&action);
             view_actions.insert("gpu".to_string(), action);
+            let action = gio::SimpleAction::new_stateful("npu", None, &glib::Variant::from(false));
+            action.connect_activate({
+                let this = this.downgrade();
+                move |action, _| {
+                    let this = match this.upgrade() {
+                        Some(this) => this,
+                        None => return,
+                    };
+                    let this = this.imp();
+
+                    if this.select_first_shown_in_category("npu") {
+                        let prev_action = this.current_view_action.replace(action.clone());
+                        prev_action.set_state(&glib::Variant::from(false));
+                        action.set_state(&glib::Variant::from(true));
+                    }
+                }
+            });
+            actions.add_action(&action);
+            view_actions.insert("npu".to_string(), action);
             let action = gio::SimpleAction::new_stateful("fan", None, &glib::Variant::from(false));
             action.connect_activate({
                 let this = this.downgrade();
@@ -1478,6 +1507,76 @@ mod imp {
             pages.push(Pages::Gpu(gpus));
         }
 
+        fn set_up_npu_pages(
+            &self,
+            pages: &mut Vec<Pages>,
+            readings: &crate::magpie_client::Readings,
+        ) {
+            let mut npus = HashMap::new();
+            let hide_index = readings.npus.len() == 1;
+            for (index, npu) in readings.npus.iter().enumerate() {
+                let (page_name, page) =
+                    self.create_npu_page(npu, if hide_index { None } else { Some(index) });
+                npus.insert(page_name, page);
+            }
+
+            pages.push(Pages::Npu(npus));
+        }
+
+        fn npu_page_name(npu_info: &Npu) -> String {
+            format!("npu-{}", npu_info.id)
+        }
+
+        pub fn create_npu_page(
+            &self,
+            npu_static_info: &Npu,
+            index: Option<usize>,
+        ) -> (String, (SummaryGraph, NpuPage)) {
+            let page_name = Self::npu_page_name(npu_static_info);
+
+            let summary = SummaryGraph::new(DeviceType::Npu);
+            summary.set_widget_name(&page_name);
+
+            if let Some(index) = index {
+                summary.set_heading(i18n_f("NPU {}", &[&format!("{}", index)]));
+            } else {
+                summary.set_heading(i18n("NPU"));
+            }
+            summary.set_info1(
+                npu_static_info
+                    .device_name
+                    .as_deref()
+                    .unwrap_or(&npu_static_info.driver),
+            );
+            summary.set_base_color(gdk::RGBA::new(
+                NPU_BASE_COLOR[0] as f32 / 255.,
+                NPU_BASE_COLOR[1] as f32 / 255.,
+                NPU_BASE_COLOR[2] as f32 / 255.,
+                1.,
+            ));
+
+            let settings = settings!();
+
+            summary.graph_widget().connect_to_settings(&settings);
+            summary.graph_widget().add_dataset(DatasetGroup::new());
+
+            let page = NpuPage::new(&page_name, &settings);
+            page.set_base_color(gdk::RGBA::new(
+                NPU_BASE_COLOR[0] as f32 / 255.,
+                NPU_BASE_COLOR[1] as f32 / 255.,
+                NPU_BASE_COLOR[2] as f32 / 255.,
+                1.,
+            ));
+            page.set_static_information(npu_static_info);
+
+            self.configure_page(&page);
+
+            self.page_stack.add_named(&page, Some(&page_name));
+            self.add_to_sidebar(&summary);
+
+            (page_name, (summary, page))
+        }
+
         fn set_up_fan_pages(
             &self,
             pages: &mut Vec<Pages>,
@@ -1646,6 +1745,7 @@ mod imp {
             this.set_up_disk_pages(&mut pages, &readings);
             this.set_up_network_pages(&mut pages, &readings);
             this.set_up_gpu_pages(&mut pages, &readings);
+            this.set_up_npu_pages(&mut pages, &readings);
             this.set_up_fan_pages(&mut pages, &readings);
             this.set_up_battery_pages(&mut pages, &readings);
             this.pages.set(pages);
@@ -1720,6 +1820,7 @@ mod imp {
                 on_category_changed.clone(),
             );
             settings.connect_changed(Some("performance-show-gpus"), on_category_changed.clone());
+            settings.connect_changed(Some("performance-show-npus"), on_category_changed.clone());
             settings.connect_changed(Some("performance-show-fans"), on_category_changed.clone());
             settings.connect_changed(Some("performance-show-batteries"), on_category_changed);
 
@@ -1828,6 +1929,25 @@ mod imp {
                         remove_pages(
                             &pages_to_destroy,
                             gpu_pages,
+                            &mut summary_graphs,
+                            this.imp(),
+                        );
+                        pages_to_destroy.clear();
+                    }
+                    Pages::Npu(npu_pages) => {
+                        for npu_page_name in npu_pages.keys() {
+                            if !readings
+                                .npus
+                                .iter()
+                                .any(|npu| &Self::npu_page_name(npu) == npu_page_name)
+                            {
+                                pages_to_destroy.push(npu_page_name.clone());
+                            }
+                        }
+
+                        remove_pages(
+                            &pages_to_destroy,
+                            npu_pages,
                             &mut summary_graphs,
                             this.imp(),
                         );
@@ -2082,6 +2202,31 @@ mod imp {
                             pages.insert(page_name, page);
                         }
                     }
+                    Pages::Npu(pages) => {
+                        let hide_index = readings.npus.len() == 1;
+
+                        for (index, npu) in readings.npus.iter().enumerate() {
+                            let index = if hide_index { None } else { Some(index) };
+
+                            let (summary, page) = pages
+                                .entry(Self::npu_page_name(npu))
+                                .or_insert_with(|| this.imp().create_npu_page(npu, index).1);
+
+                            let utilization = npu.utilization_percent.unwrap_or(0.);
+                            summary
+                                .graph_widget()
+                                .add_data_point(vec![vec![utilization]]);
+                            summary.set_info2(format!("{:.0}%", utilization));
+
+                            if let Some(index) = index {
+                                summary.set_heading(i18n_f("NPU {}", &[&index.to_string()]));
+                            } else {
+                                summary.set_heading(i18n("NPU"));
+                            }
+
+                            result &= page.update_readings(npu, index);
+                        }
+                    }
                     Pages::Fan(pages) => {
                         let hide_index = readings.fans.len() == 1;
 
@@ -2230,6 +2375,14 @@ mod imp {
                         }
                     }
                     Pages::Gpu(pages) => {
+                        for (summary, page) in pages.values() {
+                            let graph_widget = summary.graph_widget();
+
+                            result &= graph_widget.update_animation(ticks);
+                            result &= page.update_animations(ticks);
+                        }
+                    }
+                    Pages::Npu(pages) => {
                         for (summary, page) in pages.values() {
                             let graph_widget = summary.graph_widget();
 
@@ -2580,6 +2733,7 @@ mod imp {
                 "disk-sda",
                 "net-eth0",
                 "gpu-0",
+                "npu-0000:00:0b.0",
                 "fan-0-0",
                 "battery-BAT0",
             ];
@@ -2598,7 +2752,7 @@ mod imp {
         #[test]
         fn canonical_key_puts_unknown_names_last() {
             let unknown = PerformancePage::canonical_key("something-else");
-            assert_eq!(unknown.0, 7);
+            assert_eq!(unknown.0, 8);
             assert!(PerformancePage::canonical_key("battery-BAT0") < unknown);
         }
 
@@ -2623,6 +2777,7 @@ mod imp {
                 ("disk-sda", "disk"),
                 ("net-eth0", "network"),
                 ("gpu-0000:01:00.0", "gpu"),
+                ("npu-0000:00:0b.0", "npu"),
                 ("fan-0-1", "fan"),
                 ("battery-0-BAT0", "battery"),
             ];
@@ -2787,6 +2942,7 @@ impl PerformancePage {
             "performance-show-network-virtual",
             "performance-show-network-other",
             "performance-show-gpus",
+            "performance-show-npus",
             "performance-show-fans",
             "performance-show-batteries",
         ] {

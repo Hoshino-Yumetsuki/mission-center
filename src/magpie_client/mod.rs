@@ -18,10 +18,11 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::num::NonZeroU32;
 use std::sync::atomic;
-use std::sync::atomic::{AtomicBool, AtomicU64};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc;
 use std::sync::mpsc::{Receiver, Sender};
 use std::sync::{Arc, OnceLock};
@@ -34,7 +35,7 @@ use crate::application::{BASE_INTERVAL, INTERVAL_STEP};
 
 pub use client::{
     App, Battery, Client, Connection, Cpu, Disk, DiskKind, ErrorEjectFailed, Fan, Gpu, Memory,
-    MemoryDevice, Process, ScriptName, ScriptRunResult, ScriptStatus, Service, SmartData,
+    MemoryDevice, Npu, Process, ScriptName, ScriptRunResult, ScriptStatus, Service, SmartData,
 };
 use magpie_types::about::About;
 
@@ -94,18 +95,52 @@ enum Message {
     HangupProcesses(Vec<Pid>),
     ContinueProcesses(Vec<Pid>),
     SuspendProcesses(Vec<Pid>),
-    GetServiceLogs(u64, Option<NonZeroU32>),
+    GetServiceLogs(u64, Option<NonZeroU32>, RequestId),
     StartService(u64),
     StopService(u64),
     RestartService(u64),
     EnableService(u64),
     DisableService(u64),
-    EjectDisk(String),
-    SmartData(String),
-    AboutSystem,
-    ScriptName,
+    EjectDisk(String, RequestId),
+    SmartData(String, RequestId),
+    AboutSystem(RequestId),
+    ScriptName(RequestId),
     ScriptRun(bool),
-    ScriptOpen,
+    ScriptOpen(RequestId),
+}
+
+type RequestId = u64;
+type ResponseCallback = Box<dyn FnOnce(Response)>;
+
+thread_local! {
+    static PENDING_RESPONSES: RefCell<HashMap<RequestId, ResponseCallback>> =
+        RefCell::new(HashMap::new());
+}
+
+fn send_response(request_id: RequestId, response: Response) {
+    idle_add_once(move || {
+        let callback = PENDING_RESPONSES.with(|pending| pending.borrow_mut().remove(&request_id));
+        match callback {
+            Some(callback) => callback(response),
+            None => g_warning!(
+                "MissionCenter::SysInfo",
+                "Received a response for unknown request {request_id}"
+            ),
+        }
+    });
+}
+
+const NO_RESPONSE: &str = "No response from the gatherer";
+
+fn fallback<T>(request: &str, response: Response, default: T) -> T {
+    if !matches!(response, Response::Unavailable) {
+        g_critical!(
+            "MissionCenter::SysInfo",
+            "Error receiving {request} response. Wrong type"
+        );
+    }
+
+    default
 }
 
 enum Response {
@@ -115,6 +150,7 @@ enum Response {
     AboutResult(About),
     ScriptResult(Result<(), String>),
     ScriptNameResult(Result<ScriptName, String>),
+    Unavailable,
 }
 
 #[derive(Debug)]
@@ -126,6 +162,7 @@ pub struct Readings {
     pub network_connections: HashMap<String, Connection>,
     pub gpus: HashMap<String, Gpu>,
     pub fans: Vec<Fan>,
+    pub npus: Vec<Npu>,
     pub batteries: Vec<Battery>,
 
     pub running_apps: HashMap<String, App>,
@@ -148,6 +185,7 @@ impl Readings {
             network_connections: Default::default(),
             gpus: HashMap::new(),
             fans: vec![],
+            npus: vec![],
             batteries: vec![],
 
             running_apps: HashMap::new(),
@@ -169,7 +207,6 @@ pub struct MagpieClient {
     refresh_thread_running: Arc<AtomicBool>,
 
     sender: Sender<Message>,
-    receiver: Receiver<Response>,
 }
 
 impl Drop for MagpieClient {
@@ -182,13 +219,14 @@ impl Drop for MagpieClient {
                 .join()
                 .expect("Unable to stop the refresh thread");
         }
+
+        let _ = PENDING_RESPONSES.try_with(|pending| pending.borrow_mut().clear());
     }
 }
 
 impl Default for MagpieClient {
     fn default() -> Self {
         let (tx, _) = mpsc::channel::<Message>();
-        let (_, resp_rx) = mpsc::channel::<Response>();
 
         Self {
             speed: Arc::new(0.into()),
@@ -198,7 +236,6 @@ impl Default for MagpieClient {
             refresh_thread_running: Arc::new(true.into()),
 
             sender: tx,
-            receiver: resp_rx,
         }
     }
 }
@@ -216,16 +253,14 @@ impl MagpieClient {
         let reduced = reduced_activity.clone();
 
         let (tx, rx) = mpsc::channel::<Message>();
-        let (resp_tx, resp_rx) = mpsc::channel::<Response>();
         Self {
             speed,
             reduced_activity,
             refresh_thread: Some(std::thread::spawn(move || {
-                Self::gather_and_proxy(rx, resp_tx, run, s, reduced);
+                Self::gather_and_proxy(rx, run, s, reduced);
             })),
             refresh_thread_running,
             sender: tx,
-            receiver: resp_rx,
         }
     }
 
@@ -402,39 +437,46 @@ impl MagpieClient {
         }
     }
 
-    pub fn service_logs(&self, service_id: u64, pid: Option<NonZeroU32>) -> String {
-        let sid = service_id.clone();
-        match self.sender.send(Message::GetServiceLogs(service_id, pid)) {
-            Err(e) => {
-                g_critical!(
-                    "MissionCenter::SysInfo",
-                    "Error sending GetServiceLogs({sid}) to gatherer: {e}",
-                );
+    fn request(
+        &self,
+        name: &str,
+        message: impl FnOnce(RequestId) -> Message,
+        callback: impl FnOnce(Response) + 'static,
+    ) {
+        static NEXT_REQUEST_ID: AtomicU64 = AtomicU64::new(1);
 
-                return String::new();
-            }
-            _ => {}
+        // Replies run on the default main context and look up this thread's PENDING_RESPONSES.
+        debug_assert!(gtk::glib::MainContext::default().is_owner());
+
+        let request_id = NEXT_REQUEST_ID.fetch_add(1, Ordering::Relaxed);
+        PENDING_RESPONSES
+            .with(|pending| pending.borrow_mut().insert(request_id, Box::new(callback)));
+
+        if let Err(e) = self.sender.send(message(request_id)) {
+            g_critical!(
+                "MissionCenter::SysInfo",
+                "Error sending {name} to gatherer: {e}"
+            );
+            send_response(request_id, Response::Unavailable);
         }
+    }
 
-        match self.receiver.recv() {
-            Ok(Response::String(logs)) => logs,
-            Err(e) => {
-                g_critical!(
-                    "MissionCenter::SysInfo",
-                    "Error receiving GetServiceLogs response: {}",
-                    e
-                );
-                String::new()
-            }
-            _ => {
-                g_critical!(
-                    "MissionCenter::SysInfo",
-                    "Error receiving GetServiceLogs response. Wrong type"
-                );
-
-                String::new()
-            }
-        }
+    pub fn service_logs(
+        &self,
+        service_id: u64,
+        pid: Option<NonZeroU32>,
+        done: impl FnOnce(String) + 'static,
+    ) {
+        self.request(
+            "GetServiceLogs",
+            |id| Message::GetServiceLogs(service_id, pid, id),
+            move |response| {
+                done(match response {
+                    Response::String(logs) => logs,
+                    response => fallback("GetServiceLogs", response, String::new()),
+                })
+            },
+        );
     }
 
     pub fn start_service(&self, service_id: u64) {
@@ -502,132 +544,53 @@ impl MagpieClient {
         }
     }
 
-    pub fn eject_disk(&self, disk_id: &str) -> Result<(), ErrorEjectFailed> {
-        match self.sender.send(Message::EjectDisk(disk_id.to_owned())) {
-            Err(e) => {
-                g_critical!(
-                    "MissionCenter::SysInfo",
-                    "Error sending EjectDisk({}) to gatherer: {}",
-                    disk_id,
-                    e
-                );
-
-                return Ok(());
-            }
-            _ => {}
-        }
-
-        match self.receiver.recv() {
-            Ok(Response::EjectResult(res)) => res,
-            Err(e) => {
-                g_critical!(
-                    "MissionCenter::SysInfo",
-                    "Error receiving EjectDisk response: {}",
-                    e
-                );
-                Ok(())
-            }
-            _ => {
-                g_critical!(
-                    "MissionCenter::SysInfo",
-                    "Error receiving EjectDisk response. Wrong type"
-                );
-                Ok(())
-            }
-        }
+    pub fn eject_disk(
+        &self,
+        disk_id: &str,
+        done: impl FnOnce(Result<(), ErrorEjectFailed>) + 'static,
+    ) {
+        let disk_id = disk_id.to_owned();
+        self.request(
+            "EjectDisk",
+            |id| Message::EjectDisk(disk_id, id),
+            move |response| {
+                done(match response {
+                    Response::EjectResult(result) => result,
+                    response => fallback("EjectDisk", response, Ok(())),
+                })
+            },
+        );
     }
 
-    pub fn smart_data(&self, disk_id: String) -> Option<SmartData> {
-        let did = disk_id.clone();
-        match self.sender.send(Message::SmartData(disk_id)) {
-            Err(e) => {
-                g_critical!(
-                    "MissionCenter::SysInfo",
-                    "Error sending SataSmartInfo({did}) to gatherer: {e}",
-                );
-
-                return None;
-            }
-            _ => {}
-        }
-
-        match self.receiver.recv() {
-            Ok(Response::SmartData(sd)) => sd,
-            Err(e) => {
-                g_critical!(
-                    "MissionCenter::SysInfo",
-                    "Error receiving SataSmartResult response: {e}",
-                );
-                None
-            }
-            _ => {
-                g_critical!(
-                    "MissionCenter::SysInfo",
-                    "Error receiving SataSmartResult response. Wrong type"
-                );
-                None
-            }
-        }
+    pub fn smart_data(&self, disk_id: String, done: impl FnOnce(Option<SmartData>) + 'static) {
+        self.request(
+            "SmartData",
+            |id| Message::SmartData(disk_id, id),
+            move |response| {
+                done(match response {
+                    Response::SmartData(smart_data) => smart_data,
+                    response => fallback("SmartData", response, None),
+                })
+            },
+        );
     }
 
-    pub fn about_system(&self) -> About {
-        match self.sender.send(Message::AboutSystem) {
-            Err(e) => {
-                g_critical!(
-                    "MissionCenter::SysInfo",
-                    "Error sending AboutResult to gatherer: {e}",
-                );
-
-                return About::default();
-            }
-            _ => {}
-        }
-
-        match self.receiver.recv() {
-            Ok(Response::AboutResult(ar)) => ar,
-            Err(e) => {
-                g_critical!(
-                    "MissionCenter::SysInfo",
-                    "Error receiving AboutResult response: {e}",
-                );
-                About::default()
-            }
-            _ => {
-                g_critical!(
-                    "MissionCenter::SysInfo",
-                    "Error receiving AboutResult response. Wrong type"
-                );
-                About::default()
-            }
-        }
+    pub fn about_system(&self, done: impl FnOnce(About) + 'static) {
+        self.request("AboutSystem", Message::AboutSystem, move |response| {
+            done(match response {
+                Response::AboutResult(about) => about,
+                response => fallback("AboutSystem", response, About::default()),
+            })
+        });
     }
 
-    pub fn setup_script_name(&self) -> Result<ScriptName, String> {
-        if let Err(e) = self.sender.send(Message::ScriptName) {
-            g_critical!(
-                "MissionCenter::Application",
-                "Error sending ScriptName to gatherer: {e}",
-            );
-            return Err("Error sending ScriptName to gatherer".to_string());
-        }
-
-        match self.receiver.recv() {
-            Ok(Response::ScriptNameResult(v)) => v,
-            Err(e) => {
-                g_critical!(
-                    "MissionCenter::Application",
-                    "Error receiving ScriptName response: {e}",
-                );
-                Err("Error receiving ScriptName response".to_string())
-            }
-            _ => {
-                g_critical!(
-                    "MissionCenter::Application",
-                    "Error receiving ScriptName response. Wrong type"
-                );
-                Err("Error receiving ScriptName response. Wrong type".to_string())
-            }
-        }
+    pub fn setup_script_name(&self, done: impl FnOnce(Result<ScriptName, String>) + 'static) {
+        self.request("ScriptName", Message::ScriptName, move |response| {
+            done(match response {
+                Response::ScriptNameResult(result) => result,
+                response => fallback("ScriptName", response, Err(NO_RESPONSE.to_owned())),
+            })
+        });
     }
 
     /// The result arrives in `MissionCenterApplication::setup_script_finished`.
@@ -641,36 +604,13 @@ impl MagpieClient {
         })
     }
 
-    pub fn setup_script_open(&self) -> Result<(), String> {
-        match self.sender.send(Message::ScriptOpen) {
-            Err(e) => {
-                g_critical!(
-                    "MissionCenter::Application",
-                    "Error sending ScriptOpen to gatherer: {e}",
-                );
-
-                return Err("Error sending ScriptOpen to gatherer".to_string());
-            }
-            _ => {}
-        }
-
-        match self.receiver.recv() {
-            Ok(Response::ScriptResult(v)) => v,
-            Err(e) => {
-                g_critical!(
-                    "MissionCenter::Application",
-                    "Error receiving ScriptOpen response: {e}",
-                );
-                Err("Error receiving ScriptOpen to gatherer".to_string())
-            }
-            _ => {
-                g_critical!(
-                    "MissionCenter::Application",
-                    "Error receiving ScriptOpen response. Wrong type"
-                );
-                Err("Error receiving ScriptOpen to gatherer. Wrong type".to_string())
-            }
-        }
+    pub fn setup_script_open(&self, done: impl FnOnce(Result<(), String>) + 'static) {
+        self.request("ScriptOpen", Message::ScriptOpen, move |response| {
+            done(match response {
+                Response::ScriptResult(result) => result,
+                response => fallback("ScriptOpen", response, Err(NO_RESPONSE.to_owned())),
+            })
+        });
     }
 }
 
@@ -678,127 +618,11 @@ impl MagpieClient {
     fn handle_incoming_message(
         magpie: &Client,
         rx: &mut Receiver<Message>,
-        tx: &mut Sender<Response>,
         timeout: Duration,
         pending_script: &mut Option<bool>,
     ) -> bool {
-        match rx.recv_timeout(timeout) {
-            Ok(message) => match message {
-                Message::ContinueReading => {
-                    g_warning!(
-                        "MissionCenter::SysInfo",
-                        "Received ContinueReading message while not reading"
-                    );
-                }
-                Message::UpdateCoreCountAffectsPercentages(show) => {
-                    magpie.set_scale_cpu_usage_to_core_count(show);
-                }
-                Message::TerminateProcesses(pid) => {
-                    magpie.terminate_processes(pid);
-                }
-                Message::KillProcesses(pids) => {
-                    magpie.kill_processes(pids);
-                }
-                Message::InterruptProcesses(pids) => {
-                    magpie.interrupt_processes(pids);
-                }
-                Message::HangupProcesses(pids) => {
-                    magpie.hangup_processes(pids);
-                }
-                Message::ContinueProcesses(pids) => {
-                    magpie.continue_processes(pids);
-                }
-                Message::SuspendProcesses(pids) => {
-                    magpie.suspend_processes(pids);
-                }
-                Message::User1Processes(pids) => {
-                    magpie.signal_user_one_processes(pids);
-                }
-                Message::User2Processes(pids) => {
-                    magpie.signal_user_two_processes(pids);
-                }
-                Message::StartService(name) => {
-                    magpie.start_service(name);
-                }
-                Message::StopService(name) => {
-                    magpie.stop_service(name);
-                }
-                Message::RestartService(name) => {
-                    magpie.restart_service(name);
-                }
-                Message::EnableService(name) => {
-                    magpie.enable_service(name);
-                }
-                Message::DisableService(name) => {
-                    magpie.disable_service(name);
-                }
-                Message::GetServiceLogs(name, pid) => {
-                    let resp = magpie.service_logs(name, pid);
-                    if let Err(e) = tx.send(Response::String(resp)) {
-                        g_critical!(
-                            "MissionCenter::SysInfo",
-                            "Error sending GetServiceLogs response: {}",
-                            e
-                        );
-                    }
-                }
-                Message::EjectDisk(disk_id) => {
-                    if let Err(e) = tx.send(Response::EjectResult(magpie.eject_disk(disk_id))) {
-                        g_critical!(
-                            "MissionCenter::SysInfo",
-                            "Error sending EjectDisk response: {e}",
-                        );
-                    }
-                }
-                Message::SmartData(disk_id) => {
-                    if let Err(e) = tx.send(Response::SmartData(magpie.smart_data(disk_id))) {
-                        g_critical!(
-                            "MissionCenter::SysInfo",
-                            "Error sending SataSmartInfo response: {}",
-                            e
-                        );
-                    }
-                }
-                Message::AboutSystem => {
-                    if let Err(e) = tx.send(Response::AboutResult(magpie.about())) {
-                        g_critical!(
-                            "MissionCenter::SysInfo",
-                            "Error sending AboutResult response: {}",
-                            e
-                        );
-                    }
-                }
-                Message::ScriptName => {
-                    if let Err(e) = tx.send(Response::ScriptNameResult(magpie.setup_script_info()))
-                    {
-                        g_critical!(
-                            "MissionCenter::SysInfo",
-                            "Error sending ScriptName response: {}",
-                            e
-                        );
-                    }
-                }
-                Message::ScriptRun(revert) if pending_script.is_some() => {
-                    g_warning!(
-                        "MissionCenter::SysInfo",
-                        "Ignoring setup script request (revert: {revert}), a run is pending"
-                    );
-                }
-                Message::ScriptRun(revert) => match magpie.setup_script_start(revert) {
-                    Ok(()) => *pending_script = Some(revert),
-                    Err(e) => Self::deliver_script_result(revert, ScriptRunResult::Err(e)),
-                },
-                Message::ScriptOpen => {
-                    if let Err(e) = tx.send(Response::ScriptResult(magpie.setup_script_open())) {
-                        g_critical!(
-                            "MissionCenter::SysInfo",
-                            "Error sending ScriptOpen response: {}",
-                            e
-                        );
-                    }
-                }
-            },
-            Err(_) => {}
+        if let Ok(message) = rx.recv_timeout(timeout) {
+            Self::handle_message(magpie, message, pending_script);
         }
 
         if let Some(revert) = *pending_script {
@@ -823,13 +647,102 @@ impl MagpieClient {
         true
     }
 
+    fn handle_message(magpie: &Client, message: Message, pending_script: &mut Option<bool>) {
+        match message {
+            Message::ContinueReading => {
+                g_warning!(
+                    "MissionCenter::SysInfo",
+                    "Received ContinueReading message while not reading"
+                );
+            }
+            Message::UpdateCoreCountAffectsPercentages(show) => {
+                magpie.set_scale_cpu_usage_to_core_count(show);
+            }
+            Message::TerminateProcesses(pid) => {
+                magpie.terminate_processes(pid);
+            }
+            Message::KillProcesses(pids) => {
+                magpie.kill_processes(pids);
+            }
+            Message::InterruptProcesses(pids) => {
+                magpie.interrupt_processes(pids);
+            }
+            Message::HangupProcesses(pids) => {
+                magpie.hangup_processes(pids);
+            }
+            Message::ContinueProcesses(pids) => {
+                magpie.continue_processes(pids);
+            }
+            Message::SuspendProcesses(pids) => {
+                magpie.suspend_processes(pids);
+            }
+            Message::User1Processes(pids) => {
+                magpie.signal_user_one_processes(pids);
+            }
+            Message::User2Processes(pids) => {
+                magpie.signal_user_two_processes(pids);
+            }
+            Message::StartService(name) => {
+                magpie.start_service(name);
+            }
+            Message::StopService(name) => {
+                magpie.stop_service(name);
+            }
+            Message::RestartService(name) => {
+                magpie.restart_service(name);
+            }
+            Message::EnableService(name) => {
+                magpie.enable_service(name);
+            }
+            Message::DisableService(name) => {
+                magpie.disable_service(name);
+            }
+            Message::GetServiceLogs(name, pid, request_id) => {
+                send_response(request_id, Response::String(magpie.service_logs(name, pid)));
+            }
+            Message::EjectDisk(disk_id, request_id) => {
+                send_response(
+                    request_id,
+                    Response::EjectResult(magpie.eject_disk(disk_id)),
+                );
+            }
+            Message::SmartData(disk_id, request_id) => {
+                send_response(request_id, Response::SmartData(magpie.smart_data(disk_id)));
+            }
+            Message::AboutSystem(request_id) => {
+                send_response(request_id, Response::AboutResult(magpie.about()));
+            }
+            Message::ScriptName(request_id) => {
+                send_response(
+                    request_id,
+                    Response::ScriptNameResult(magpie.setup_script_info()),
+                );
+            }
+            Message::ScriptRun(revert) if pending_script.is_some() => {
+                g_warning!(
+                    "MissionCenter::SysInfo",
+                    "Ignoring setup script request (revert: {revert}), a run is pending"
+                );
+            }
+            Message::ScriptRun(revert) => match magpie.setup_script_start(revert) {
+                Ok(()) => *pending_script = Some(revert),
+                Err(e) => Self::deliver_script_result(revert, ScriptRunResult::Err(e)),
+            },
+            Message::ScriptOpen(request_id) => {
+                send_response(
+                    request_id,
+                    Response::ScriptResult(magpie.setup_script_open()),
+                );
+            }
+        }
+    }
+
     fn deliver_script_result(revert: bool, result: ScriptRunResult) {
         idle_add_once(move || app!().setup_script_finished(revert, result));
     }
 
     fn gather_and_proxy(
         mut rx: Receiver<Message>,
-        mut tx: Sender<Response>,
         running: Arc<AtomicBool>,
         speed: Arc<AtomicU64>,
         reduced_activity: Arc<AtomicBool>,
@@ -848,6 +761,7 @@ impl MagpieClient {
             mem_info: magpie.memory(),
             mem_devices: magpie.memory_devices(),
             fans: magpie.fans_info(),
+            npus: magpie.npus_info(),
             batteries: magpie.batteries_info(),
             network_connections: magpie.network_connections(),
             user_services: magpie.user_services(),
@@ -870,6 +784,7 @@ impl MagpieClient {
                 mem_devices: std::mem::take(&mut readings.mem_devices),
                 disks_info: std::mem::take(&mut readings.disks_info),
                 fans: std::mem::take(&mut readings.fans),
+                npus: std::mem::take(&mut readings.npus),
                 batteries: std::mem::take(&mut readings.batteries),
                 network_connections: std::mem::take(&mut readings.network_connections),
                 gpus: std::mem::take(&mut readings.gpus),
@@ -890,17 +805,11 @@ impl MagpieClient {
             }
         });
 
+        let mut pending_script = None;
         loop {
             match rx.recv() {
-                Ok(message) => match message {
-                    Message::ContinueReading => {
-                        break;
-                    }
-                    Message::UpdateCoreCountAffectsPercentages(show) => {
-                        magpie.set_scale_cpu_usage_to_core_count(show);
-                    }
-                    _ => {}
-                },
+                Ok(Message::ContinueReading) => break,
+                Ok(message) => Self::handle_message(&magpie, message, &mut pending_script),
                 Err(_) => {
                     g_warning!(
                         "MissionCenter::SysInfo",
@@ -911,7 +820,6 @@ impl MagpieClient {
             }
         }
 
-        let mut pending_script = None;
         'read_loop: while running.load(atomic::Ordering::Acquire) {
             let loop_start = std::time::Instant::now();
 
@@ -984,6 +892,14 @@ impl MagpieClient {
             );
 
             let timer = std::time::Instant::now();
+            readings.npus = magpie.npus_info();
+            g_debug!(
+                "MissionCenter::Perf",
+                "NPUs info load took: {:?}",
+                timer.elapsed()
+            );
+
+            let timer = std::time::Instant::now();
             readings.batteries = magpie.batteries_info();
             g_debug!(
                 "MissionCenter::Perf",
@@ -1044,6 +960,7 @@ impl MagpieClient {
                     mem_devices: readings.mem_devices.clone(),
                     disks_info: std::mem::take(&mut readings.disks_info),
                     fans: std::mem::take(&mut readings.fans),
+                    npus: std::mem::take(&mut readings.npus),
                     batteries: std::mem::take(&mut readings.batteries),
                     network_connections: std::mem::take(&mut readings.network_connections),
                     gpus: std::mem::take(&mut readings.gpus),
@@ -1092,7 +1009,6 @@ impl MagpieClient {
                 if !Self::handle_incoming_message(
                     &magpie,
                     &mut rx,
-                    &mut tx,
                     wait_time_fraction,
                     &mut pending_script,
                 ) {
@@ -1109,13 +1025,7 @@ impl MagpieClient {
                 }
             }
 
-            if !Self::handle_incoming_message(
-                &magpie,
-                &mut rx,
-                &mut tx,
-                wait_time,
-                &mut pending_script,
-            ) {
+            if !Self::handle_incoming_message(&magpie, &mut rx, wait_time, &mut pending_script) {
                 break 'read_loop;
             }
 

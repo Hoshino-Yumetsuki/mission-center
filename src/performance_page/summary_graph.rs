@@ -73,6 +73,7 @@ pub enum DeviceType {
     Disk,
     Network(NetworkGroup),
     Gpu,
+    Npu,
     Fan,
     Battery,
     Unspecified,

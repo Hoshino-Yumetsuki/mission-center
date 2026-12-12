@@ -1,6 +1,6 @@
 /* table_view/service_details_dialog.rs
  *
- * Copyright 2025 Mission Center Developers
+ * Copyright 2026 Mission Center Developers
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -303,16 +303,23 @@ mod imp {
                 self.group_process.set_visible(true);
             }
 
-            let logs = app!().sys_info().and_then(|sys_info| {
-                Ok(sys_info.service_logs(list_item.service_id(), NonZeroU32::new(pid)))
-            });
+            let service_id = list_item.service_id();
+            let this = self.obj().downgrade();
+            match app!().sys_info() {
+                Ok(sys_info) => {
+                    sys_info.service_logs(service_id, NonZeroU32::new(pid), move |logs| {
+                        let Some(this) = this.upgrade() else {
+                            return;
+                        };
+                        let this = this.imp();
 
-            match logs {
-                Ok(logs) => {
-                    if !logs.is_empty() {
-                        self.logs_buffer.set_text(&logs);
-                        self.logs_expander.set_visible(true);
-                    }
+                        if logs.is_empty() {
+                            return;
+                        }
+
+                        this.logs_buffer.set_text(&logs);
+                        this.logs_expander.set_visible(true);
+                    });
                 }
                 Err(e) => {
                     g_warning!(

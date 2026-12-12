@@ -286,6 +286,9 @@ fn update_app(
     let primary_processes = primary_processes(app, process_map);
 
     row_model.set_app_pids(stoppable_pids(&primary_processes, process_map));
+    if row_model.running_in_background() != app.background {
+        row_model.set_running_in_background(app.background);
+    }
 
     let list = row_model.children();
 

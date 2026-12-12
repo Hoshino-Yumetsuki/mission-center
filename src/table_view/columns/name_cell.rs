@@ -25,6 +25,7 @@ use gdk::pango::EllipsizeMode;
 use gtk::{gdk, glib, prelude::*, subclass::prelude::*};
 
 use crate::app;
+use crate::i18n::i18n;
 use crate::table_view::cached_icon::IconApply;
 use crate::table_view::row_model::{ContentType, RowModel};
 use crate::widgets::ListCell;
@@ -34,11 +35,13 @@ mod imp {
 
     pub struct NameCell {
         icon: gtk::Image,
+        background_icon: gtk::Image,
         name: gtk::Label,
 
         sig_id: Cell<Option<glib::SignalHandlerId>>,
         sig_light_icon: Cell<Option<glib::SignalHandlerId>>,
         sig_scale_factor: Cell<Option<glib::SignalHandlerId>>,
+        sig_running_in_background: Cell<Option<glib::SignalHandlerId>>,
         sig_name: Cell<Option<glib::SignalHandlerId>>,
         sig_content_type: Cell<Option<glib::SignalHandlerId>>,
         sig_children_changed: Cell<Option<glib::SignalHandlerId>>,
@@ -51,11 +54,13 @@ mod imp {
         fn default() -> Self {
             Self {
                 icon: gtk::Image::new(),
+                background_icon: gtk::Image::new(),
                 name: gtk::Label::new(None),
 
                 sig_id: Cell::new(None),
                 sig_light_icon: Cell::new(None),
                 sig_scale_factor: Cell::new(None),
+                sig_running_in_background: Cell::new(None),
                 sig_name: Cell::new(None),
                 sig_content_type: Cell::new(None),
                 sig_children_changed: Cell::new(None),
@@ -133,6 +138,22 @@ mod imp {
             self.sig_name.set(Some(sig_name));
             self.name.set_label(&model.name());
 
+            let sig_running_in_background = model.connect_running_in_background_notify({
+                let this = this.clone();
+                move |model| {
+                    let Some(this) = this.upgrade() else {
+                        return;
+                    };
+                    let this = this.imp();
+                    this.background_icon
+                        .set_visible(model.running_in_background());
+                }
+            });
+            self.sig_running_in_background
+                .set(Some(sig_running_in_background));
+            self.background_icon
+                .set_visible(model.running_in_background());
+
             let sig_content_type = model.connect_content_type_notify({
                 let this = this.clone();
                 move |model| {
@@ -198,6 +219,10 @@ mod imp {
             }
 
             if let Some(sig_id) = self.sig_light_icon.take() {
+                model.disconnect(sig_id);
+            }
+
+            if let Some(sig_id) = self.sig_running_in_background.take() {
                 model.disconnect(sig_id);
             }
 
@@ -322,9 +347,16 @@ mod imp {
             self.parent_constructed();
 
             self.name.set_ellipsize(EllipsizeMode::Middle);
+            self.background_icon
+                .set_icon_name(Some("app-background-symbolic"));
+            self.background_icon.set_margin_start(10);
+            self.background_icon.set_pixel_size(16);
+            self.background_icon
+                .set_tooltip_text(Some(&i18n("Running in the background")));
 
-            let _ = self.obj().append(&self.icon);
-            let _ = self.obj().append(&self.name);
+            self.obj().append(&self.icon);
+            self.obj().append(&self.name);
+            self.obj().append(&self.background_icon);
         }
     }
 

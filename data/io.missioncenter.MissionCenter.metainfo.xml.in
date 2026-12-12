@@ -66,7 +66,7 @@
     <screenshots>
         <screenshot type="default">
             <image>https://gitlab.com/mission-center-devs/mission-center/-/raw/main/screenshots/0001-cpu.png</image>
-            <caption>Per-thread CPU utilization and detailed processor information</caption>
+            <caption>Per-thread CPU utilization and temperature, with detailed processor information</caption>
         </screenshot>
         <screenshot>
             <image>https://gitlab.com/mission-center-devs/mission-center/-/raw/main/screenshots/0002-memory.png</image>
@@ -74,24 +74,23 @@
         </screenshot>
         <screenshot>
             <image>https://gitlab.com/mission-center-devs/mission-center/-/raw/main/screenshots/0003-disk.png</image>
-            <caption>Activity, transfer rates and capacity for each storage device</caption>
-        </screenshot>
-        <screenshot>
-            <image>https://gitlab.com/mission-center-devs/mission-center/-/raw/main/screenshots/0004-ethernet.png
-            </image>
-            <caption>Ethernet throughput, with adapter, hardware address and IP details</caption>
+            <caption>Activity, transfer rates, capacity and partitions for each storage device</caption>
         </screenshot>
         <screenshot>
             <image>https://gitlab.com/mission-center-devs/mission-center/-/raw/main/screenshots/0005-wifi.png</image>
-            <caption>Wi-Fi throughput, with signal strength, frequency and IP details</caption>
+            <caption>Wi-Fi throughput, with signal strength, frequency, temperature and IP details</caption>
         </screenshot>
         <screenshot>
             <image>https://gitlab.com/mission-center-devs/mission-center/-/raw/main/screenshots/0006-gpu.png</image>
-            <caption>GPU utilization, video encoding and decoding, memory usage and power draw</caption>
+            <caption>GPU utilization, clock speed, video encoding and decoding and memory usage</caption>
         </screenshot>
         <screenshot>
             <image>https://gitlab.com/mission-center-devs/mission-center/-/raw/main/screenshots/0007-fan.png</image>
             <caption>Fan speed and temperature history for every fan in the system</caption>
+        </screenshot>
+        <screenshot>
+            <image>https://gitlab.com/mission-center-devs/mission-center/-/raw/main/screenshots/0011-battery.png</image>
+            <caption>Battery power, charge state and health, with a week of charge history</caption>
         </screenshot>
         <screenshot>
             <image>https://gitlab.com/mission-center-devs/mission-center/-/raw/main/screenshots/0008-apps.png</image>
@@ -100,17 +99,7 @@
         <screenshot>
             <image>https://gitlab.com/mission-center-devs/mission-center/-/raw/main/screenshots/0008-services.png
             </image>
-            <caption>System services tab, showing the list of running services and associated actions</caption>
-        </screenshot>
-        <screenshot>
-            <image>https://gitlab.com/mission-center-devs/mission-center/-/raw/main/screenshots/0009-cpu-dark.png
-            </image>
-            <caption>The CPU page using the dark color scheme</caption>
-        </screenshot>
-        <screenshot>
-            <image>https://gitlab.com/mission-center-devs/mission-center/-/raw/main/screenshots/0010-disk-dark.png
-            </image>
-            <caption>The disk page using the dark color scheme</caption>
+            <caption>System and user services, with their state, resource usage and actions</caption>
         </screenshot>
     </screenshots>
 

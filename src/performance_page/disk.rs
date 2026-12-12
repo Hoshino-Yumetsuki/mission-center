@@ -269,7 +269,7 @@ mod imp {
                 this.button_smart.set_visible(true);
                 this.button_smart.connect_clicked({
                     let this = this.obj().downgrade();
-                    move |_| {
+                    move |button| {
                         let Some(this) = this.upgrade() else {
                             return;
                         };
@@ -286,13 +286,27 @@ mod imp {
                             return;
                         };
 
-                        if let Some(smart_data) = magpie.smart_data(disk_id.clone()) {
-                            let dialog = SmartDataDialog::new(smart_data);
-                            dialog.present(Some(this.obj().upcast_ref::<gtk::Widget>()));
-                        } else {
-                            let dialogue = SmartFailureDialog::new();
-                            dialogue.present(Some(this.obj().upcast_ref::<gtk::Widget>()));
-                        };
+                        button.set_sensitive(false);
+
+                        let page = this.obj().downgrade();
+                        let button = button.downgrade();
+                        magpie.smart_data(disk_id.clone(), move |smart_data| {
+                            if let Some(button) = button.upgrade() {
+                                button.set_sensitive(true);
+                            }
+
+                            let Some(page) = page.upgrade() else {
+                                return;
+                            };
+
+                            if let Some(smart_data) = smart_data {
+                                let dialog = SmartDataDialog::new(smart_data);
+                                dialog.present(Some(page.upcast_ref::<gtk::Widget>()));
+                            } else {
+                                let dialogue = SmartFailureDialog::new();
+                                dialogue.present(Some(page.upcast_ref::<gtk::Widget>()));
+                            };
+                        });
                     }
                 });
             }
@@ -300,28 +314,8 @@ mod imp {
             this.button_eject.connect_clicked({
                 let this = this.obj().downgrade();
                 move |_| {
-                    let Some(this) = this.upgrade() else {
-                        return;
-                    };
-                    let this = this.imp();
-
-                    let Some(disk_id) = this.raw_disk_id.get() else {
-                        g_warning!("MissionCenter::Disk", "Failed to get disk_id for eject");
-                        return;
-                    };
-
-                    let app = app!();
-                    let Ok(magpie) = app.sys_info() else {
-                        g_warning!("MissionCenter::Disk", "Failed to get magpie client");
-                        return;
-                    };
-
-                    match magpie.eject_disk(disk_id) {
-                        Ok(_) => {}
-                        Err(e) => {
-                            let dialog = EjectFailureDialog::new(disk_id.clone(), e);
-                            dialog.present(Some(this.obj().upcast_ref::<gtk::Widget>()));
-                        }
+                    if let Some(this) = this.upgrade() {
+                        this.eject();
                     }
                 }
             });
@@ -669,6 +663,38 @@ impl PerformancePageDisk {
         }
 
         transfer_rate_graph.reset_auto_scaling();
+    }
+
+    pub fn eject(&self) {
+        let this = self.imp();
+
+        let Some(disk_id) = this.raw_disk_id.get() else {
+            g_warning!("MissionCenter::Disk", "Failed to get disk_id for eject");
+            return;
+        };
+
+        let app = app!();
+        let Ok(magpie) = app.sys_info() else {
+            g_warning!("MissionCenter::Disk", "Failed to get magpie client");
+            return;
+        };
+
+        this.button_eject.set_sensitive(false);
+
+        let page = self.downgrade();
+        let failed_disk_id = disk_id.clone();
+        magpie.eject_disk(disk_id, move |result| {
+            let Some(page) = page.upgrade() else {
+                return;
+            };
+
+            page.imp().button_eject.set_sensitive(true);
+
+            if let Err(e) = result {
+                let dialog = EjectFailureDialog::new(&page, failed_disk_id, e);
+                dialog.present(Some(page.upcast_ref::<gtk::Widget>()));
+            }
+        });
     }
 
     pub fn set_static_information(&self, index: Option<i32>, disk: &Disk) -> bool {

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gresources>
     <gresource prefix="/io/missioncenter/MissionCenter/icons/scalable/actions/">
+        <file preprocess="xml-stripblanks">app-background-symbolic.svg</file>
         <file preprocess="xml-stripblanks">application-x-executable.svg</file>
         <file preprocess="xml-stripblanks">arrow-circular-top-right-symbolic.svg</file>
         <file preprocess="xml-stripblanks">check-plain-symbolic.svg</file>
@@ -65,6 +66,8 @@
         <file preprocess="xml-stripblanks">ui/performance_page/memory_info_tooltip.ui</file>
         <file preprocess="xml-stripblanks">ui/performance_page/network.ui</file>
         <file preprocess="xml-stripblanks">ui/performance_page/network_details.ui</file>
+        <file preprocess="xml-stripblanks">ui/performance_page/npu.ui</file>
+        <file preprocess="xml-stripblanks">ui/performance_page/npu_details.ui</file>
         <file preprocess="xml-stripblanks">ui/performance_page/page.ui</file>
         <file preprocess="xml-stripblanks">ui/performance_page/summary_graph.ui</file>
 
