@@ -9,11 +9,11 @@ permissions:
 
 jobs:
   build-macos-dmg:
-    runs-on: macos-15
+    runs-on: macos-latest
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: recursive
 
@@ -21,7 +21,6 @@ jobs:
         run: |
           brew update
           brew install \
-            rust \
             gtk4 \
             libadwaita \
             blueprint-compiler \
@@ -32,9 +31,10 @@ jobs:
             create-dmg \
             protobuf
 
-      - name: Set up Rust toolchain
+      - name: Set up stable Rust toolchain
         run: |
-          rustup target add aarch64-apple-darwin
+          rustup toolchain install stable --profile minimal --target aarch64-apple-darwin
+          rustup default stable
 
       - name: Build magpie
         working-directory: third_party/magpie
@@ -95,7 +95,7 @@ jobs:
         run: bash scripts/macos/package.sh
 
       - name: Upload DMG
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: MissionCenter-macOS-${{ github.sha }}
           path: dist/MissionCenter.dmg
@@ -103,7 +103,7 @@ jobs:
 
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: dist/MissionCenter.dmg
           generate_release_notes: true
