@@ -504,7 +504,36 @@ fn app_id(fallback: String) -> String {
     app_id
 }
 
+// Finder starts the signed Mach-O directly. Resolve resources before GLib caches
+// its search paths, without changing the environment of a Cargo/dev run.
+#[cfg(target_os = "macos")]
+fn configure_macos_bundle() {
+    let exe = env::current_exe().expect("Could not locate Mission Center");
+    if !exe.ends_with("Contents/MacOS/missioncenter") {
+        return;
+    }
+
+    let bin = exe.parent().unwrap();
+    let resources = bin.parent().unwrap().join("Resources");
+    env::set_var("MC_RESOURCE_DIR", resources.join("resources"));
+    env::set_var("GSETTINGS_SCHEMA_DIR", resources.join("data"));
+    env::set_var("XDG_DATA_DIRS", resources.join("share"));
+    env::set_var("GDK_PIXBUF_MODULE_FILE", resources.join("loaders.cache"));
+    // GIO's built-in backends suffice; don't load modules from another GLib.
+    env::set_var("GIO_MODULE_DIR", resources.join("gio/modules"));
+    env::remove_var("GIO_EXTRA_MODULES");
+    env::set_var("FONTCONFIG_FILE", resources.join("fonts.conf"));
+
+    // Magpie is started by name and invokes system utilities such as sips.
+    let mut path = bin.as_os_str().to_owned();
+    path.push(":/usr/bin:/bin:/usr/sbin:/sbin");
+    env::set_var("PATH", path);
+}
+
 fn main() -> std::process::ExitCode {
+    #[cfg(target_os = "macos")]
+    configure_macos_bundle();
+
     bindtextdomain(GETTEXT_PACKAGE, LOCALEDIR).expect("Unable to bind the text domain");
     bind_textdomain_codeset(GETTEXT_PACKAGE, "UTF-8")
         .expect("Unable to set the text domain encoding");

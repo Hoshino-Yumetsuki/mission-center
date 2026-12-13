@@ -1,0 +1,51 @@
+cmake_minimum_required(VERSION 3.20)
+include(BundleUtilities)
+
+# Keep the .so plugins alongside the dylibs, not next to the executables.
+function(gp_item_default_embedded_path_override item path)
+  if(item MATCHES "\\.so$")
+    set(${path} "@executable_path/../Frameworks" PARENT_SCOPE)
+  endif()
+endfunction()
+
+# Record the original kegs before their libraries are relocated.
+function(gp_resolved_file_type_override path type)
+  file(REAL_PATH "${path}" source)
+  if(source MATCHES "^(.*/Cellar/[^/]+/[^/]+)/lib/")
+    set_property(GLOBAL APPEND PROPERTY runtime_kegs "${CMAKE_MATCH_1}")
+  endif()
+endfunction()
+
+set(BU_CHMOD_BUNDLE_ITEMS ON)
+set(frameworks "${APP}/Contents/Frameworks")
+file(GLOB loaders "${frameworks}/libpixbufloader*.so")
+fixup_bundle("${APP}" "${loaders}" "${LIBDIR}")
+
+get_property(kegs GLOBAL PROPERTY runtime_kegs)
+list(REMOVE_DUPLICATES kegs)
+foreach(keg IN LISTS kegs)
+  get_filename_component(formula "${keg}" DIRECTORY)
+  get_filename_component(name "${formula}" NAME)
+  file(GLOB notices LIST_DIRECTORIES false "${keg}/COPYING*" "${keg}/LICEN*" "${keg}/*GPL*" "${keg}/NOTICE*")
+  file(COPY ${notices} DESTINATION "${APP}/Contents/Resources/licenses/${name}")
+endforeach()
+
+# fixup_bundle verifies executables, but dlopen-only dependencies also need
+# checking. Reject unresolved names and links back to the build machine.
+file(GLOB binaries "${APP}/Contents/MacOS/*" "${frameworks}/*")
+execute_process(COMMAND otool -L ${binaries} OUTPUT_VARIABLE links COMMAND_ERROR_IS_FATAL ANY)
+string(REGEX MATCHALL "\n\t[^\n]+" links "${links}")
+foreach(link IN LISTS links)
+  string(STRIP "${link}" link)
+  if(link MATCHES "^(/usr/lib/|/System/Library/)")
+    continue()
+  endif()
+  if(NOT link MATCHES "^@executable_path/\\.\\./Frameworks/([^/]+) \\(compatibility version ")
+    message(FATAL_ERROR "Unbundled dependency: ${link}")
+  endif()
+  file(REAL_PATH "${frameworks}/${CMAKE_MATCH_1}" target)
+  cmake_path(IS_PREFIX frameworks "${target}" inside)
+  if(NOT inside OR NOT EXISTS "${target}")
+    message(FATAL_ERROR "Missing or external library: ${link}")
+  endif()
+endforeach()

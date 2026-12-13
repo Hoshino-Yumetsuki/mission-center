@@ -21,7 +21,12 @@ jobs:
         run: |
           brew update
           brew install \
+            cmake \
             gtk4 \
+            gdk-pixbuf \
+            adwaita-icon-theme \
+            hicolor-icon-theme \
+            shared-mime-info \
             libadwaita \
             blueprint-compiler \
             gettext \
@@ -40,9 +45,6 @@ jobs:
         working-directory: third_party/magpie
         run: |
           cargo build --release --target aarch64-apple-darwin
-          mkdir -p ../../build-macos
-          cp target/aarch64-apple-darwin/release/magpie ../../build-macos/missioncenter-magpie
-          chmod +x ../../build-macos/missioncenter-magpie
 
       - name: Compile Blueprint UI files
         run: |
@@ -93,6 +95,17 @@ jobs:
 
       - name: Package .app bundle and DMG
         run: bash scripts/macos/package.sh
+
+      - name: Smoke test relocated app without Homebrew access
+        run: |
+          app="$RUNNER_TEMP/Mission Center.app"
+          ditto dist/MissionCenter.app "$app"
+          codesign --verify --deep --strict "$app"
+          cd "$app/Contents/MacOS"
+          profile='(version 1)(allow default)(deny file-read* (subpath "/opt/homebrew") (subpath "/usr/local"))'
+          isolated=(env -i HOME="$HOME" PATH=/usr/bin:/bin sandbox-exec -p "$profile")
+          "${isolated[@]}" ./missioncenter-magpie --test
+          "${isolated[@]}" ./missioncenter --help
 
       - name: Upload DMG
         uses: actions/upload-artifact@v7

@@ -164,12 +164,15 @@ flatpak run io.missioncenter.MissionCenter
 
 macOS support is experimental. Magpie (data collector) is vendored at `third_party/magpie` and symlinked as `subprojects/magpie`.
 
-**Requirements (Homebrew):**
+**Installing a release:** Open the DMG and drag `MissionCenter.app` to Applications.
+The app includes GTK, libadwaita, Magpie and their runtime dependencies. Homebrew is only needed on the build machine.
+
+**Building from source (Homebrew):**
 
 ```bash
 brew install gtk4 libadwaita glib librsvg blueprint-compiler pkg-config gettext protobuf
-# optional for DMG packaging:
-brew install create-dmg
+# Additional build dependencies for the standalone app and DMG:
+brew install cmake create-dmg gdk-pixbuf adwaita-icon-theme hicolor-icon-theme shared-mime-info
 ```
 
 See `scripts/macos/DEPENDENCIES.md` for details.
@@ -193,7 +196,6 @@ This will:
 ```bash
 # Build release binaries first (or use .github/workflows/build-macos-dmg.yml)
 (cd third_party/magpie && cargo build --release --target aarch64-apple-darwin)
-mkdir -p build-macos && cp third_party/magpie/target/aarch64-apple-darwin/release/magpie build-macos/missioncenter-magpie
 # compile resources/schemas/gresource + config.rs as in run-macos.sh / CI
 BUILD_ROOT="$(pwd)/build-macos" cargo build --release --target aarch64-apple-darwin
 bash scripts/macos/make-icns.sh
@@ -201,4 +203,6 @@ bash scripts/macos/package.sh
 # -> dist/MissionCenter.dmg
 ```
 
-Note: GTK/libadwaita are **not** bundled; they must be installed via Homebrew on the target machine.
+The default build targets Apple Silicon. Build on the oldest supported macOS release:
+`package.sh` sets the minimum OS version to at least the highest one required by the bundled binaries.
+The local build is ad-hoc signed, not Developer ID signed or notarized.
