@@ -492,14 +492,14 @@ mod imp {
             }
 
             if let Some(cm) = this.committed.get() {
-                cm.set_visible(mem_info.commit_limit > 0);
-                if mem_info.commit_limit > 0 {
-                    let bytes =
-                        |n: u64| crate::to_human_readable_nice(n as _, &DataType::MemoryBytes);
-                    let current = bytes(mem_info.committed);
-                    let limit = bytes(mem_info.commit_limit);
-                    let prefix = if cfg!(target_os = "macos") { "≈" } else { "" };
-                    cm.set_text(&format!("{prefix}{current} / {limit}"));
+                let has_committed = !cfg!(target_os = "macos") || mem_info.commit_limit > 0;
+                cm.set_visible(has_committed);
+                if has_committed {
+                    let committed = crate::to_human_readable_nice(
+                        mem_info.committed as _,
+                        &DataType::MemoryBytes,
+                    );
+                    cm.set_text(&committed);
                 }
             }
 
@@ -811,11 +811,6 @@ mod imp {
                 .object::<gtk::Label>("committed")
                 .expect("Could not find `committed` object in details pane");
             committed.set_visible(false);
-            committed.set_wrap(true);
-            #[cfg(target_os = "macos")]
-            committed.set_tooltip_text(Some(&i18n(
-                "Estimated memory demand / RAM plus currently allocated swap. macOS adjusts swap dynamically and has no fixed commit limit.",
-            )));
             let _ = self.committed.set(committed);
             let _ = self.modified.set(
                 sidebar_content_builder
