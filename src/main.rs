@@ -436,6 +436,23 @@ pub fn to_human_readable_nice(value_bytes: f32, data_type: &DataType) -> String 
                 (settings.boolean(byte_key), settings.boolean(base_key))
             };
 
+            // Small but nonzero process I/O should not round down to 0 KiB/s.
+            if *data_type == DataType::DriveBytesPerSecond && value_bytes > 0.0 {
+                let rate = if bytes {
+                    value_bytes
+                } else {
+                    value_bytes * 8.0
+                };
+                let divisor = if bases { 1024.0 } else { 1000.0 };
+                if rate < divisor {
+                    let unit = if bytes { "B/s" } else { "bps" };
+                    return if rate < 1.0 {
+                        format!("<1 {unit}")
+                    } else {
+                        format!("{rate:.0} {unit}")
+                    };
+                }
+            }
             return to_human_readable_adv_str(
                 value_bytes,
                 bytes,

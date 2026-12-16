@@ -581,12 +581,18 @@ mod imp {
         }
 
         fn create_tree_model(model: impl IsA<gio::ListModel>) -> gtk::TreeListModel {
-            gtk::TreeListModel::new(model, false, true, move |model_entry| {
-                let Some(row_model) = model_entry.downcast_ref::<RowModel>() else {
-                    return None;
-                };
-                Some(row_model.children().clone().into())
-            })
+            // Expand the two sections once. Auto-expanding every descendant
+            // then collapsing recycled cells changes the model during binding.
+            let tree = gtk::TreeListModel::new(model, false, false, move |model_entry| {
+                let row_model = model_entry.downcast_ref::<RowModel>()?;
+                Some(row_model.children().into())
+            });
+            for i in 0..2 {
+                if let Some(section) = tree.child_row(i) {
+                    section.set_expanded(true);
+                }
+            }
+            tree
         }
 
         fn configure_filter<const TOGGLE_COUNT: usize>(
@@ -627,18 +633,14 @@ mod imp {
                         return true;
                     }
 
-                    let entry_name = row_model.name().to_lowercase();
-                    let pid = row_model.pid().to_string();
                     let search_query = window.header_search_entry.text().to_lowercase();
-
-                    if entry_name.contains(&search_query) || pid.contains(&search_query) {
+                    if matches_subtree(&row_model, &search_query) {
                         return true;
                     }
-
-                    if search_query.contains(&entry_name) || search_query.contains(&pid) {
-                        return true;
+                    if search_query.bytes().all(|b| b.is_ascii_digit()) {
+                        return false;
                     }
-
+                    let entry_name = row_model.name().to_lowercase();
                     let str_distance = Levenshtein::default()
                         .for_str(&entry_name, &search_query)
                         .ndist();
@@ -863,12 +865,11 @@ mod imp {
         pub fn update_column_titles(&self, readings: &crate::magpie_client::Readings) {
             let mut buffer = ArrayString::<128>::new();
 
-            let _ = write!(
-                &mut buffer,
-                "{}\n{}",
-                i18n("CPU"),
-                crate::percent_or_na(readings.cpu.total_usage_percent)
-            );
+            let cpu = readings.cpu.total_usage_percent;
+            let _ = write!(&mut buffer, "{}", i18n("CPU"));
+            if cpu.is_finite() && cpu >= 0.0 {
+                let _ = write!(&mut buffer, "\n{cpu:.0}%");
+            }
             self.cpu_column.set_title(Some(buffer.as_str()));
 
             buffer.clear();
@@ -891,7 +892,7 @@ mod imp {
                     memory_used as f32 * 100. / mem_total as f32
                 );
             } else {
-                let _ = write!(&mut buffer, "{}\n{}", i18n("Memory"), i18n("N/A"));
+                let _ = write!(&mut buffer, "{}", i18n("Memory"));
             }
             self.memory_column.set_title(Some(buffer.as_str()));
 
@@ -905,8 +906,18 @@ mod imp {
                 .reduce(f32::max);
             if let Some(percent) = drive_usage {
                 let _ = write!(&mut buffer, "{}\n{percent:.0}%", i18n("Drive"));
+            } else if let Some(rate) = readings
+                .disks_info
+                .iter()
+                .filter(|disk| disk.io_rates_available == Some(true))
+                .map(|disk| disk.rx_speed_bytes_ps as f32 + disk.tx_speed_bytes_ps as f32)
+                .reduce(|a, b| a + b)
+            {
+                // macOS exports physical disk throughput, not a busy percentage.
+                let label = crate::to_human_readable_nice(rate, &DataType::DriveBytesPerSecond);
+                let _ = write!(&mut buffer, "{}\n{label}", i18n("Drive"));
             } else {
-                let _ = write!(&mut buffer, "{}\n{}", i18n("Drive"), i18n("N/A"));
+                let _ = write!(&mut buffer, "{}", i18n("Drive"));
             }
             self.drive_column.set_title(Some(buffer.as_str()));
 
@@ -1048,6 +1059,10 @@ mod imp {
             self.settings_namespace.get().format_value(key)
         }
 
+        pub fn refresh_filter(&self) {
+            self.filter.borrow().changed(gtk::FilterChange::Different);
+        }
+
         fn configure_search(&self) -> bool {
             if self.search_configured.get() {
                 return true;
@@ -1137,6 +1152,28 @@ fn calculate_anchor_point(
             )
         }
     }
+}
+
+// A collapsed row's children are not part of the flattened GTK list. Keep
+// the path to a matching child visible so it can still be expanded.
+fn matches_subtree(row: &RowModel, query: &str) -> bool {
+    row.name().to_lowercase().contains(query)
+        || (row.pid() != 0 && row.pid().to_string().contains(query))
+        || row
+            .children()
+            .iter::<RowModel>()
+            .flatten()
+            .any(|child| matches_subtree(&child, query))
+}
+
+#[test]
+fn search_finds_hidden_pids_and_ignores_absent_ones() {
+    let service = RowModel::new(ContentType::Service);
+    assert!(!matches_subtree(&service, "0"));
+    let process = RowModelBuilder::new().pid(123).name("Worker").build();
+    service.children().append(&process);
+    assert!(matches_subtree(&service, "123"));
+    assert!(matches_subtree(&service, "worker"));
 }
 
 fn select_item(model: &gtk::SelectionModel, id: &str) -> bool {

@@ -19,19 +19,65 @@
  */
 
 use std::collections::HashMap;
+use std::process::Command;
 use std::time::Instant;
 
 use mach2::mach_time::mach_absolute_time;
 
 use magpie_platform::processes::{NetworkStatsError, Process, ProcessState, ProcessUsageStats};
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, PartialEq)]
+enum ProcessStart {
+    Native(u64, u64), // seconds and microseconds
+    Ps(String),       // lstart in the C locale
+}
+
+#[derive(Debug)]
 struct RawStats {
+    start: ProcessStart,
     cpu_ticks: u64,
-    disk_read_bytes: Option<u64>,
-    disk_write_bytes: Option<u64>,
+    disk_bytes: Option<(u64, u64)>,
     timestamp: Instant,
     mach_time: u64,
+}
+
+impl RawStats {
+    fn rates(&self, previous: Option<&Self>) -> (f32, f32) {
+        let Some(prev) = previous.filter(|p| p.start == self.start) else {
+            return (f32::NAN, f32::NAN);
+        };
+        let seconds = self.timestamp.duration_since(prev.timestamp).as_secs_f64();
+        if seconds <= 0.0 {
+            return (f32::NAN, f32::NAN);
+        }
+        let cpu = self
+            .cpu_ticks
+            .checked_sub(prev.cpu_ticks)
+            .and_then(|delta| {
+                match self.start {
+                    // PROC_PIDTASKALLINFO and mach_absolute_time use the same timebase.
+                    ProcessStart::Native(..) => {
+                        let elapsed = self
+                            .mach_time
+                            .checked_sub(prev.mach_time)
+                            .filter(|&n| n > 0)?;
+                        Some(delta as f64 * 100.0 / elapsed as f64)
+                    }
+                    // ps reports cumulative CPU time in hundredths of a second.
+                    ProcessStart::Ps(_) => Some(delta as f64 / seconds),
+                }
+            });
+        let disk = self
+            .disk_bytes
+            .zip(prev.disk_bytes)
+            .and_then(|((r, w), (r0, w0))| {
+                Some((r.checked_sub(r0)? as f64 + w.checked_sub(w0)? as f64) / seconds)
+            });
+        (
+            cpu.unwrap_or(f64::NAN) as f32,
+            disk.unwrap_or(f64::NAN) as f32,
+        )
+    }
 }
 
 pub struct ProcessCache {
@@ -58,68 +104,57 @@ impl magpie_platform::processes::ProcessCache for ProcessCache {
         let mut new_stats: HashMap<u32, RawStats> = HashMap::with_capacity(pids.len());
         let mut children: HashMap<u32, Vec<u32>> = HashMap::new();
 
+        let mut unavailable = Vec::new();
         for pid in pids {
-            let info = match read_proc_task_info(pid) {
-                Some(i) => i,
-                None => continue,
+            let Some(info) = read_proc_task_info(pid) else {
+                unavailable.push(pid);
+                continue;
             };
-
-            let name = read_proc_name(pid);
-            let exe = read_proc_exe(pid);
-            let cmd = read_proc_cmdline(pid);
-            let (parent, state) = read_proc_bsdinfo(pid);
-
-            let previous = self.raw_stats.get(&pid);
-            // PROC_PIDTASKINFO and mach_absolute_time use the same hardware timebase.
-            let cpu_usage = previous
-                .and_then(|p| {
-                    let elapsed = mach_time.checked_sub(p.mach_time).filter(|&n| n > 0)?;
-                    Some(
-                        (info.cpu_ticks.checked_sub(p.cpu_ticks)? as f64 * 100.0 / elapsed as f64)
-                            as f32,
-                    )
-                })
-                .unwrap_or(f32::NAN);
-            let disk_usage = previous
-                .and_then(|p| {
-                    let read = info.disk_read_bytes?.checked_sub(p.disk_read_bytes?)?;
-                    let write = info.disk_write_bytes?.checked_sub(p.disk_write_bytes?)?;
-                    let elapsed = now.duration_since(p.timestamp).as_secs_f64();
-                    (elapsed > 0.0).then(|| ((read as f64 + write as f64) / elapsed) as f32)
-                })
-                .unwrap_or(f32::NAN);
-
-            let mut process = self.processes.remove(&pid).unwrap_or_default();
-            process.name = name;
-            process.cmd = cmd;
-            process.exe = exe;
-            process.state = state as i32;
-            process.pid = pid;
-            process.parent = parent;
-            process.task_count = info.thread_count as u64;
-            process.children.clear();
-            process.usage_stats = ProcessUsageStats {
-                cpu_usage,
-                memory_usage: info.resident_bytes,
-                swap_usage: 0,
-                disk_usage,
-                network_usage: 0.0,
-                gpu_usage: 0.0,
-                gpu_memory_usage: 0,
+            let stats = RawStats {
+                start: info.start,
+                cpu_ticks: info.cpu_ticks,
+                disk_bytes: info.disk_bytes,
+                timestamp: now,
+                mach_time,
             };
-
-            children.entry(parent).or_default().push(pid);
-            new_stats.insert(
+            new_map.insert(
                 pid,
-                RawStats {
-                    cpu_ticks: info.cpu_ticks,
-                    mach_time,
-                    disk_read_bytes: info.disk_read_bytes,
-                    disk_write_bytes: info.disk_write_bytes,
-                    timestamp: now,
+                Process {
+                    pid,
+                    parent: info.parent,
+                    name: read_proc_name(pid),
+                    cmd: read_proc_cmdline(pid),
+                    exe: read_proc_exe(pid),
+                    state: info.state as i32,
+                    task_count: info.thread_count as u64,
+                    usage_stats: ProcessUsageStats {
+                        memory_usage: info.resident_bytes,
+                        ..Default::default()
+                    },
+                    ..Default::default()
                 },
             );
-            new_map.insert(pid, process);
+            new_stats.insert(pid, stats);
+        }
+
+        // libproc often denies access to other users' tasks, including launchd.
+        // Only fill missing PIDs from this snapshot, not the ps subprocess itself.
+        if !unavailable.is_empty() {
+            let mut fallback = ps_snapshot();
+            for pid in unavailable {
+                if let Some((process, stats)) = fallback.remove(&pid) {
+                    new_map.insert(pid, process);
+                    new_stats.insert(pid, stats);
+                }
+            }
+        }
+        for (&pid, process) in &mut new_map {
+            let (cpu, disk) = new_stats[&pid].rates(self.raw_stats.get(&pid));
+            process.usage_stats.cpu_usage = cpu;
+            process.usage_stats.disk_usage = disk;
+            if process.parent != pid {
+                children.entry(process.parent).or_default().push(pid);
+            }
         }
 
         children.remove(&0);
@@ -197,10 +232,12 @@ fn send_signals(pids: &[u32], signal: libc::c_int) {
 }
 
 struct ProcTaskInfo {
+    start: ProcessStart,
+    parent: u32,
+    state: ProcessState,
     cpu_ticks: u64,
     resident_bytes: u64,
-    disk_read_bytes: Option<u64>,
-    disk_write_bytes: Option<u64>,
+    disk_bytes: Option<(u64, u64)>,
     thread_count: u32,
 }
 
@@ -228,17 +265,19 @@ fn list_pids() -> Vec<u32> {
 
 fn read_proc_task_info(pid: u32) -> Option<ProcTaskInfo> {
     unsafe {
-        let mut info: libc::proc_taskinfo = std::mem::zeroed();
+        let mut task: libc::proc_taskallinfo = std::mem::zeroed();
         let ret = libc::proc_pidinfo(
             pid as libc::pid_t,
-            libc::PROC_PIDTASKINFO,
+            libc::PROC_PIDTASKALLINFO,
             0,
-            &mut info as *mut libc::proc_taskinfo as *mut libc::c_void,
-            std::mem::size_of::<libc::proc_taskinfo>() as libc::c_int,
+            &mut task as *mut libc::proc_taskallinfo as *mut libc::c_void,
+            std::mem::size_of::<libc::proc_taskallinfo>() as libc::c_int,
         );
-        if ret as usize != std::mem::size_of::<libc::proc_taskinfo>() {
+        if ret as usize != std::mem::size_of::<libc::proc_taskallinfo>() {
             return None;
         }
+        let info = task.ptinfo;
+        let bsd = task.pbsd;
 
         let mut disk_info: libc::rusage_info_v2 = std::mem::zeroed();
         let disk_ret = libc::proc_pid_rusage(
@@ -246,20 +285,16 @@ fn read_proc_task_info(pid: u32) -> Option<ProcTaskInfo> {
             libc::RUSAGE_INFO_V2,
             &mut disk_info as *mut libc::rusage_info_v2 as *mut libc::rusage_info_t,
         );
-        let (disk_read_bytes, disk_write_bytes) = if disk_ret == 0 {
-            (
-                Some(disk_info.ri_diskio_bytesread),
-                Some(disk_info.ri_diskio_byteswritten),
-            )
-        } else {
-            (None, None)
-        };
-
         Some(ProcTaskInfo {
+            start: ProcessStart::Native(bsd.pbi_start_tvsec, bsd.pbi_start_tvusec),
+            parent: bsd.pbi_ppid,
+            state: map_proc_state(bsd.pbi_status),
             cpu_ticks: info.pti_total_user.saturating_add(info.pti_total_system),
             resident_bytes: info.pti_resident_size,
-            disk_read_bytes,
-            disk_write_bytes,
+            disk_bytes: (disk_ret == 0).then_some((
+                disk_info.ri_diskio_bytesread,
+                disk_info.ri_diskio_byteswritten,
+            )),
             thread_count: info.pti_threadnum as u32,
         })
     }
@@ -353,26 +388,126 @@ fn parse_proc_cmdline(buf: &[u8]) -> Vec<String> {
         .collect()
 }
 
-fn read_proc_bsdinfo(pid: u32) -> (u32, ProcessState) {
-    unsafe {
-        let mut info: libc::proc_bsdinfo = std::mem::zeroed();
-        let ret = libc::proc_pidinfo(
-            pid as libc::pid_t,
-            libc::PROC_PIDTBSDINFO,
-            0,
-            &mut info as *mut libc::proc_bsdinfo as *mut libc::c_void,
-            std::mem::size_of::<libc::proc_bsdinfo>() as libc::c_int,
-        );
-        if ret <= 0 {
-            return (0, ProcessState::Unknown);
-        }
-        (info.pbi_ppid, map_proc_state(info.pbi_status))
+fn ps_snapshot() -> HashMap<u32, (Process, RawStats)> {
+    let now = Instant::now();
+    let output = Command::new("/bin/ps")
+        .env("LC_ALL", "C")
+        .args(["-Aww", "-o", "pid=,ppid=,state=,time=,rss=,lstart=,comm="])
+        .output();
+    let Some(out) = output.ok().filter(|o| o.status.success()) else {
+        return HashMap::new();
+    };
+    String::from_utf8_lossy(&out.stdout)
+        .lines()
+        .filter_map(|line| parse_ps_row(line, now))
+        .map(|(process, stats)| (process.pid, (process, stats)))
+        .collect()
+}
+
+fn parse_ps_row(mut line: &str, timestamp: Instant) -> Option<(Process, RawStats)> {
+    // Keep the last column intact: executable paths can contain spaces.
+    let mut field = || {
+        let (value, rest) = line.trim_start().split_once(char::is_whitespace)?;
+        line = rest;
+        Some(value)
+    };
+    let pid = field()?.parse().ok()?;
+    let parent = field()?.parse().ok()?;
+    let state = match field()?.as_bytes().first()? {
+        b'R' => ProcessState::Running,
+        b'S' | b'I' => ProcessState::Sleeping,
+        b'U' => ProcessState::SleepingUninterruptible,
+        b'T' => ProcessState::Stopped,
+        b'Z' => ProcessState::Zombie,
+        _ => ProcessState::Unknown,
+    };
+    let (time, fraction) = field()?.split_once('.')?;
+    let seconds = time.split(':').try_fold(0u64, |n, part| {
+        n.checked_mul(60)?.checked_add(part.parse().ok()?)
+    })?;
+    if fraction.len() != 2 {
+        return None;
     }
+    let cpu_ticks = seconds
+        .checked_mul(100)?
+        .checked_add(fraction.parse().ok()?)?;
+    let memory_usage = field()?.parse::<u64>().ok()?.checked_mul(1024)?;
+    let start = [field()?, field()?, field()?, field()?, field()?].join(" ");
+    let exe = line.trim();
+    let process = Process {
+        pid,
+        parent,
+        name: exe.rsplit('/').next()?.to_string(),
+        exe: exe.to_string(),
+        state: state as i32,
+        usage_stats: ProcessUsageStats {
+            memory_usage,
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+    let stats = RawStats {
+        start: ProcessStart::Ps(start),
+        cpu_ticks,
+        disk_bytes: None,
+        timestamp,
+        mach_time: 0,
+    };
+    Some((process, stats))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn native_rates_reset_on_reuse_and_counter_regression() {
+        let sample = RawStats {
+            start: ProcessStart::Native(123, 42),
+            cpu_ticks: 100,
+            disk_bytes: Some((20, 30)),
+            timestamp: Instant::now(),
+            mach_time: 100,
+        };
+        let mut next = RawStats {
+            start: ProcessStart::Native(123, 42),
+            cpu_ticks: 400,
+            disk_bytes: Some((220, 430)),
+            timestamp: sample.timestamp + std::time::Duration::from_secs(2),
+            mach_time: 300,
+        };
+        let (cpu, disk) = sample.rates(None);
+        assert!(cpu.is_nan() && disk.is_nan());
+        assert_eq!(next.rates(Some(&sample)), (150.0, 300.0));
+        next.start = ProcessStart::Native(123, 43);
+        let (cpu, disk) = next.rates(Some(&sample));
+        assert!(cpu.is_nan() && disk.is_nan());
+        next.start = ProcessStart::Native(123, 42);
+        next.disk_bytes = Some((0, 430));
+        next.cpu_ticks = 100;
+        let (cpu, disk) = next.rates(Some(&sample));
+        assert_eq!(cpu, 0.0);
+        assert!(disk.is_nan());
+    }
+
+    #[test]
+    fn ps_fallback_preserves_paths_and_scales_time_and_rss() {
+        let now = Instant::now();
+        let row = "  555 1 Ss  11:24.88  22960 Sun Dec  6 12:48:48 2026   /path/My App";
+        let (process, first) = parse_ps_row(row, now).unwrap();
+        assert_eq!((process.pid, process.parent), (555, 1));
+        assert_eq!(process.name, "My App");
+        assert_eq!(process.usage_stats.memory_usage, 22960 * 1024);
+        let (_, next) = parse_ps_row(
+            &row.replace("24.88", "25.38"),
+            now + std::time::Duration::from_secs(2),
+        )
+        .unwrap();
+        let (cpu, disk) = next.rates(Some(&first));
+        assert_eq!(cpu, 25.0);
+        assert!(disk.is_nan());
+        assert!(parse_ps_row("invalid", now).is_none());
+    }
 
     #[test]
     fn process_ticks_match_the_native_cpu_clock() {

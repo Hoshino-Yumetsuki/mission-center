@@ -27,11 +27,7 @@ use super::{compare_column_entries_by, sort_order, LabelCell};
 use crate::label_cell_factory;
 
 pub fn list_item_factory() -> gtk::SignalListItemFactory {
-    label_cell_factory!(
-        "pid",
-        ContentType::SectionHeader | ContentType::Service | ContentType::App,
-        label_formatter
-    )
+    label_cell_factory!("pid", label_formatter)
 }
 
 pub fn sorter(column_view: &gtk::ColumnView) -> impl IsA<gtk::Sorter> {
@@ -50,5 +46,9 @@ pub fn sorter(column_view: &gtk::ColumnView) -> impl IsA<gtk::Sorter> {
 
 pub fn label_formatter(label: &LabelCell, value: glib::Value) {
     let pid: u32 = value.get().unwrap();
-    label.set_label(&pid.to_string());
+    if pid == 0 {
+        label.set_label("");
+    } else {
+        label.set_label(&pid.to_string());
+    }
 }

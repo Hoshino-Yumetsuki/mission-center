@@ -4,6 +4,14 @@ set -euo pipefail
 PROJECT_ROOT="$(cd "$(dirname "$0")" && pwd)"
 BUILD_DIR="$PROJECT_ROOT/build-macos"
 TARGET="${CARGO_BUILD_TARGET:-aarch64-apple-darwin}"
+# Respect explicit overrides, then prefer the installed uv tool. Avoid
+# resolving/downloading a new Python environment for every UI file.
+if [[ -z "${BLUEPRINT_COMPILER:-}" ]] && command -v uv >/dev/null; then
+  uv_bin="$(uv tool dir --bin)"
+  if [[ -x "$uv_bin/blueprint-compiler" ]]; then
+    BLUEPRINT_COMPILER="$uv_bin/blueprint-compiler"
+  fi
+fi
 BLUEPRINT_COMPILER="${BLUEPRINT_COMPILER:-$(command -v blueprint-compiler || true)}"
 if [[ -z "$BLUEPRINT_COMPILER" && -x /opt/homebrew/bin/blueprint-compiler ]]; then
   BLUEPRINT_COMPILER="/opt/homebrew/bin/blueprint-compiler"
@@ -59,12 +67,19 @@ if [[ ! -x "$MC_BIN" ]]; then
   exit 1
 fi
 
-echo "==> Compiling Blueprint UI files..."
+echo "==> Compiling Blueprint UI files ($BLUEPRINT_COMPILER)..."
+# The uv Python runtime needs the Homebrew libraries named by GI typelibs.
+# Restrict these search paths to the compiler, not the application.
+BREW_PREFIX="${HOMEBREW_PREFIX:-$(brew --prefix 2>/dev/null || true)}"
 mkdir -p "$BUILD_DIR/resources"
 find "$PROJECT_ROOT/resources/ui" -name "*.blp" | while read -r blp; do
   rel="${blp#$PROJECT_ROOT/resources/}"
   out="$BUILD_DIR/resources/${rel%.blp}.ui"
   mkdir -p "$(dirname "$out")"
+  if [[ -n "$BREW_PREFIX" ]]; then
+    export DYLD_FALLBACK_LIBRARY_PATH="${DYLD_FALLBACK_LIBRARY_PATH:-$BREW_PREFIX/lib:$BREW_PREFIX/opt/glib/lib:/usr/lib}"
+    export GI_TYPELIB_PATH="${GI_TYPELIB_PATH:-$BREW_PREFIX/lib/girepository-1.0:$BREW_PREFIX/opt/glib/lib/girepository-1.0}"
+  fi
   "$BLUEPRINT_COMPILER" compile --output "$out" "$blp"
 done
 echo "    Done"

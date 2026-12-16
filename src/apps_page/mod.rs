@@ -19,7 +19,7 @@
  */
 
 use std::cell::{Cell, OnceCell, RefCell};
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::fmt::Write;
 
 use adw::glib::g_critical;
@@ -31,9 +31,8 @@ use crate::i18n::{i18n, ni18n_f};
 use crate::magpie_client::App;
 use crate::table_view::cached_icon::LightCachedIcon;
 use crate::table_view::{
-    collect_process_subtree, is_tree_view, update_app_icons, update_apps, update_processes,
-    ContentType, ProcessActionBar, RowModel, RowModelBuilder, SectionType, SettingsNamespace,
-    TableView,
+    is_tree_view, process_roots, update_app_icons, update_apps, update_processes, ContentType,
+    ProcessActionBar, RowModel, RowModelBuilder, SectionType, SettingsNamespace, TableView,
 };
 use crate::widgets::Placeholder;
 
@@ -62,7 +61,6 @@ mod imp {
         pub apps_section: RowModel,
         pub processes_section: RowModel,
 
-        pub root_process: Cell<u32>,
         pub running_apps: RefCell<HashMap<String, App>>,
 
         pub row_sorter: OnceCell<gtk::TreeListRowSorter>,
@@ -94,7 +92,6 @@ mod imp {
                     .section_type(SectionType::SecondSection)
                     .build(),
 
-                root_process: Cell::new(1),
                 running_apps: RefCell::new(HashMap::new()),
 
                 row_sorter: OnceCell::new(),
@@ -319,39 +316,17 @@ impl AppsPage {
         let use_merged_stats = imp.table_view.imp().use_merged_stats.get();
 
         let mut process_model_map = HashMap::new();
-        let root_process = readings.running_processes.keys().min().unwrap_or(&1);
-        if flat {
-            let mut pids = HashSet::new();
-            if let Some(init) = readings.running_processes.get(root_process) {
-                for child in &init.children {
-                    collect_process_subtree(&readings.running_processes, *child, &mut pids);
-                }
-            }
-            update_processes(
-                &readings.running_processes,
-                pids,
-                &imp.processes_section.children(),
-                &imp.app_icons.borrow(),
-                &Default::default(),
-                use_merged_stats,
-                SectionType::SecondSection,
-                None,
-                &mut process_model_map,
-            );
-        } else if let Some(init) = readings.running_processes.get(root_process) {
-            update_processes(
-                &readings.running_processes,
-                init.children.clone().drain(..).collect(),
-                &imp.processes_section.children(),
-                &imp.app_icons.borrow(),
-                &Default::default(),
-                use_merged_stats,
-                SectionType::SecondSection,
-                None,
-                &mut process_model_map,
-            );
-        }
-        imp.root_process.set(*root_process);
+        update_processes(
+            &readings.running_processes,
+            process_roots(&readings.running_processes, flat),
+            &imp.processes_section.children(),
+            &imp.app_icons.borrow(),
+            &Default::default(),
+            use_merged_stats,
+            SectionType::SecondSection,
+            None,
+            &mut process_model_map,
+        );
 
         update_apps(
             &readings.running_apps,

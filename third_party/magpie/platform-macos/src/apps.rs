@@ -45,43 +45,27 @@ impl magpie_platform::apps::AppCache for AppCache {
     fn refresh(&mut self, processes: &Mutex<HashMap<u32, Process>>) {
         self.apps.clear();
 
-        // bundle_path -> (id, name, icon_png_path, command, pids)
-        let mut bundle_map: HashMap<String, (String, String, Option<String>, String, Vec<u32>)> =
-            HashMap::new();
-
-        {
-            let processes = processes.lock();
-            for (pid, proc) in processes.iter() {
-                if proc.exe.is_empty() {
-                    continue;
-                }
-                let Some(bundle_path) = bundle_path_from_exe(&proc.exe) else {
-                    continue;
-                };
-
-                let entry =
-                    bundle_map.entry(bundle_path.clone()).or_insert_with(
-                        || match read_bundle_info(&bundle_path) {
-                            Some((id, name, icon)) => {
-                                (id, name, icon, bundle_path.clone(), Vec::new())
-                            }
-                            None => (
-                                String::new(),
-                                String::new(),
-                                None,
-                                bundle_path.clone(),
-                                Vec::new(),
-                            ),
-                        },
-                    );
-                entry.4.push(*pid);
-            }
+        // Do not hold the shared process cache while reading plists or icons.
+        let mut bundles: HashMap<String, Vec<(bool, u32)>> = HashMap::new();
+        for (&pid, process) in processes.lock().iter() {
+            let Some(path) = bundle_path_from_exe(&process.exe) else {
+                continue;
+            };
+            let main = process.exe[path.len()..]
+                .strip_prefix("/Contents/MacOS/")
+                .is_some_and(|name| !name.contains('/'));
+            bundles.entry(path).or_default().push((!main, pid));
         }
 
-        for (_bundle_path, (id, name, icon, command, pids)) in bundle_map {
-            if id.is_empty() || pids.is_empty() {
+        // More than one copy of the same bundle can be running. The client keys
+        // apps by bundle identifier, so combine their PIDs before sending them.
+        let mut apps = HashMap::<String, (App, Vec<(bool, u32)>)>::new();
+        let mut bundles = bundles.into_iter().collect::<Vec<_>>();
+        bundles.sort_unstable_by(|a, b| a.0.cmp(&b.0));
+        for (command, pids) in bundles {
+            let Some((id, name, icon)) = read_bundle_info(&command) else {
                 continue;
-            }
+            };
 
             if let Some(icon_path) = icon {
                 if !self.icons.contains_key(&id) && !self.unresolved_icons.contains_key(&id) {
@@ -96,13 +80,24 @@ impl magpie_platform::apps::AppCache for AppCache {
                 );
             }
 
-            self.apps.push(App {
-                id,
-                name,
-                command,
-                background: false,
-                pids,
+            let (_, members) = apps.entry(id.clone()).or_insert_with(|| {
+                (
+                    App {
+                        id,
+                        name,
+                        command,
+                        background: false,
+                        pids: Vec::new(),
+                    },
+                    Vec::new(),
+                )
             });
+            members.extend(pids);
+        }
+        for (mut app, mut members) in apps.into_values() {
+            members.sort_unstable();
+            app.pids = members.into_iter().map(|(_, pid)| pid).collect();
+            self.apps.push(app);
         }
 
         self.apps
@@ -141,24 +136,9 @@ impl magpie_platform::apps::AppCache for AppCache {
 
 fn bundle_path_from_exe(exe: &str) -> Option<String> {
     let lower = exe.to_ascii_lowercase();
-    let pos = lower.rfind(".app/")?;
+    // Nested helper bundles (e.g. renderers) belong to the outer application.
+    let pos = lower.find(".app/")?;
     Some(exe[..pos + 4].to_string())
-}
-
-fn plutil_raw(plist_path: &str, key: &str) -> Option<String> {
-    let out = Command::new("/usr/bin/plutil")
-        .args(["-extract", key, "raw", "-o", "-", plist_path])
-        .output()
-        .ok()?;
-    if !out.status.success() {
-        return None;
-    }
-    let s = String::from_utf8_lossy(&out.stdout).trim().to_string();
-    if s.is_empty() {
-        None
-    } else {
-        Some(s)
-    }
 }
 
 fn icns_to_png(icns_path: &str) -> Option<String> {
@@ -197,14 +177,16 @@ fn icns_to_png(icns_path: &str) -> Option<String> {
 
 fn read_bundle_info(bundle_path: &str) -> Option<(String, String, Option<String>)> {
     let plist_path = format!("{}/Contents/Info.plist", bundle_path);
-    if !Path::new(&plist_path).exists() {
-        return None;
-    }
+    let plist = plist::Value::from_file(plist_path).ok()?;
+    let info = plist.as_dictionary()?;
+    let string = |key: &str| {
+        let value = info.get(key)?.as_string()?.trim();
+        (!value.is_empty()).then(|| value.to_string())
+    };
+    let bundle_id = string("CFBundleIdentifier")?;
 
-    let bundle_id = plutil_raw(&plist_path, "CFBundleIdentifier")?;
-
-    let name = plutil_raw(&plist_path, "CFBundleDisplayName")
-        .or_else(|| plutil_raw(&plist_path, "CFBundleName"))
+    let name = string("CFBundleDisplayName")
+        .or_else(|| string("CFBundleName"))
         .unwrap_or_else(|| {
             Path::new(bundle_path)
                 .file_stem()
@@ -213,8 +195,8 @@ fn read_bundle_info(bundle_path: &str) -> Option<(String, String, Option<String>
                 .to_string()
         });
 
-    let icon = plutil_raw(&plist_path, "CFBundleIconFile")
-        .or_else(|| plutil_raw(&plist_path, "CFBundleIconName"))
+    let icon = string("CFBundleIconFile")
+        .or_else(|| string("CFBundleIconName"))
         .and_then(|icon_file| {
             let icon_file = if icon_file.ends_with(".icns") {
                 icon_file

@@ -126,6 +126,8 @@ impl LabelCell {
 
     pub fn set_label(&self, label: &str) {
         self.imp().label.set_label(label);
+        // Detail rows follow this property; recycled cells must also reappear.
+        self.set_visible(!label.is_empty());
     }
 
     pub fn bind(

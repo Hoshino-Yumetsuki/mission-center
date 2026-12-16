@@ -48,7 +48,11 @@ pub fn sorter(column_view: &gtk::ColumnView) -> impl IsA<gtk::Sorter> {
 }
 
 pub fn label_formatter(label: &LabelCell, value: glib::Value) {
-    let memory_usage = value.get::<u64>().unwrap() as f32;
+    let memory_usage = value.get::<i64>().unwrap() as f32;
+    if memory_usage < 0.0 {
+        label.set_label("");
+        return;
+    }
     label.set_label(crate::to_human_readable_nice(memory_usage, &DataType::MemoryBytes).as_str());
     set_label_zero(label, memory_usage);
 }

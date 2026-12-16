@@ -21,7 +21,6 @@
 use std::collections::{HashMap, HashSet};
 
 use gtk::gio;
-use gtk::glib::g_critical;
 use gtk::prelude::*;
 use gtk::subclass::prelude::ObjectSubclassIsExt;
 
@@ -96,6 +95,16 @@ pub fn update_apps(
 
         update_app(app, process_map, process_model_map, row_model);
     }
+}
+
+/// Hide the init process as before, but keep every visible subtree even if
+/// its parent exited or is not readable by this user.
+pub fn process_roots(processes: &HashMap<u32, Process>, flat: bool) -> HashSet<u32> {
+    processes
+        .values()
+        .filter(|p| p.pid > 1 && (flat || p.parent <= 1 || !processes.contains_key(&p.parent)))
+        .map(|p| p.pid)
+        .collect()
 }
 
 pub fn update_processes(
@@ -253,6 +262,7 @@ pub fn update_services(
                 .section_type(section_type)
                 .service_id(service.id)
                 .name(&service.name)
+                .description(service.description.as_deref().unwrap_or_default())
                 .file_path(&service.file_path())
                 .user(&service.user.clone().unwrap_or("".to_string()))
                 .group(&service.group.clone().unwrap_or("".to_string()))
@@ -285,6 +295,13 @@ fn update_app(
 ) {
     let primary_processes = primary_processes(app, process_map);
 
+    // The macOS backend orders the bundle's main executable before helpers.
+    let pid = app
+        .pids
+        .iter()
+        .find(|pid| primary_processes.contains(pid))
+        .copied();
+    row_model.set_pid(pid.unwrap_or_default());
     row_model.set_app_pids(stoppable_pids(&primary_processes, process_map));
     if row_model.running_in_background() != app.background {
         row_model.set_running_in_background(app.background);
@@ -292,15 +309,11 @@ fn update_app(
 
     let list = row_model.children();
 
-    // nothing to do/clear; it doesnt exist yet
+    // Apps and processes are refreshed asynchronously; a PID can disappear
+    // between the two snapshots.
     if primary_processes.is_empty() {
         clear_children(&list);
-
-        g_critical!(
-            "MissionCenter::AppsPage",
-            "Failed to find primary PID for app {}",
-            app.name
-        );
+        set_empty_stats(&row_model);
         return;
     }
 
@@ -334,7 +347,7 @@ fn update_app(
         .map(|rm| rm.pid())
         .collect();
 
-    let mut usage_stats = ProcessUsageStats::default();
+    let mut usage_stats = empty_stats();
 
     for process in primary_processes
         .iter()
@@ -472,9 +485,22 @@ fn clear_children(list: &gio::ListStore) {
     }
 }
 
-#[inline]
+fn empty_stats() -> ProcessUsageStats {
+    ProcessUsageStats {
+        cpu_usage: f32::NAN,
+        disk_usage: f32::NAN,
+        ..Default::default()
+    }
+}
+
 fn set_empty_stats(row_model: &RowModel) {
-    set_stats(&row_model, &Default::default());
+    row_model.set_cpu_usage(-1.0);
+    row_model.set_memory_usage(-1);
+    row_model.set_disk_usage(-1.0);
+    row_model.set_swap_usage(0);
+    row_model.set_network_usage(0.0);
+    row_model.set_gpu_usage(0.0);
+    row_model.set_gpu_memory_usage(0);
 }
 
 fn set_stats(row_model: &RowModel, usage_stats: &ProcessUsageStats) {
@@ -484,7 +510,7 @@ fn set_stats(row_model: &RowModel, usage_stats: &ProcessUsageStats) {
     } else {
         -1.0
     });
-    row_model.set_memory_usage(usage_stats.memory_usage);
+    row_model.set_memory_usage(usage_stats.memory_usage as i64);
     row_model.set_swap_usage(usage_stats.swap_usage);
     row_model.set_disk_usage(if usage_stats.disk_usage.is_finite() {
         usage_stats.disk_usage
@@ -518,36 +544,31 @@ fn set_service(row_model: &RowModel, service: &Service) {
 }
 
 fn primary_processes(app: &App, process_map: &HashMap<u32, Process>) -> HashSet<u32> {
-    let mut secondary_processes = HashSet::new();
-    for app_pid in app.pids.iter() {
-        if let Some(process) = process_map.get(app_pid) {
-            for child in &process.children {
-                if app.pids.contains(child) {
-                    secondary_processes.insert(*child);
+    let members: HashSet<_> = app
+        .pids
+        .iter()
+        .copied()
+        .filter(|pid| *pid != 0 && process_map.contains_key(pid))
+        .collect();
+    // An unbundled process can sit between the main executable and a helper.
+    // Only sum the topmost roots, since each includes its entire subtree.
+    members
+        .iter()
+        .copied()
+        .filter(|pid| {
+            let mut parent = process_map[pid].parent;
+            for _ in 0..process_map.len() {
+                if members.contains(&parent) {
+                    return false;
                 }
-            }
-        }
-    }
-
-    let mut primary_processes = HashSet::new();
-    for app_pid in app.pids.iter() {
-        if !secondary_processes.contains(&app_pid) {
-            primary_processes.insert(*app_pid);
-        }
-    }
-
-    if primary_processes.is_empty() {
-        for (index, pid) in app.pids.iter().enumerate() {
-            if let Some(process) = process_map.get(pid) {
-                if process.children.len() > 0 || index == app.pids.len() - 1 {
-                    primary_processes.insert(*pid);
+                let Some(ancestor) = process_map.get(&parent) else {
                     break;
-                }
+                };
+                parent = ancestor.parent;
             }
-        }
-    }
-
-    primary_processes
+            true
+        })
+        .collect()
 }
 
 fn stoppable_pids(
@@ -594,6 +615,97 @@ pub(crate) fn collect_process_subtree(
         for child in &process.children {
             collect_process_subtree(process_map, *child, pids);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn process(pid: u32, parent: u32, children: Vec<u32>) -> Process {
+        Process {
+            pid,
+            parent,
+            children,
+            usage_stats: ProcessUsageStats {
+                cpu_usage: 0.2,
+                disk_usage: 1024.0,
+                ..Default::default()
+            },
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn missing_parents_do_not_hide_other_trees() {
+        let processes = HashMap::from([
+            (5, process(5, 1, vec![6])),
+            (6, process(6, 5, vec![])),
+            (7, process(7, 99, vec![])),
+        ]);
+        assert_eq!(process_roots(&processes, false), HashSet::from([5, 7]));
+        assert_eq!(process_roots(&processes, true), HashSet::from([5, 6, 7]));
+    }
+
+    #[test]
+    fn app_pid_and_totals_follow_live_roots_without_counting_helpers_twice() {
+        let processes = HashMap::from([
+            (5, process(5, 1, vec![6])),
+            (6, process(6, 5, vec![7])),
+            (7, process(7, 6, vec![])),
+            (8, process(8, 1, vec![])),
+        ]);
+        let app = App {
+            pids: vec![42, 8, 5, 7],
+            ..Default::default()
+        };
+        let row = RowModel::new(ContentType::App);
+        update_app(&app, &processes, &HashMap::new(), row.clone());
+        assert_eq!(row.pid(), 8);
+        assert_eq!(row.disk_usage(), 4096.0);
+        assert!((row.cpu_usage() - 0.8).abs() < 0.001);
+        update_app(&app, &HashMap::new(), &HashMap::new(), row.clone());
+        assert_eq!(row.pid(), 0);
+        assert!(row.app_pids().is_empty());
+        assert!(row.cpu_usage() < 0.0 && row.disk_usage() < 0.0);
+    }
+
+    #[test]
+    fn service_pid_survives_missing_stats_and_clears_on_stop() {
+        let row = RowModel::new(ContentType::Service);
+        let service = Service {
+            pid: Some(31),
+            running: true,
+            ..Default::default()
+        };
+        let update = |service: &Service, processes: &HashMap<u32, Process>| {
+            update_service(
+                processes,
+                &row,
+                service,
+                &HashMap::new(),
+                &Default::default(),
+                false,
+            );
+        };
+        let processes = HashMap::from([(31, process(31, 1, vec![]))]);
+        let empty = HashMap::new();
+        update(&service, &processes);
+        assert_eq!(row.pid(), 31);
+        assert_eq!(row.disk_usage(), 1024.0);
+        assert_eq!(row.children().n_items(), 1);
+        assert_eq!(row.memory_usage(), 0); // A measured zero is available.
+        update(&service, &empty);
+        assert!(row.memory_usage() < 0);
+        assert_eq!(row.pid(), 31);
+        assert!(row.cpu_usage() < 0.0 && row.disk_usage() < 0.0);
+        let stopped = Service::default();
+        update(&stopped, &empty);
+        assert_eq!(row.pid(), 0);
+        assert_eq!(row.children().n_items(), 0);
+        assert!(row.memory_usage() < 0);
+        update(&service, &processes);
+        assert_eq!(row.memory_usage(), 0);
     }
 }
 

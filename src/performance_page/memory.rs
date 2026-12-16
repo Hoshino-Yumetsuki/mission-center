@@ -441,7 +441,7 @@ mod imp {
             if !available {
                 this.set_swap_space_graph_visible(false);
                 this.box_mem_composition.set_visible(false);
-                this.total_ram.set_text(&i18n("N/A"));
+                this.total_ram.set_text("");
                 return true;
             }
             this.box_mem_composition
@@ -491,13 +491,15 @@ mod imp {
                 sb.set_text(&standby);
             }
 
-            let committed =
-                crate::to_human_readable_nice(mem_info.committed as _, &DataType::MemoryBytes);
             if let Some(cm) = this.committed.get() {
-                if cfg!(target_os = "macos") {
-                    cm.set_visible(false);
-                } else {
-                    cm.set_text(&committed);
+                cm.set_visible(mem_info.commit_limit > 0);
+                if mem_info.commit_limit > 0 {
+                    let bytes =
+                        |n: u64| crate::to_human_readable_nice(n as _, &DataType::MemoryBytes);
+                    let current = bytes(mem_info.committed);
+                    let limit = bytes(mem_info.commit_limit);
+                    let prefix = if cfg!(target_os = "macos") { "≈" } else { "" };
+                    cm.set_text(&format!("{prefix}{current} / {limit}"));
                 }
             }
 
@@ -635,115 +637,36 @@ mod imp {
         }
 
         fn data_summary(&self) -> String {
-            let unknown = i18n("Unknown");
-            let unknown = unknown.as_str();
-            let na = i18n("N/A");
-            let na = na.as_str();
+            use std::fmt::Write;
 
-            format!(
-                r#"Memory
-
-    {}
-
-    In use:         {}
-    Available:      {}
-    Standby:        {}
-    Modified:       {}
-    Cached:         {}
-    Committed:      {}
-    Swap available: {}
-    Swap used:      {}
-    Compressed:     {}
-    Savings:        {}
-
-    Speed:       {}
-    Slots used:  {}
-    Form factor: {}
-    Type:        {}"#,
-                self.total_ram.label(),
-                self.in_use
+            if !self.total_ram.get_visible() {
+                return String::new();
+            }
+            let mut summary = format!("Memory\n\n    {}\n", self.total_ram.label());
+            for (name, field) in [
+                ("In use:", &self.in_use),
+                ("Available:", &self.available),
+                ("Standby:", &self.standby),
+                ("Modified:", &self.modified),
+                ("Cached:", &self.cached),
+                ("Committed:", &self.committed),
+                ("Swap total:", &self.swap_total),
+                ("Swap used:", &self.swap_used),
+                ("Compressed:", &self.compressed),
+                ("Savings:", &self.compression_savings),
+                ("Speed:", &self.speed),
+                ("Slots used:", &self.slots_used),
+                ("Form factor:", &self.form_factor),
+                ("Type:", &self.ram_type),
+            ] {
+                if let Some(label) = field
                     .get()
-                    .map(|l| l.label())
-                    .unwrap_or(unknown.into()),
-                self.available
-                    .get()
-                    .map(|l| l.label())
-                    .unwrap_or(unknown.into()),
-                self.standby
-                    .get()
-                    .map(|l| l.label())
-                    .unwrap_or(unknown.into()),
-                self.modified
-                    .get()
-                    .map(|l| l.label())
-                    .unwrap_or(unknown.into()),
-                self.cached
-                    .get()
-                    .map(|l| l.label())
-                    .unwrap_or(unknown.into()),
-                self.committed
-                    .get()
-                    .map(|l| l.label())
-                    .unwrap_or(unknown.into()),
-                self.swap_total
-                    .get()
-                    .filter(|l| l.is_visible())
-                    .map(|l| l.label())
-                    .unwrap_or(unknown.into()),
-                self.swap_used
-                    .get()
-                    .filter(|l| l.is_visible())
-                    .map(|l| l.label())
-                    .unwrap_or(unknown.into()),
-                self.compressed
-                    .get()
-                    .map(|l| if l.is_visible() { l.label() } else { na.into() })
-                    .unwrap_or(na.into()),
-                self.compression_savings
-                    .get()
-                    .map(|l| if l.is_visible() { l.label() } else { na.into() })
-                    .unwrap_or(na.into()),
-                self.speed
-                    .get()
-                    .map(|l| {
-                        if l.is_visible() && !l.uses_markup() {
-                            l.label()
-                        } else {
-                            unknown.into()
-                        }
-                    })
-                    .unwrap_or(unknown.into()),
-                self.slots_used
-                    .get()
-                    .map(|l| {
-                        if l.is_visible() && !l.uses_markup() {
-                            l.label()
-                        } else {
-                            unknown.into()
-                        }
-                    })
-                    .unwrap_or(unknown.into()),
-                self.form_factor
-                    .get()
-                    .map(|l| {
-                        if l.is_visible() && !l.uses_markup() {
-                            l.label()
-                        } else {
-                            unknown.into()
-                        }
-                    })
-                    .unwrap_or(unknown.into()),
-                self.ram_type
-                    .get()
-                    .map(|l| {
-                        if l.is_visible() && !l.uses_markup() {
-                            l.label()
-                        } else {
-                            unknown.into()
-                        }
-                    })
-                    .unwrap_or(unknown.into()),
-            )
+                    .filter(|l| l.get_visible() && !l.text().is_empty())
+                {
+                    let _ = write!(summary, "\n    {name:<16}{}", label.text());
+                }
+            }
+            summary
         }
     }
 
@@ -884,11 +807,16 @@ mod imp {
                     .object::<gtk::Label>("standby")
                     .expect("Could not find `standby` object in details pane"),
             );
-            let _ = self.committed.set(
-                sidebar_content_builder
-                    .object::<gtk::Label>("committed")
-                    .expect("Could not find `committed` object in details pane"),
-            );
+            let committed = sidebar_content_builder
+                .object::<gtk::Label>("committed")
+                .expect("Could not find `committed` object in details pane");
+            committed.set_visible(false);
+            committed.set_wrap(true);
+            #[cfg(target_os = "macos")]
+            committed.set_tooltip_text(Some(&i18n(
+                "Estimated memory demand / RAM plus currently allocated swap. macOS adjusts swap dynamically and has no fixed commit limit.",
+            )));
+            let _ = self.committed.set(committed);
             let _ = self.modified.set(
                 sidebar_content_builder
                     .object::<gtk::Label>("modified")

@@ -26,17 +26,20 @@ use crate::app;
 use crate::magpie_client::MagpieClient;
 use crate::table_view::{ContentType, RowModel, ServiceDetailsDialog, TableView};
 
+fn can_manage(item: &RowModel) -> bool {
+    item.content_type() == ContentType::Service
+        && (!cfg!(target_os = "macos")
+            || item.section_type() == crate::table_view::SectionType::FirstSection)
+}
+
 macro_rules! new_action {
     ($name: literal, $column_view: expr, $cond: expr) => {{
         use gtk::prelude::*;
-        use $crate::table_view::ContentType;
 
         let action = gio::SimpleAction::new($name, None);
 
         let selected_item = $column_view.selected_item();
-        action.set_enabled(
-            selected_item.content_type() == ContentType::Service && ($cond)(&selected_item),
-        );
+        action.set_enabled(can_manage(&selected_item) && ($cond)(&selected_item));
 
         $column_view.connect_selected_item_notify({
             let action = action.downgrade();
@@ -46,9 +49,7 @@ macro_rules! new_action {
                 };
 
                 let selected_item = column_view.selected_item();
-                action.set_enabled(
-                    selected_item.content_type() == ContentType::Service && ($cond)(&selected_item),
-                );
+                action.set_enabled(can_manage(&selected_item) && ($cond)(&selected_item));
             }
         });
 
@@ -60,9 +61,7 @@ macro_rules! new_action {
                 };
 
                 let selected_item = column_view.selected_item();
-                action.set_enabled(
-                    selected_item.content_type() == ContentType::Service && ($cond)(&selected_item),
-                );
+                action.set_enabled(can_manage(&selected_item) && ($cond)(&selected_item));
             }
         });
 

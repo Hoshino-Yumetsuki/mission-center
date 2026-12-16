@@ -83,6 +83,7 @@ mod imp {
         copy_logs_button: gtk::Button,
 
         list_item_running_notify: Cell<u64>,
+        list_item_pid_notify: Cell<Option<SignalHandlerId>>,
         list_item_enabled_notify: Cell<u64>,
         list_item_enabled_user_change: Cell<bool>,
     }
@@ -116,6 +117,7 @@ mod imp {
                 copy_logs_button: gtk::Button::new(),
 
                 list_item_running_notify: Cell::new(0),
+                list_item_pid_notify: Cell::new(None),
                 list_item_enabled_notify: Cell::new(0),
                 list_item_enabled_user_change: Cell::new(true),
             }
@@ -253,7 +255,15 @@ mod imp {
             let list_item = self.list_item();
 
             self.label_name.set_text(&list_item.name());
-            self.label_description.set_text(&list_item.description());
+            for (label, value) in [
+                (&self.label_description, list_item.description()),
+                (&self.label_user, list_item.user()),
+                (&self.label_group, list_item.group()),
+                (&self.file_location, list_item.file_path()),
+            ] {
+                label.set_visible(!value.is_empty());
+                label.set_text(&value);
+            }
             let running = if list_item.service_running() {
                 i18n("Running")
             } else if list_item.service_failed() {
@@ -264,44 +274,28 @@ mod imp {
             self.label_running.set_text(&running);
             self.switch_enabled.set_active(list_item.service_enabled());
 
-            let mut group_empty = true;
             let pid = list_item.pid();
-            if pid > 0 {
-                group_empty = false;
-                self.label_pid.set_text(&list_item.pid().to_string());
-            } else {
-                self.label_pid.set_text(&i18n("N/A"));
-            }
-
-            let user = list_item.user();
-            if !user.is_empty() {
-                group_empty = false;
-                self.label_user.set_text(&list_item.user());
-            } else {
-                self.label_user.set_text(&i18n("N/A"));
-            }
-
-            let group = list_item.group();
-            if !group.is_empty() {
-                group_empty = false;
-                self.label_group.set_text(&list_item.group());
-            } else {
-                self.label_group.set_text(&i18n("N/A"));
-            }
-
-            let location = list_item.file_path();
-            if !location.is_empty() {
-                group_empty = false;
-                self.file_location.set_text(&list_item.file_path());
-            } else {
-                self.file_location.set_text(&i18n("Unknown"));
-            }
-
-            if group_empty {
-                self.group_process.set_visible(false);
-            } else {
-                self.group_process.set_visible(true);
-            }
+            let update_pid = {
+                let this = self.obj().downgrade();
+                move |item: &RowModel| {
+                    let Some(this) = this.upgrade() else { return };
+                    let imp = this.imp();
+                    let pid = item.pid();
+                    imp.label_pid.set_visible(pid > 0);
+                    if pid > 0 {
+                        imp.label_pid.set_text(&pid.to_string());
+                    }
+                    imp.group_process.set_visible(
+                        pid > 0
+                            || !item.user().is_empty()
+                            || !item.group().is_empty()
+                            || !item.file_path().is_empty(),
+                    );
+                }
+            };
+            update_pid(&list_item);
+            self.list_item_pid_notify
+                .set(Some(list_item.connect_pid_notify(update_pid)));
 
             let service_id = list_item.service_id();
             let this = self.obj().downgrade();
@@ -369,6 +363,9 @@ mod imp {
     impl AdwDialogImpl for ServiceDetailsDialog {
         fn closed(&self) {
             let list_item = self.list_item();
+            if let Some(id) = self.list_item_pid_notify.take() {
+                list_item.disconnect(id);
+            }
             list_item.disconnect(to_signal_id(self.list_item_running_notify.get()));
             list_item.disconnect(to_signal_id(self.list_item_enabled_notify.get()));
         }

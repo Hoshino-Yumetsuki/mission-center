@@ -49,6 +49,28 @@ pub fn sorter(column_view: &gtk::ColumnView) -> impl IsA<gtk::Sorter> {
 
 pub fn label_formatter(label: &LabelCell, value: glib::Value) {
     let cpu_usage: f32 = value.get().unwrap();
-    label.set_label(&crate::percent_or_na(cpu_usage));
+    label.set_label(&format_cpu(cpu_usage));
     set_label_zero(label, cpu_usage);
+}
+
+fn format_cpu(percent: f32) -> String {
+    if !percent.is_finite() || percent < 0.0 {
+        String::new()
+    } else if percent > 0.0 && percent < 0.1 {
+        "<0.1%".to_string()
+    } else if percent > 0.0 && percent < 100.0 {
+        format!("{percent:.1}%")
+    } else {
+        crate::percent_or_na(percent)
+    }
+}
+
+#[test]
+fn distinguish_low_cpu_usage_from_idle() {
+    assert_eq!(format_cpu(-1.0), "");
+    assert_eq!(format_cpu(f32::NAN), "");
+    assert_eq!(format_cpu(0.0), "0%");
+    assert_eq!(format_cpu(0.003), "<0.1%");
+    assert_eq!(format_cpu(0.25), "0.2%");
+    assert_eq!(format_cpu(170.0), "170%");
 }

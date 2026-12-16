@@ -163,6 +163,7 @@ template $ProcessDetailsDialog: Adw.Dialog {
             title: _("Resource Usage");
 
             Adw.PreferencesRow {
+              visible: bind cpu.visible;
               activatable: false;
 
               child: Box {
@@ -188,6 +189,7 @@ template $ProcessDetailsDialog: Adw.Dialog {
             }
 
             Adw.PreferencesRow {
+              visible: bind memory.visible;
               activatable: false;
 
               child: Box {
@@ -238,6 +240,7 @@ template $ProcessDetailsDialog: Adw.Dialog {
             }
 
             Adw.PreferencesRow {
+              visible: bind drives.visible;
               activatable: false;
 
               child: Box {

@@ -19,7 +19,6 @@
  */
 
 use std::cell::{Cell, RefCell};
-use std::time::Duration;
 
 use gdk::pango::EllipsizeMode;
 use gtk::{gdk, glib, prelude::*, subclass::prelude::*};
@@ -265,20 +264,6 @@ mod imp {
                     this.set_margin_top(3);
                     this.set_margin_bottom(3);
 
-                    let this = this.downgrade();
-                    glib::timeout_add_local_full(
-                        Duration::from_millis(0),
-                        glib::Priority::HIGH,
-                        move || {
-                            let Some(this) = this.upgrade() else {
-                                return glib::ControlFlow::Break;
-                            };
-                            let _ = this.activate_action("listitem.collapse", None);
-
-                            glib::ControlFlow::Break
-                        },
-                    );
-
                     if let Some(expander) = self.expander.borrow().upgrade() {
                         expander.set_indent_for_icon(true);
                     };
@@ -308,20 +293,6 @@ mod imp {
                     this.set_margin_start(0);
                     this.set_margin_top(0);
                     this.set_margin_bottom(0);
-
-                    let this = this.downgrade();
-                    glib::timeout_add_local_full(
-                        Duration::from_millis(0),
-                        glib::Priority::HIGH,
-                        move || {
-                            let Some(this) = this.upgrade() else {
-                                return glib::ControlFlow::Break;
-                            };
-                            let _ = this.activate_action("listitem.collapse", None);
-
-                            glib::ControlFlow::Break
-                        },
-                    );
 
                     if let Some(expander) = self.expander.borrow().upgrade() {
                         expander.set_indent_for_icon(true);

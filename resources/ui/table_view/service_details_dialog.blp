@@ -150,6 +150,7 @@ template $ServiceDetailsDialog: Adw.Dialog {
             }
 
             Adw.PreferencesRow {
+              visible: bind label_description.visible;
               activatable: false;
 
               child: Box {
@@ -223,6 +224,7 @@ template $ServiceDetailsDialog: Adw.Dialog {
             description: _("Process and user information");
 
             Adw.PreferencesRow {
+              visible: bind label_pid.visible;
               activatable: false;
 
               child: Box {
@@ -248,13 +250,12 @@ template $ServiceDetailsDialog: Adw.Dialog {
 
                   hexpand: true;
                   halign: end;
-
-                  label: _("N/A");
                 }
               };
             }
 
             Adw.PreferencesRow {
+              visible: bind label_user.visible;
               activatable: false;
 
               child: Box {
@@ -280,13 +281,12 @@ template $ServiceDetailsDialog: Adw.Dialog {
 
                   hexpand: true;
                   halign: end;
-
-                  label: _("N/A");
                 }
               };
             }
 
             Adw.PreferencesRow {
+              visible: bind label_group.visible;
               activatable: false;
 
               child: Box {
@@ -312,13 +312,12 @@ template $ServiceDetailsDialog: Adw.Dialog {
 
                   hexpand: true;
                   halign: end;
-
-                  label: _("N/A");
                 }
               };
             }
 
             Adw.PreferencesRow {
+              visible: bind file_location.visible;
               activatable: false;
 
               child: Box {

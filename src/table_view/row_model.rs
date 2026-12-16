@@ -56,8 +56,9 @@ mod imp {
 
         #[property(get, set)]
         pub cpu_usage: Cell<f32>,
+        // Negative means no process sample; a measured zero is valid.
         #[property(get, set)]
-        pub memory_usage: Cell<u64>,
+        pub memory_usage: Cell<i64>,
         #[property(get, set)]
         pub swap_usage: Cell<u64>,
         #[property(get, set)]
@@ -504,7 +505,7 @@ impl RowModelBuilder {
             this.section_type.set(self.section_type);
 
             this.cpu_usage.set(self.cpu_usage);
-            this.memory_usage.set(self.memory_usage);
+            this.memory_usage.set(self.memory_usage as i64);
             this.swap_usage.set(self.swap_usage);
             this.disk_usage.set(self.disk_usage);
             this.network_usage.set(self.network_usage);

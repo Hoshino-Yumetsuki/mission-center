@@ -65,15 +65,32 @@ fn refresh_memory(memory: &mut Memory) {
     memory.cached = (pages_file_backed + pages_purgeable) * page;
     memory.anon_pages = pages_anonymous * page;
     memory.unevictable = pages_wired * page;
-    if let Some((total, used)) = read_swap_usage() {
-        memory.swap_total = total;
-        memory.swap_free = total.saturating_sub(used);
-    } else {
-        memory.swap_total = 0;
-        memory.swap_free = 0;
-    }
     memory.zswap = pages_compressor * page;
     memory.zswapped = pages_stored_in_compressor * page;
+    update_commit_and_swap(memory, pages_purgeable * page, read_swap_usage());
+}
+
+fn update_commit_and_swap(memory: &mut Memory, purgeable: u64, swap: Option<(u64, u64)>) {
+    let Some((total, used)) = swap else {
+        memory.swap_total = 0;
+        memory.swap_free = 0;
+        memory.committed = 0;
+        memory.commit_limit = 0;
+        return;
+    };
+    memory.swap_total = total;
+    memory.swap_free = total.saturating_sub(used);
+
+    // Darwin has no Windows commit counter. Estimate logical backing demand:
+    // non-purgeable anonymous pages, wired memory and the original size of
+    // compressor pages (including swapped segments). Don't add swap use again.
+    memory.committed = memory
+        .anon_pages
+        .saturating_sub(purgeable)
+        .saturating_add(memory.unevictable)
+        .saturating_add(memory.zswapped);
+    // Current backing capacity, not a hard limit: macOS grows swap on demand.
+    memory.commit_limit = memory.mem_total.saturating_add(total);
 }
 
 fn read_vm_statistics() -> Option<(libc::vm_statistics64, u32)> {
@@ -173,6 +190,26 @@ impl magpie_platform::memory::MemoryCache for MemoryCache {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn commit_estimate_counts_logical_compressor_pages_once() {
+        let mut memory = Memory {
+            mem_total: 32,
+            anon_pages: 12,
+            unevictable: 3,
+            zswap: 2,
+            zswapped: 8,
+            ..Default::default()
+        };
+        update_commit_and_swap(&mut memory, 1, Some((6, 4)));
+        assert_eq!((memory.committed, memory.commit_limit), (22, 38));
+        assert_eq!(memory.swap_free, 2);
+        update_commit_and_swap(&mut memory, 1, None);
+        assert_eq!((memory.committed, memory.commit_limit), (0, 0));
+        assert_eq!((memory.swap_total, memory.swap_free), (0, 0));
+        update_commit_and_swap(&mut memory, 1, Some((0, 0)));
+        assert_eq!((memory.committed, memory.commit_limit), (22, 32));
+    }
 
     #[test]
     fn native_memory_matches_hardware_size() {
